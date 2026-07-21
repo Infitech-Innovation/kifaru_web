@@ -1,5 +1,11 @@
-import { redirect } from "next/navigation";
+import Navbar from "@/components/layout/navbar";
+import HomePage from "@/features/web/homepage";
 
-export default function HomePage() {
-  redirect("/profile/booking");
+export default function Page() {
+  return (
+    <>
+      <Navbar />
+      <HomePage />
+    </>
+  );
 }

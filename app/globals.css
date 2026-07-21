@@ -55,3 +55,21 @@ button {
   background: var(--kifaru-primary);
   color: var(--kifaru-background);
 }
+
+@keyframes gallery {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes galleryReverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
