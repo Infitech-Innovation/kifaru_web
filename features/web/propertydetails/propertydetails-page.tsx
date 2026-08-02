@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import Autoplay from "embla-carousel-autoplay";
+import useEmblaCarousel from "embla-carousel-react";
 import {
   ArrowRight,
   Bath,
@@ -23,7 +25,7 @@ import {
   Ruler,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Amenities, AmenityItem } from "@/types/amenity";
 import type { Property, PropertyImage } from "@/types/property";
 import type { PropertyReview } from "@/data/property-details";
@@ -65,31 +67,57 @@ function HeroSection({ property }: { property: Property }) {
   }, [property.background_image, property.property_images]);
 
   const [current, setCurrent] = useState(0);
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    { align: "start", loop: slides.length > 1 },
+    [Autoplay({ delay: 6500, stopOnInteraction: false })],
+  );
+
+  const updateSelectedSlide = useCallback(() => {
+    if (!emblaApi) return;
+    setCurrent(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    emblaApi.on("select", updateSelectedSlide);
+    emblaApi.on("reInit", updateSelectedSlide);
+
+    return () => {
+      emblaApi.off("select", updateSelectedSlide);
+      emblaApi.off("reInit", updateSelectedSlide);
+    };
+  }, [emblaApi, updateSelectedSlide]);
 
   const nextSlide = () => {
-    setCurrent((index) => (index + 1) % slides.length);
+    emblaApi?.scrollNext();
   };
 
   const previousSlide = () => {
-    setCurrent((index) => (index === 0 ? slides.length - 1 : index - 1));
+    emblaApi?.scrollPrev();
   };
 
   return (
     <section className="relative min-h-[86vh] overflow-hidden bg-black">
-      {slides.map((slide, index) => (
-        <Image
-          key={`${slide}-${index}`}
-          src={slide}
-          alt={property.name}
-          fill
-          priority={index === 0}
-          sizes="100vw"
-          className={[
-            "object-cover transition-opacity duration-1000",
-            current === index ? "opacity-100" : "opacity-0",
-          ].join(" ")}
-        />
-      ))}
+      <div className="absolute inset-0 overflow-hidden" ref={emblaRef}>
+        <div className="flex h-full touch-pan-y">
+          {slides.map((slide, index) => (
+            <div
+              key={`${slide}-${index}`}
+              className="relative min-w-0 flex-[0_0_100%]"
+            >
+              <Image
+                src={slide}
+                alt={property.name}
+                fill
+                priority={index === 0}
+                sizes="100vw"
+                className="object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/20" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-transparent to-black/20" />
 
@@ -124,7 +152,11 @@ function HeroSection({ property }: { property: Property }) {
       </div>
 
       {slides.length > 1 ? (
-        <div className="absolute bottom-8 right-4 z-20 flex gap-2 md:right-10">
+        <div className="absolute bottom-8 right-4 z-20 flex items-center gap-2 md:right-10">
+          <div className="mr-2 rounded-full bg-white/12 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+            {String(current + 1).padStart(2, "0")} /{" "}
+            {String(slides.length).padStart(2, "0")}
+          </div>
           <button
             type="button"
             onClick={previousSlide}

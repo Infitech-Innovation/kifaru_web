@@ -11,8 +11,6 @@ export const signupSchema = z
       .trim()
       .min(1, "Email is required.")
       .email("Enter a valid email address."),
-    phone_number: z.string().trim().min(1, "Phone number is required."),
-    whatsapp_number: z.string().trim().optional(),
     password: z
       .string()
       .min(6, "Password must be at least 6 characters long.")

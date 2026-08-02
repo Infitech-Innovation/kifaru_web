@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react";
-import { useMemo, useState } from "react";
+import Autoplay from "embla-carousel-autoplay";
+import useEmblaCarousel from "embla-carousel-react";
+import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   useForm,
   useWatch,
@@ -14,9 +16,36 @@ import {
 import { signupSchema, type SignupFormValues } from "@/schemas/signup";
 
 const inputClass =
-  "w-full rounded-md border border-black/10 bg-[var(--kifaru-surface)] px-4 py-3.5 text-sm text-[var(--kifaru-primary)] outline-none transition placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)] focus:bg-white focus:ring-4 focus:ring-[var(--kifaru-accent)]/15";
+  "w-full rounded-md border border-black/10 bg-[var(--kifaru-surface)] px-4 py-2.5 text-sm text-[var(--kifaru-primary)] outline-none transition placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)] focus:bg-white focus:ring-4 focus:ring-[var(--kifaru-accent)]/15";
 
 const iconInputClass = `${inputClass} pl-11`;
+
+const signupCarouselImages = [
+  {
+    src: "/images/nyali.webp",
+    title: "Ocean Kifaru",
+    location: "Nyali, Kenya",
+    mood: "Coastal calm",
+  },
+  {
+    src: "/images/msabweni.webp",
+    title: "Msambweni Kifaru",
+    location: "Msambweni, Kenya",
+    mood: "Private retreat",
+  },
+  {
+    src: "/images/kifaru-about.webp",
+    title: "Kifaru Tech & Bed",
+    location: "Mombasa, Kenya",
+    mood: "Work and rest",
+  },
+  {
+    src: "/amenities/coastal.webp",
+    title: "Kifaru Coast House",
+    location: "Watamu, Kenya",
+    mood: "Ocean access",
+  },
+];
 
 const signupResolver: Resolver<SignupFormValues> = async (values) => {
   const result = signupSchema.safeParse(values);
@@ -51,7 +80,7 @@ function FieldError({ message }: { message?: string }) {
   if (!message) return null;
 
   return (
-    <p className="text-[12.5px] font-medium text-[var(--kifaru-danger)]">
+    <p className="text-[11.5px] font-medium leading-4 text-[var(--kifaru-danger)]">
       {message}
     </p>
   );
@@ -87,12 +116,12 @@ function PasswordChecklist({ password }: { password: string }) {
   if (!password) return null;
 
   return (
-    <ul className="grid gap-1.5 rounded-md border border-black/10 bg-[var(--kifaru-surface)] px-3 py-2">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-1 rounded-md border border-black/10 bg-[var(--kifaru-surface)] px-3 py-2 max-sm:grid-cols-1">
       {rules.map((rule) => (
         <li
           key={rule.label}
           className={
-            "text-[12px] " +
+            "text-[11px] leading-4 " +
             (rule.valid
               ? "text-[var(--kifaru-nature)]"
               : "text-[var(--kifaru-danger)]")
@@ -102,6 +131,133 @@ function PasswordChecklist({ password }: { password: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function SignupImageCarousel() {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    { align: "start", loop: true },
+    [Autoplay({ delay: 5200, stopOnInteraction: false })],
+  );
+
+  const updateSelectedImage = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+
+    emblaApi.on("select", updateSelectedImage);
+    emblaApi.on("reInit", updateSelectedImage);
+
+    return () => {
+      emblaApi.off("select", updateSelectedImage);
+      emblaApi.off("reInit", updateSelectedImage);
+    };
+  }, [emblaApi, updateSelectedImage]);
+
+  const selectedImage = signupCarouselImages[selectedIndex];
+
+  return (
+    <aside className="relative h-screen overflow-hidden bg-[var(--kifaru-primary)] max-lg:h-[42vh] max-lg:min-h-[340px]">
+      <div className="h-full overflow-hidden" ref={emblaRef}>
+        <div className="flex h-full touch-pan-y">
+          {signupCarouselImages.map((item, index) => (
+            <div
+              key={item.src}
+              className="relative min-w-0 flex-[0_0_100%]"
+            >
+              <Image
+                src={item.src}
+                alt={item.title}
+                fill
+                priority={index === 0}
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/30 to-black/5" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/10 to-transparent" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-px bg-white/18" />
+      <div className="pointer-events-none absolute inset-y-0 right-10 z-10 hidden w-px bg-white/12 lg:block" />
+      <div className="pointer-events-none absolute left-8 right-10 top-1/2 z-10 hidden h-px bg-white/12 lg:block" />
+
+      <Link href="/" className="absolute left-8 top-7 z-20 inline-flex">
+        <Image
+          src="/icons/kifaru.png"
+          alt="Kifaru Logo"
+          width={78}
+          height={78}
+          className="h-[78px] w-[78px] object-contain drop-shadow-xl"
+          priority
+        />
+      </Link>
+
+      <div className="absolute right-6 top-7 z-20 hidden flex-col items-end gap-2 text-white lg:flex">
+        <span className="font-serif text-4xl leading-none">
+          {String(selectedIndex + 1).padStart(2, "0")}
+        </span>
+        <span className="h-10 w-px bg-[var(--kifaru-accent)]" />
+        <span className="text-xs font-semibold text-white/60">
+          {String(signupCarouselImages.length).padStart(2, "0")}
+        </span>
+      </div>
+
+      <div className="absolute bottom-7 left-8 right-8 z-20 text-white lg:right-20">
+        <div className="mb-5 flex items-center gap-3">
+          <span className="h-px w-12 bg-[var(--kifaru-accent)]" />
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--kifaru-accent)]">
+            {selectedImage.mood}
+          </p>
+        </div>
+        <h1 className="max-w-xl font-serif text-4xl font-semibold leading-tight md:text-5xl">
+          {selectedImage.title}
+        </h1>
+        <p className="mt-3 max-w-sm text-sm font-semibold uppercase tracking-[0.16em] text-white/72">
+          {selectedImage.location}
+        </p>
+
+        <div className="mt-6 grid max-w-xl grid-cols-4 gap-2">
+          {signupCarouselImages.map((item, index) => (
+            <button
+              key={item.src}
+              type="button"
+              aria-label={`Show ${item.title}`}
+              onClick={() => emblaApi?.scrollTo(index)}
+              className={[
+                "group relative h-14 overflow-hidden rounded-sm border text-left transition",
+                selectedIndex === index
+                  ? "border-[var(--kifaru-accent)]"
+                  : "border-white/20 hover:border-white/55",
+              ].join(" ")}
+            >
+              <Image
+                src={item.src}
+                alt=""
+                fill
+                sizes="120px"
+                className={[
+                  "object-cover transition duration-500 group-hover:scale-105",
+                  selectedIndex === index ? "opacity-100" : "opacity-55",
+                ].join(" ")}
+              />
+              <span className="absolute inset-0 bg-black/20" />
+              <span className="absolute bottom-1.5 left-2 text-[10px] font-semibold text-white">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-0 right-0 z-10 hidden h-[42vh] w-[34%] border-l border-t border-white/14 bg-white/[0.04] backdrop-blur-[1px] lg:block" />
+    </aside>
   );
 }
 
@@ -125,8 +281,6 @@ export default function SignupPage() {
       first_name: "",
       last_name: "",
       email: "",
-      phone_number: "",
-      whatsapp_number: "",
       password: "",
       password_confirm: "",
     },
@@ -144,8 +298,6 @@ export default function SignupPage() {
         first_name: values.first_name,
         last_name: values.last_name,
         email: values.email,
-        phone_number: values.phone_number,
-        whatsapp_number: values.whatsapp_number || values.phone_number,
         created_at: new Date().toISOString(),
       }),
     );
@@ -168,92 +320,21 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="relative grid min-h-screen overflow-hidden bg-[var(--kifaru-surface)] px-4 py-10 text-[var(--kifaru-primary)]">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(184,155,94,0.18),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(63,74,60,0.12),transparent_36%)]" />
-
-      <section className="relative z-10 mx-auto grid w-full max-w-[1160px] grid-cols-[minmax(0,0.88fr)_minmax(520px,0.75fr)] items-center gap-10 max-md:grid-cols-1">
-        <div className="relative overflow-hidden rounded-lg border border-black/10 bg-white/70 p-8 shadow-sm backdrop-blur max-sm:p-6">
-          <div className="absolute inset-x-0 top-0 h-1 bg-[var(--kifaru-accent)]" />
-          <Link href="/" className="mb-8 inline-flex">
-            <Image
-              src="/icons/kifaru.png"
-              alt="Kifaru Logo"
-              width={88}
-              height={88}
-              className="h-22 w-22 object-contain"
-              priority
-            />
-          </Link>
-
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-[var(--kifaru-accent)]">
-            Kifaru guest access
-          </p>
-          <h1 className="m-0 max-w-xl font-serif text-5xl font-medium text-[var(--kifaru-primary)] max-sm:text-4xl">
-            Create your Kifaru guest account
-          </h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--kifaru-body)]">
-            Register once to manage booking requests, profile details, payments,
-            and future stays with Kifaru.
-          </p>
-
-          <div className="mt-8 grid max-w-xl grid-cols-3 gap-3 max-sm:grid-cols-1">
-            {[
-              {
-                title: "Guest profile",
-                body: "Your preferences in one place",
-              },
-              {
-                title: "Booking care",
-                body: "Clear follow-up for each stay",
-              },
-              {
-                title: "Secure access",
-                body: "Protected dashboard entry",
-              },
-            ].map((item) => (
-              <div
-                className="rounded-md border border-black/10 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[var(--kifaru-accent)]/40 hover:shadow-md"
-                key={item.title}
-              >
-                <p className="m-0 text-sm font-bold text-[var(--kifaru-primary)]">
-                  {item.title}
-                </p>
-                <p className="mt-1 text-xs text-[var(--kifaru-body)]">
-                  {item.body}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8 overflow-hidden rounded-md border border-black/10">
-            <div className="relative h-44">
-              <Image
-                src="/images/contactbg-1.webp"
-                alt="Kifaru coastal stay"
-                fill
-                sizes="(min-width: 768px) 540px, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/55 to-transparent" />
-              <p className="absolute bottom-4 left-4 right-4 text-sm font-medium leading-6 text-white">
-                Purposeful stays, coordinated with care from inquiry to arrival.
-              </p>
-            </div>
-          </div>
-        </div>
-
+    <main className="grid min-h-screen overflow-x-hidden bg-[var(--kifaru-surface)] text-[var(--kifaru-primary)] lg:h-screen lg:grid-cols-[minmax(0,1fr)_minmax(500px,0.9fr)] lg:overflow-hidden">
+      <SignupImageCarousel />
+      <section className="grid min-h-screen place-items-center overflow-hidden px-4 py-4 max-lg:min-h-0 max-lg:overflow-visible">
         <form
-          className="w-full max-w-[620px] justify-self-end rounded-lg border border-white/70 bg-white p-8 shadow-2xl shadow-black/10 max-md:mx-auto max-md:justify-self-stretch max-sm:p-6"
+          className="w-full max-w-[560px] rounded-lg border border-white/70 bg-white p-5 shadow-2xl shadow-black/10 lg:max-h-[calc(100vh-2rem)] lg:[@media(max-height:760px)]:p-4 max-sm:p-4"
           onSubmit={handleSubmit(onSubmit, onInvalid)}
         >
-          <div className="mb-7 border-b border-black/10 pb-6">
-            <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--kifaru-accent)]">
+          <div className="mb-4 border-b border-black/10 pb-3 lg:[@media(max-height:760px)]:mb-3 lg:[@media(max-height:760px)]:pb-2">
+            <p className="mb-1.5 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[var(--kifaru-accent)]">
               New Account
             </p>
-            <h2 className="mb-2 font-serif text-3xl font-medium text-[var(--kifaru-primary)]">
+            <h2 className="mb-1 font-serif text-2xl font-medium text-[var(--kifaru-primary)] lg:[@media(max-height:760px)]:text-[1.35rem]">
               Sign Up
             </h2>
-            <p className="max-w-[420px] text-sm leading-6 text-[var(--kifaru-body)]">
+            <p className="max-w-[420px] text-xs leading-5 text-[var(--kifaru-body)]">
               Use your personal details to create a Kifaru profile.
             </p>
           </div>
@@ -261,7 +342,7 @@ export default function SignupPage() {
           {status ? (
             <p
               className={
-                "mb-5 rounded-lg border px-3 py-2 text-center text-[12.5px] " +
+                "mb-3 rounded-lg border px-3 py-1.5 text-center text-[12px] " +
                 (status.tone === "success"
                   ? "border-[var(--kifaru-accent)]/30 bg-[var(--kifaru-chip)] text-[var(--kifaru-primary)]"
                   : "border-[color:color-mix(in_srgb,var(--kifaru-danger)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--kifaru-danger)_8%,transparent)] text-[var(--kifaru-danger)]")
@@ -271,10 +352,10 @@ export default function SignupPage() {
             </p>
           ) : null}
 
-          <div className="grid gap-4">
-            <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-              <label className="grid gap-2">
-                <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
+          <div className="grid gap-3 lg:[@media(max-height:760px)]:gap-2.5">
+            <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+              <label className="grid gap-1.5">
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
                   First Name
                 </span>
                 <div className="relative">
@@ -289,8 +370,8 @@ export default function SignupPage() {
                 <FieldError message={errors.first_name?.message} />
               </label>
 
-              <label className="grid gap-2">
-                <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
+              <label className="grid gap-1.5">
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
                   Last Name
                 </span>
                 <input
@@ -303,8 +384,8 @@ export default function SignupPage() {
               </label>
             </div>
 
-            <label className="grid gap-2">
-              <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
+            <label className="grid gap-1.5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
                 Email
               </span>
               <div className="relative">
@@ -319,42 +400,8 @@ export default function SignupPage() {
               </div>
               <FieldError message={errors.email?.message} />
             </label>
-
-            <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-              <label className="grid gap-2">
-                <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
-                  Phone Number
-                </span>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--kifaru-body)]" />
-                  <input
-                    className={iconInputClass}
-                    type="tel"
-                    autoComplete="tel"
-                    placeholder="+254745678900"
-                    {...register("phone_number")}
-                  />
-                </div>
-                <FieldError message={errors.phone_number?.message} />
-              </label>
-
-              <label className="grid gap-2">
-                <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
-                  WhatsApp Number
-                </span>
-                <input
-                  className={inputClass}
-                  type="tel"
-                  autoComplete="tel"
-                  placeholder="Optional"
-                  {...register("whatsapp_number")}
-                />
-                <FieldError message={errors.whatsapp_number?.message} />
-              </label>
-            </div>
-
-            <label className="grid gap-2">
-              <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
+            <label className="grid gap-1.5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
                 Password
               </span>
               <div className="relative">
@@ -379,8 +426,8 @@ export default function SignupPage() {
               <PasswordChecklist password={password} />
             </label>
 
-            <label className="grid gap-2">
-              <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
+            <label className="grid gap-1.5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
                 Confirm Password
               </span>
               <div className="relative">
@@ -415,7 +462,7 @@ export default function SignupPage() {
             </label>
 
             <button
-              className="mt-2 rounded-lg border-0 bg-[var(--kifaru-primary)] px-4 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[color:color-mix(in_srgb,var(--kifaru-primary)_84%,var(--kifaru-accent))] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-1 rounded-lg border-0 bg-[var(--kifaru-primary)] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[color:color-mix(in_srgb,var(--kifaru-primary)_84%,var(--kifaru-accent))] disabled:cursor-not-allowed disabled:opacity-60"
               type="submit"
               disabled={isSubmitting}
             >
@@ -423,7 +470,7 @@ export default function SignupPage() {
             </button>
           </div>
 
-          <div className="mt-5 border-t border-black/10 pt-5 text-center text-sm text-[var(--kifaru-body)]">
+          <div className="mt-3 border-t border-black/10 pt-3 text-center text-sm text-[var(--kifaru-body)]">
             Already have an account?{" "}
             <Link
               href="/login"
