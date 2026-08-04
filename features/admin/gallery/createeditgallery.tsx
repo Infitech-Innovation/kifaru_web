@@ -1,0 +1,337 @@
+"use client";
+
+import { useEffect, useRef, useState, type DragEvent } from "react";
+import Image from "next/image";
+import { ChevronDown, ChevronLeft, ImagePlus, Star, X } from "lucide-react";
+import { useForm, type SubmitHandler } from "react-hook-form";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { CATEGORY_LABELS } from "@/types/category";
+import type { GalleryFormData, GalleryPhoto } from "@/types/common";
+import Link from "next/link";
+
+interface GalleryModalProps {
+    open?: boolean;
+    onClose?: () => void;
+    onSubmit?: (data: GalleryFormData) => void;
+    editImage?: GalleryPhoto | null;
+    isSubmitting?: boolean;
+    /** Total images already in the gallery — used to auto-number a new image (nextOrder = count + 1). */
+    existingCount?: number;
+}
+
+const getInitialFormData = (
+    editImage?: GalleryPhoto | null,
+    existingCount = 0,
+): GalleryFormData => ({
+    image: null,
+    title: editImage?.title ?? "",
+    category: editImage?.category ?? "property_showcase",
+    order: editImage?.order ?? existingCount + 1,
+    is_featured: editImage?.is_featured ?? false,
+    is_active: editImage?.is_active ?? true,
+});
+
+/** A small labeled on/off switch — used for Featured and Active. */
+function Toggle({
+    checked,
+    onChange,
+    label,
+    description,
+}: {
+    checked: boolean;
+    onChange: (value: boolean) => void;
+    label: string;
+    description: string;
+}) {
+    return (
+        <div className="flex items-center justify-between gap-4 py-3">
+            <div>
+                <p className="text-sm font-medium text-[#172338]">{label}</p>
+                <p className="text-[0.8rem] leading-5 text-[#172338]/55">{description}</p>
+            </div>
+            <button
+                type="button"
+                role="switch"
+                aria-checked={checked}
+                aria-label={label}
+                onClick={() => onChange(!checked)}
+                className={cn(
+                    "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ease-out",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A9793E]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffdf4]",
+                    checked ? "bg-[#A9793E]" : "bg-[#172338]/15",
+                )}
+            >
+                <span
+                    className={cn(
+                        "absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200 ease-out",
+                        checked && "translate-x-5",
+                    )}
+                />
+            </button>
+        </div>
+    );
+}
+
+const inputClass =
+    "flex h-11 w-full rounded-xl border-0 bg-[#172338]/[0.045] px-3.5 text-sm text-[#172338] outline-none transition-colors placeholder:text-[#172338]/35 focus-visible:bg-[#A9793E]/[0.08] focus-visible:ring-2 focus-visible:ring-[#A9793E]/40";
+
+export function GalleryForm({
+    open,
+    onClose,
+    onSubmit: onSubmitProp,
+    editImage,
+    isSubmitting = false,
+    existingCount = 0,
+}: GalleryModalProps) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const {
+        register,
+        handleSubmit,
+        setValue,
+        watch,
+        reset,
+        clearErrors,
+        setError,
+        formState: { errors },
+    } = useForm<GalleryFormData>({
+        defaultValues: getInitialFormData(editImage, existingCount),
+        mode: "onBlur",
+        reValidateMode: "onChange",
+    });
+
+    const [preview, setPreview] = useState<string | null>(editImage?.image ?? null);
+    const [isDragging, setIsDragging] = useState(false);
+
+    const isDialogMode = open !== undefined || onClose !== undefined || onSubmitProp !== undefined;
+    const isFeatured = watch("is_featured");
+    const isActive = watch("is_active");
+    const currentOrder = watch("order");
+
+    useEffect(() => {
+        reset(getInitialFormData(editImage, existingCount));
+        setPreview(editImage?.image ?? null);
+    }, [editImage?.id, editImage?.title, editImage?.category, editImage?.order, editImage?.is_featured, editImage?.is_active, editImage?.image, existingCount, reset]);
+
+    const handleFileChange = (file: File | null) => {
+        if (!file) return;
+
+        setValue("image", file, { shouldDirty: true, shouldValidate: true });
+        clearErrors("image");
+
+        const reader = new FileReader();
+        reader.onloadend = () => setPreview(reader.result as string);
+        reader.readAsDataURL(file);
+    };
+
+    const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        setIsDragging(false);
+
+        const file = event.dataTransfer.files[0];
+        if (file?.type.startsWith("image/")) {
+            handleFileChange(file);
+        }
+    };
+
+    const onSubmitForm: SubmitHandler<GalleryFormData> = (data) => {
+        if (!data.image && !preview) {
+            setError("image", { type: "required", message: "Add an image before saving." });
+            return;
+        }
+
+        onSubmitProp?.(data);
+    };
+
+    const content = (
+
+        <div className="mx-auto grid w-full max-w-4xl overflow-hidden rounded-[28px] border border-[#172338]/10 bg-[#fffdf4] shadow-[0_18px_60px_rgba(24,36,58,0.08)] md:grid-cols-2">
+            
+            {/* Photo — flush, edge to edge */}
+            <div
+                onClick={() => fileInputRef.current?.click()}
+                onDrop={handleDrop}
+                onDragOver={(event) => {
+                    event.preventDefault();
+                    setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                role="button"
+                tabIndex={0}
+                className={cn(
+                    "group relative min-h-[280px] cursor-pointer overflow-hidden transition-colors duration-150 md:min-h-full",
+                    isDragging ? "bg-[#A9793E]/[0.08]" : "bg-[#172338]/[0.04] hover:bg-[#172338]/[0.06]",
+                )}
+            >
+                {preview ? (
+                    <div className="relative h-full w-full">
+                        <Image src={preview} alt="Preview" fill className="object-cover" />
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
+
+                        {isFeatured && (
+                            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#A9793E] px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-white shadow-sm">
+                                <Star className="h-3 w-3 fill-current" />
+                                Featured
+                            </span>
+                        )}
+
+                        <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-2.5 py-1 text-[0.68rem] font-medium text-white">
+                            #{currentOrder}
+                        </span>
+
+                        <Button
+                            type="button"
+                            size="icon"
+                            variant="secondary"
+                            className="absolute right-3 top-3 rounded-full bg-white/95 text-[#172338] hover:bg-white"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                setPreview(null);
+                                setValue("image", null, { shouldDirty: true, shouldValidate: true });
+                                clearErrors("image");
+                            }}
+                        >
+                            <X className="h-4 w-4" />
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="flex h-full min-h-[280px] flex-col items-center justify-center gap-3 px-8 text-center">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#172338]/[0.06] text-[#172338]/70">
+                            <ImagePlus className="h-5 w-5" />
+                        </span>
+                        <div>
+                            <p className="text-sm font-medium text-[#172338]">
+                                Drop an image here, or click to browse
+                            </p>
+                            <p className="mt-1 text-[0.8rem] text-[#172338]/45">
+                                JPG or PNG, landscape orientation works best
+                            </p>
+                        </div>
+                    </div>
+                )}
+
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(event) => handleFileChange(event.target.files?.[0] ?? null)}
+                />
+            </div>
+
+            {/* Details */}
+            <form onSubmit={handleSubmit(onSubmitForm)} className="flex flex-col px-7 py-8 sm:px-8">
+                <div>
+                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.35em] text-[#A9793E]">
+                        Gallery · #{currentOrder}
+                    </p>
+                    <h2 className="mt-2 font-serif text-[clamp(1.5rem,2vw,2rem)] text-[#172338]">
+                        {editImage ? "Edit gallery image" : "Add a new gallery image"}
+                    </h2>
+                </div>
+
+                {(errors.title?.message || errors.category?.message || errors.image?.message) && (
+                    <div className="mt-5 flex items-center gap-2 rounded-xl bg-red-500/[0.07] px-4 py-3 text-sm text-red-600">
+                        {errors.image?.message ?? errors.title?.message ?? errors.category?.message}
+                    </div>
+                )}
+
+                <div className="mt-6 space-y-5">
+                    <div className="space-y-2">
+                        <label htmlFor="gallery-title" className="text-sm font-medium text-[#172338]">
+                            Title
+                        </label>
+                        <input
+                            id="gallery-title"
+                            {...register("title", { required: "Title is required" })}
+                            placeholder="e.g. Lakeside Suite"
+                            className={inputClass}
+                        />
+                    </div>
+
+                    <div className="space-y-2">
+                        <label htmlFor="gallery-category" className="text-sm font-medium text-[#172338]">
+                            Category
+                        </label>
+                        <div className="relative">
+                            <select
+                                id="gallery-category"
+                                {...register("category", { required: "Category is required" })}
+                                className={cn(inputClass, "appearance-none pr-10")}
+                            >
+                                {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
+                                    <option key={value} value={value}>
+                                        {label}
+                                    </option>
+                                ))}
+                            </select>
+                            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#172338]/40" />
+                        </div>
+                    </div>
+
+                    <div className="divide-y divide-[#172338]/10 rounded-xl bg-[#172338]/[0.03] px-4">
+                        <Toggle
+                            label="Featured"
+                            description="Highlight this image in the gallery."
+                            checked={isFeatured}
+                            onChange={(value) => setValue("is_featured", value, { shouldDirty: true })}
+                        />
+                        <Toggle
+                            label="Active"
+                            description="Visible to visitors browsing the gallery."
+                            checked={isActive}
+                            onChange={(value) => setValue("is_active", value, { shouldDirty: true })}
+                        />
+                    </div>
+                </div>
+
+                <div className="mt-auto flex flex-col gap-3 pt-8 sm:flex-row">
+                    <Button
+                        type="submit"
+                        disabled={isSubmitting}
+                        size="lg"
+                        className="h-12 flex-1 bg-[#172338] text-base text-white hover:bg-[#172338]/90"
+                    >
+                        {isSubmitting ? "Saving..." : editImage ? "Save changes" : "Add image"}
+                    </Button>
+                    {isDialogMode && (
+                        <Button
+                            variant="outline"
+                            type="button"
+                            onClick={onClose}
+                            disabled={isSubmitting}
+                            className="h-12 border-[#172338]/20 bg-transparent text-[#172338] hover:bg-[#172338]/5"
+                        >
+                            Cancel
+                        </Button>
+                    )}
+                </div>
+            </form>
+        </div>
+    );
+
+    return (
+        <div>
+            {/* Back link */}
+            <div className="shrink-0">
+                    <Button
+                        variant="ghost"
+                        className={cn(
+                            "h-auto gap-2 p-0",
+                            "font-serif text-[1.05rem] font-normal text-[#172338]/70",
+                            "hover:bg-transparent hover:text-[#172338]",
+                        )}
+                    >
+                        <Link href="/admin/gallery" className="flex items-center gap-2 pb-6">
+                            <ChevronLeft className="size-5 stroke-[1.5]" />
+                            Back to Gallery
+                        </Link>
+                    </Button>
+                </div>
+            {content}
+        </div>
+    );
+}

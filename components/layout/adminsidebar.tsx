@@ -7,6 +7,7 @@ import {
   BarChart2,
   Building2,
   Calendar,
+  CalendarDays,
   CreditCard,
   GalleryThumbnails,
   Home,
@@ -20,12 +21,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { AUTH_STORAGE_KEY } from "@/data/auth";
+import { cn } from "@/lib/utils";
 
 export const menu: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/admin", label: "Dashboard", icon: Home },
   { to: "/admin/property", label: "Properties", icon: Building2 },
   { to: "/admin/gallery", label: "Gallery", icon: GalleryThumbnails },
   { to: "/admin/bookings", label: "Bookings", icon: Calendar },
+  { to: "/admin/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/admin/payments", label: "Transactions", icon: CreditCard },
   { to: "/admin/reviews", label: "Reviews", icon: ThumbsUp },
   { to: "/admin/guests", label: "Guests", icon: Users },
@@ -49,77 +52,115 @@ export default function AdminSidebar() {
   }
 
   return (
-    <aside
-      className={
-        "sticky top-0 z-20 flex h-screen shrink-0 flex-col border-r border-black/10 bg-[var(--kifaru-surface)] px-4 py-5 transition-[width] duration-200 max-lg:h-auto max-lg:w-full max-lg:border-r-0 max-lg:border-b max-lg:px-4 max-lg:py-3 " +
-        (collapsed ? "w-[88px]" : "w-[280px]")
-      }
-    >
-      <div className="mb-6 flex items-start justify-between gap-3 px-2 max-lg:mb-0 max-lg:items-center">
-        <div className={collapsed ? "lg:hidden" : ""}>
-          <p className="mb-1 font-serif text-2xl font-semibold text-[var(--kifaru-primary)]">Kifaru</p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--kifaru-body)]">Admin dashboard</p>
+    <>
+      {/* Mobile Backdrop overlay */}
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      <aside
+        className={cn(
+          "sticky top-0 z-50 flex h-screen shrink-0 flex-col border-r border-slate-200/80 bg-[var(--kifaru-surface)] transition-all duration-300 ease-in-out",
+          "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-72 max-lg:-translate-x-full max-lg:shadow-xl",
+          mobileOpen && "max-lg:translate-x-0",
+          collapsed ? "lg:w-[84px] lg:px-3" : "lg:w-[270px] lg:px-4",
+          "px-4 py-5"
+        )}
+      >
+        {/* Brand Header */}
+        <div className="mb-6 flex items-center justify-between px-2 pt-1">
+          <div className={cn("transition-opacity duration-200", collapsed && "lg:hidden")}>
+            <p className="font-serif text-2xl font-bold tracking-tight text-[var(--kifaru-primary)]">
+              Kifaru
+            </p>
+            <p className="mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--kifaru-body)] opacity-70">
+              Admin Dashboard
+            </p>
+          </div>
+
+          {/* Desktop Collapse Toggle */}
+          <button
+            type="button"
+            aria-label={collapsed ? "Expand admin sidebar" : "Collapse admin sidebar"}
+            onClick={() => setCollapsed((prev) => !prev)}
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white/80 text-[var(--kifaru-primary)] shadow-sm transition-all hover:bg-white hover:text-black lg:flex"
+          >
+            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+
+          {/* Mobile Close Toggle */}
+          <button
+            type="button"
+            aria-label="Close admin menu"
+            onClick={() => setMobileOpen(false)}
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 lg:hidden"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        <button
-          aria-label={mobileOpen ? "Close admin menu" : "Open admin menu"}
-          className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/10 bg-white/70 text-[var(--kifaru-primary)] transition-colors hover:bg-white max-lg:flex"
-          onClick={() => setMobileOpen((open) => !open)}
-          type="button"
-        >
-          {mobileOpen ? <X size={19} strokeWidth={2} /> : <Menu size={19} strokeWidth={2} />}
-        </button>
+        {/* Navigation Items */}
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
+          {menu.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(pathname, item.to);
 
-        <button
-          aria-label={collapsed ? "Expand admin sidebar" : "Collapse admin sidebar"}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-black/10 bg-white/70 text-[var(--kifaru-primary)] transition-colors hover:bg-white max-lg:hidden"
-          onClick={() => setCollapsed((value) => !value)}
-          type="button"
-        >
-          {collapsed ? <PanelLeftOpen size={19} strokeWidth={2} /> : <PanelLeftClose size={19} strokeWidth={2} />}
-        </button>
-      </div>
+            return (
+              <Link
+                key={item.to}
+                href={item.to}
+                onClick={() => setMobileOpen(false)}
+                title={collapsed ? item.label : undefined}
+                className={cn(
+                  "group relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150",
+                  collapsed && "lg:justify-center lg:px-0 lg:py-3",
+                  active
+                    ? "bg-[var(--kifaru-primary)] text-white shadow-sm"
+                    : "text-[var(--kifaru-body)] hover:bg-white/80 hover:text-[var(--kifaru-primary)]"
+                )}
+              >
+                <Icon
+                  size={19}
+                  className={cn(
+                    "shrink-0 transition-transform duration-150 group-hover:scale-105",
+                    active ? "text-white" : "text-slate-500 group-hover:text-[var(--kifaru-primary)]"
+                  )}
+                />
+                <span className={cn("truncate", collapsed && "lg:hidden")}>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
-      <nav className={(mobileOpen ? "flex" : "hidden") + " flex-1 flex-col gap-1.5 max-lg:mt-4 lg:flex"}>
-        {menu.map((item) => {
-          const Icon = item.icon;
-          const active = isActive(pathname, item.to);
+        {/* Footer / Logout */}
+        <div className="mt-auto border-t border-slate-200/60 pt-4">
+          <button
+            type="button"
+            onClick={handleLogout}
+            title={collapsed ? "Logout" : undefined}
+            className={cn(
+              "flex w-full items-center gap-3.5 rounded-xl border border-slate-200/80 bg-white/60 px-3.5 py-2.5 text-sm font-semibold text-rose-600 transition-all hover:bg-rose-50 hover:text-rose-700 shadow-sm",
+              collapsed && "lg:justify-center lg:px-0 lg:py-3"
+            )}
+          >
+            <LogOut size={19} className="shrink-0" />
+            <span className={cn("truncate", collapsed && "lg:hidden")}>Logout</span>
+          </button>
+        </div>
+      </aside>
 
-          return (
-            <Link
-              className={
-                "flex items-center gap-3 rounded-lg px-3.5 py-3 text-sm no-underline transition-colors " +
-                (collapsed ? "lg:justify-center lg:px-0 " : "") +
-                (active
-                  ? "bg-[var(--kifaru-primary)] font-semibold text-white"
-                  : "text-[var(--kifaru-body)] hover:bg-white/70 hover:text-[var(--kifaru-primary)]")
-              }
-              href={item.to}
-              key={item.to}
-              onClick={() => setMobileOpen(false)}
-              title={collapsed ? item.label : undefined}
-            >
-              <Icon className="shrink-0" size={18} strokeWidth={2} />
-              <span className={collapsed ? "lg:sr-only" : ""}>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
+      {/* Floating Mobile Menu Button */}
       <button
-        aria-label="Logout"
-        className={
-          (mobileOpen ? "flex" : "hidden") +
-          " mt-4 items-center gap-3 rounded-lg border border-black/10 bg-white/70 px-3.5 py-3 text-sm font-semibold text-[var(--kifaru-primary)] transition-colors hover:bg-white max-lg:w-full lg:flex " +
-          (collapsed ? "lg:justify-center lg:px-0" : "")
-        }
-        onClick={handleLogout}
-        title={collapsed ? "Logout" : undefined}
         type="button"
+        aria-label="Open admin menu"
+        onClick={() => setMobileOpen(true)}
+        className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-[var(--kifaru-primary)] text-white shadow-lg lg:hidden"
       >
-        <LogOut className="shrink-0" size={18} strokeWidth={2} />
-        <span className={collapsed ? "lg:sr-only" : ""}>Logout</span>
+        <Menu size={22} />
       </button>
-    </aside>
+    </>
   );
 }
