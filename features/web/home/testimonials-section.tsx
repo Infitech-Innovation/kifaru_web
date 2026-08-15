@@ -4,27 +4,27 @@ import Image from "next/image";
 import Autoplay from "embla-carousel-autoplay";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { testimonials } from "@/data/web-home";
 
 export default function TestimonialsSection() {
-  const [index, setIndex] = useState(0);
+  // const [index, setIndex] = useState(0);
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { align: "start", loop: true },
     [Autoplay({ delay: 7000, stopOnInteraction: false })],
   );
-  const visibleTestimonials = [0, 1, 2].map((offset) => {
-    const testimonialIndex = (index + offset) % testimonials.length;
+  // const visibleTestimonials = [0, 1, 2].map((offset) => {
+  //   const testimonialIndex = (index + offset) % testimonials.length;
 
-    return {
-      testimonial: testimonials[testimonialIndex],
-      index: testimonialIndex,
-    };
-  });
+  //   return {
+  //     testimonial: testimonials[testimonialIndex],
+  //     index: testimonialIndex,
+  //   };
+  // });
 
   const updateSelectedTestimonial = useCallback(() => {
     if (!emblaApi) return;
-    setIndex(emblaApi.selectedScrollSnap());
+    // setIndex(emblaApi.selectedScrollSnap());
   }, [emblaApi]);
 
   useEffect(() => {
@@ -137,7 +137,7 @@ export default function TestimonialsSection() {
             </div>
           </div>
 
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
+          {/* <div className="mt-6 grid gap-3 md:grid-cols-3">
             {visibleTestimonials.map(({ testimonial: item, index: itemIndex }) => (
               <button
                 key={item.author}
@@ -158,7 +158,7 @@ export default function TestimonialsSection() {
                 </p>
               </button>
             ))}
-          </div>
+          </div> */}
         </div>
       </div>
     </section>

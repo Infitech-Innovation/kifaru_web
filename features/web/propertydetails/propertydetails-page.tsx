@@ -27,8 +27,9 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Amenities, AmenityItem } from "@/types/amenity";
-import type { Property, PropertyImage } from "@/types/property";
+import type { Property, PropertyImage, PricingOption } from "@/types/property";
 import type { PropertyReview } from "@/data/property-details";
+import PropertyBookingModal from "./bookingmodal";
 
 type PropertyDetailsPageProps = {
   property: Property;
@@ -54,6 +55,19 @@ function formatLabel(value: string) {
     .split("_")
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
+}
+
+function buildAvailableDates(days = 90) {
+  const dates: string[] = [];
+  const today = new Date();
+
+  for (let index = 1; index <= days; index += 1) {
+    const date = new Date(today);
+    date.setDate(today.getDate() + index);
+    dates.push(date.toISOString().slice(0, 10));
+  }
+
+  return dates;
 }
 
 function HeroSection({ property }: { property: Property }) {
@@ -453,7 +467,13 @@ function ReviewsSection({ reviews }: { reviews: PropertyReview[] }) {
   );
 }
 
-function PackagesSection({ property }: { property: Property }) {
+function PackagesSection({
+  property,
+  onReserve,
+}: {
+  property: Property;
+  onReserve: (option: PricingOption) => void;
+}) {
   if (property.pricing_options.length === 0) return null;
 
   return (
@@ -589,8 +609,9 @@ function PackagesSection({ property }: { property: Property }) {
                   </div>
 
                   <div className="mt-auto pt-7">
-                    <Link
-                      href="/contact"
+                    <button
+                      type="button"
+                      onClick={() => onReserve(option)}
                       className={[
                         "inline-flex w-full items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition",
                         isFeatured
@@ -599,7 +620,7 @@ function PackagesSection({ property }: { property: Property }) {
                       ].join(" ")}
                     >
                       Reserve Package <ArrowRight className="h-4 w-4" />
-                    </Link>
+                    </button>
                   </div>
                 </div>
               </article>
@@ -820,6 +841,23 @@ export default function PropertyDetailsPage({
   reviews,
   relatedProperties,
 }: PropertyDetailsPageProps) {
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [selectedPackage, setSelectedPackage] = useState<PricingOption | null>(null);
+  const availableDates = useMemo(() => buildAvailableDates(), []);
+  const accommodationOptions = useMemo(
+    () =>
+      property.pricing_options.map((option) => ({
+        value: option.accommodation_type,
+        label: formatLabel(option.accommodation_type),
+      })),
+    [property.pricing_options],
+  );
+
+  const handleReservePackage = (option: PricingOption) => {
+    setSelectedPackage(option);
+    setBookingOpen(true);
+  };
+
   return (
     <main className="min-h-screen bg-white">
       <HeroSection property={property} />
@@ -829,9 +867,28 @@ export default function PropertyDetailsPage({
       <AmenitiesSection amenities={property.amenities} />
       <GallerySection gallery={property.property_images} />
       <ReviewsSection reviews={reviews} />
-      <PackagesSection property={property} />
+      <PackagesSection property={property} onReserve={handleReservePackage} />
       <BookingSection property={property} />
       <ExploreMore relatedProperties={relatedProperties} />
+      {bookingOpen ? (
+        <PropertyBookingModal
+          open={bookingOpen}
+          onClose={() => setBookingOpen(false)}
+          onConfirm={() => setBookingOpen(false)}
+          property={{
+            id: property.id,
+            title: property.name,
+            image: imageSrc(property.background_image),
+            description: property.tagline || property.description,
+          }}
+          packageId={selectedPackage?.id}
+          initialAccommodation={selectedPackage?.accommodation_type}
+          initialNights={selectedPackage?.min_nights ?? property.min_nights}
+          accommodationOptions={accommodationOptions}
+          availableDates={availableDates}
+          bookedDates={[]}
+        />
+      ) : null}
     </main>
   );
 }
