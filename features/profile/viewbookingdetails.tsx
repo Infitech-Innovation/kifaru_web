@@ -20,6 +20,7 @@ const GUEST_TYPE_LABEL: Record<string, string> = {
 type ViewBookingDetailsProps = {
   booking: Booking;
   onBack: () => void;
+  context?: "guest" | "admin";
 };
 
 function formatKES(amount: string | number) {
@@ -97,8 +98,9 @@ function DetailRow({ label, children, block = false }: { label: string; children
 const panelClass = "rounded-lg border border-black/10 bg-white/70 p-6 shadow-sm";
 const actionClass = "mt-2.5 block w-full rounded-lg border border-black/10 bg-transparent px-4 py-3 text-left text-[13.5px] text-[var(--kifaru-primary)] transition-colors hover:bg-white";
 
-export default function ViewBookingDetails({ booking, onBack }: ViewBookingDetailsProps) {
+export default function ViewBookingDetails({ booking, onBack, context = "guest" }: ViewBookingDetailsProps) {
   const [notes, setNotes] = useState("");
+  const isAdmin = context === "admin";
   const status = STATUS_META[booking.status];
   const payment = PAYMENT_META[booking.payment_status] || null;
   const showPayment = needsPayment(booking);
@@ -112,7 +114,7 @@ export default function ViewBookingDetails({ booking, onBack }: ViewBookingDetai
   return (
     <main className="mx-auto max-w-[1040px] px-7 py-10 max-sm:px-4 max-sm:py-7">
       <button className="mb-6 border-0 bg-transparent p-0 text-sm text-[var(--kifaru-body)] hover:text-[var(--kifaru-primary)]" onClick={onBack}>
-        Back to your stays
+        {isAdmin ? "Back to bookings" : "Back to your stays"}
       </button>
 
       <div className="grid grid-cols-[1.5fr_1fr] items-start gap-5 max-md:grid-cols-1">
@@ -120,8 +122,15 @@ export default function ViewBookingDetails({ booking, onBack }: ViewBookingDetai
           <section className={panelClass}>
             <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-black/10 pb-5">
               <div>
-                <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">Booking</p>
+                <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">
+                  {isAdmin ? "Booking management" : "Booking"}
+                </p>
                 <h2 className="m-0 font-serif text-2xl font-medium text-[var(--kifaru-primary)]">{booking.property_name}</h2>
+                {isAdmin ? (
+                  <p className="mt-2 text-sm text-[var(--kifaru-body)]">
+                    {booking.full_name} - <span className="font-mono">{booking.booking_reference}</span>
+                  </p>
+                ) : null}
               </div>
               <div className="flex flex-wrap gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--kifaru-background)] px-2.5 py-1 text-[11.5px] text-[var(--kifaru-primary)]">
@@ -150,11 +159,15 @@ export default function ViewBookingDetails({ booking, onBack }: ViewBookingDetai
           </section>
 
           <section className={panelClass}>
-            <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">Host notes</p>
-            <p className="mb-3 text-xs text-[var(--kifaru-body)]">Internal notes only you can see</p>
+            <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">
+              {isAdmin ? "Admin notes" : "Host notes"}
+            </p>
+            <p className="mb-3 text-xs text-[var(--kifaru-body)]">
+              {isAdmin ? "Operational notes for follow-up, payment, and guest handling" : "Internal notes only you can see"}
+            </p>
             <textarea
               className="min-h-24 w-full resize-y rounded-lg border border-black/10 bg-white/80 px-3.5 py-3 text-sm text-[var(--kifaru-primary)] outline-none placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)]"
-              placeholder="No notes yet. Click to add."
+              placeholder={isAdmin ? "Add admin notes, follow-up tasks, or payment context." : "No notes yet. Click to add."}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
@@ -181,15 +194,23 @@ export default function ViewBookingDetails({ booking, onBack }: ViewBookingDetai
 
           <section className={panelClass}>
             <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">Actions</p>
-            {showPayment && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>Pay in full</button>}
-            {showCancel && <button className={`${actionClass} mt-0 border-[color:color-mix(in_srgb,var(--kifaru-danger)_35%,transparent)] text-[var(--kifaru-danger)]`}>Cancel booking</button>}
-            {!showPayment && !showCancel && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>View stay details</button>}
+            {showPayment && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>{isAdmin ? "Record full payment" : "Pay in full"}</button>}
+            {showCancel && <button className={`${actionClass} mt-0 border-[color:color-mix(in_srgb,var(--kifaru-danger)_35%,transparent)] text-[var(--kifaru-danger)]`}>{isAdmin ? "Cancel booking" : "Cancel booking"}</button>}
+            {!showPayment && !showCancel && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>{isAdmin ? "Review booking" : "View stay details"}</button>}
             <p className="mt-2 text-[11.5px] text-[var(--kifaru-body)]">
-              {showPayment && "Pay the full booking amount to confirm this stay."}
+              {showPayment && (isAdmin ? "Payment is still due. Confirm payment status before marking this booking complete." : "Pay the full booking amount to confirm this stay.")}
               {showCancel && "This booking is paid and the stay date has not passed, so it can still be cancelled."}
-              {!showPayment && !showCancel && "This booking is either past, completed, cancelled, or paid in full."}
+              {!showPayment && !showCancel && (isAdmin ? "Use the guest details and notes to coordinate stay follow-up." : "This booking is either past, completed, cancelled, or paid in full.")}
             </p>
-            <button className={actionClass}>Contact support</button>
+            {isAdmin ? (
+              <>
+                <button className={actionClass}>Contact guest</button>
+                <button className={actionClass}>Update booking status</button>
+                <button className={actionClass}>Assign follow-up</button>
+              </>
+            ) : (
+              <button className={actionClass}>Contact support</button>
+            )}
             {showReceipt && <button className={actionClass}>Download receipt</button>}
           </section>
         </div>
