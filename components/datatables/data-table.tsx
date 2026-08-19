@@ -77,6 +77,7 @@ interface DataTableProps<TData, TValue> {
   isLoading?: boolean;
   totalRows: number;
   emptyState?: React.ReactNode;
+  entityName?: string;
 }
 
 const UNDO_DURATION = 10;
@@ -100,6 +101,7 @@ export function DataTable<TData, TValue>({
   isLoading = false,
   totalRows,
   emptyState,
+  entityName = "transaction",
 }: DataTableProps<TData, TValue>) {
   const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
   const [pagination, setPagination] = React.useState<PaginationState>({
@@ -323,7 +325,7 @@ export function DataTable<TData, TValue>({
       {selectedCount > 0 ? (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--kifaru-chip)] bg-[var(--kifaru-surface)] px-3 py-2 shadow-sm animate-in fade-in slide-in-from-top-2 duration-200">
           <span className="text-sm font-semibold text-[var(--kifaru-primary)]">
-            {selectedCount} {selectedCount === 1 ? "transaction" : "transactions"} selected
+            {selectedCount} {selectedCount === 1 ? entityName : `${entityName}s`} selected
           </span>
           {selectedCount < allFilteredRowIds.length &&
           allFilteredRowIds.length > pageRowIds.length ? (
@@ -368,7 +370,7 @@ export function DataTable<TData, TValue>({
       {/* Top toolbar */}
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-[var(--kifaru-body)]">
-          {totalRows} {totalRows === 1 ? "transaction" : "transactions"} total
+          {totalRows} {totalRows === 1 ? entityName : `${entityName}s`} total
         </p>
         <div className="flex items-center gap-2">
           {/* Column toggle */}
