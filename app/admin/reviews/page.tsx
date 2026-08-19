@@ -43,10 +43,12 @@ type ReviewForm = {
 
 const statusOptions: ReviewStatus[] = ["published", "pending", "hidden"];
 
-const statusStyles: Record<ReviewStatus, string> = {
-  published: "border-emerald-200 bg-emerald-50 text-emerald-700",
+const statusClass: Record<ReviewStatus, string> = {
+  published:
+    "border-[color:color-mix(in_srgb,var(--kifaru-nature)_28%,transparent)] bg-[color:color-mix(in_srgb,var(--kifaru-nature)_10%,white)] text-[var(--kifaru-nature)]",
   pending: "border-[var(--kifaru-chip)] bg-[var(--kifaru-chip)] text-[var(--kifaru-primary)]",
-  hidden: "border-rose-200 bg-rose-50 text-rose-700",
+  hidden:
+    "border-[color:color-mix(in_srgb,var(--kifaru-danger)_28%,transparent)] bg-[color:color-mix(in_srgb,var(--kifaru-danger)_9%,white)] text-[var(--kifaru-danger)]",
 };
 
 const emptyForm: ReviewForm = {
@@ -60,9 +62,9 @@ const emptyForm: ReviewForm = {
   response: "",
 };
 
-const seededReviews: AdminReview[] = propertyReviews.slice(0, 18).map((review, index) => ({
+const seededReviews: AdminReview[] = propertyReviews.slice(0, 14).map((review, index) => ({
   ...review,
-  property_name: getPropertyName(review.property),
+  property_name: propertyName(review.property),
   status: index % 5 === 0 ? "pending" : index % 7 === 0 ? "hidden" : "published",
   featured: index % 4 === 0,
   response:
@@ -71,7 +73,7 @@ const seededReviews: AdminReview[] = propertyReviews.slice(0, 18).map((review, i
       : "",
 }));
 
-function getPropertyName(propertyId: number) {
+function propertyName(propertyId: number) {
   return propertyDetails.find((property) => property.id === propertyId)?.name ?? "Kifaru property";
 }
 
@@ -105,6 +107,7 @@ export default function AdminReviewsPage() {
       average: average.toFixed(1),
       published: reviews.filter((review) => review.status === "published").length,
       pending: reviews.filter((review) => review.status === "pending").length,
+      hidden: reviews.filter((review) => review.status === "hidden").length,
       featured: reviews.filter((review) => review.featured).length,
     };
   }, [reviews]);
@@ -123,17 +126,18 @@ export default function AdminReviewsPage() {
         ]
           .join(" ")
           .toLowerCase();
+
         const matchesSearch = !normalizedQuery || searchable.includes(normalizedQuery);
         const matchesStatus = statusFilter === "all" || review.status === statusFilter;
         const matchesRating =
           ratingFilter === "all" ||
-          (ratingFilter === "5" ? review.rating === 5 : review.rating >= 4);
+          (ratingFilter === "5" ? review.rating === 5 : review.rating >= 4 && review.rating < 5);
 
         return matchesSearch && matchesStatus && matchesRating;
       })
       .sort((a, b) => {
-        const priority: Record<ReviewStatus, number> = { pending: 0, published: 1, hidden: 2 };
-        const statusDelta = priority[a.status] - priority[b.status];
+        const statusPriority: Record<ReviewStatus, number> = { pending: 0, published: 1, hidden: 2 };
+        const statusDelta = statusPriority[a.status] - statusPriority[b.status];
         if (statusDelta !== 0) return statusDelta;
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
       });
@@ -170,7 +174,7 @@ export default function AdminReviewsPage() {
       setReviews((current) =>
         current.map((review) =>
           review.id === editingReview.id
-            ? { ...review, ...form, property_name: getPropertyName(form.property) }
+            ? { ...review, ...form, property_name: propertyName(form.property) }
             : review,
         ),
       );
@@ -179,7 +183,7 @@ export default function AdminReviewsPage() {
       const nextReview: AdminReview = {
         id: Date.now(),
         property: form.property,
-        property_name: getPropertyName(form.property),
+        property_name: propertyName(form.property),
         reviewer_name: form.reviewer_name,
         rating: form.rating,
         comment: form.comment,
@@ -221,121 +225,109 @@ export default function AdminReviewsPage() {
   };
 
   return (
-    <section className="space-y-7">
-      <header className="overflow-hidden rounded-lg border border-black/10 bg-[#1d1b18] text-white shadow-sm">
-        <div className="grid lg:grid-cols-[1fr_390px]">
-          <div className="px-5 py-6 sm:px-7 lg:px-8">
-            <div className="mb-5 flex flex-wrap items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-[var(--kifaru-accent)]">
-              <span>Admin</span>
-              <span className="h-px w-8 bg-[var(--kifaru-accent)]/50" />
-              <span>Reputation Studio</span>
-            </div>
-            <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-              <div>
-                <h1 className="font-serif text-4xl font-medium tracking-normal text-white sm:text-5xl">
-                  Reviews
-                </h1>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-white/68">
-                  Moderate guest stories, spotlight memorable stays, and keep every public response polished from one calm workspace.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStatusFilter("pending")}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-3 text-sm font-semibold text-white transition hover:bg-white/10"
-                >
-                  <ShieldCheck className="h-4 w-4" />
-                  Pending
-                </button>
-                <button
-                  type="button"
-                  onClick={openCreate}
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--kifaru-accent)] px-3 text-sm font-semibold text-white transition hover:bg-[var(--kifaru-accent)]/90"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add Review
-                </button>
-              </div>
-            </div>
+    <section className="mx-auto max-w-7xl space-y-5">
+      <div className="rounded-lg border border-black/10 bg-white p-5 shadow-sm">
+        <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
+          <div className="max-w-2xl">
+            <p className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--kifaru-accent)]">
+              Reputation desk
+            </p>
+            <h1 className="m-0 font-serif text-4xl font-medium text-[var(--kifaru-primary)]">
+              Reviews
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-[var(--kifaru-body)]">
+              Moderate guest feedback, publish high-trust stories, and respond from one continuous workspace.
+            </p>
           </div>
-          <div className="relative hidden min-h-64 border-l border-white/10 lg:block">
-            <Image src="/images/testimonial-float.webp" alt="" fill sizes="390px" className="object-cover opacity-75" priority />
-            <div className="absolute inset-0 bg-gradient-to-l from-transparent to-[#1d1b18]/25" />
-            <div className="absolute bottom-4 left-4 right-4 rounded-md border border-white/10 bg-black/30 p-4 backdrop-blur-md">
-              <div className="flex items-center gap-1 text-[var(--kifaru-accent)]">
-                <Star className="h-4 w-4 fill-current" />
-                <span className="text-sm font-semibold">{stats.average}</span>
-              </div>
-              <p className="mt-2 text-sm leading-5 text-white/75">
-                {stats.featured} featured guest stories currently shaping public trust.
-              </p>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="grid gap-3 border-y border-black/10 py-4 sm:grid-cols-2 xl:grid-cols-5">
-        <Metric label="Total Reviews" value={stats.total} icon={MessageSquareText} />
-        <Metric label="Average Rating" value={stats.average} icon={Star} />
-        <Metric label="Published" value={stats.published} icon={CheckCircle2} />
-        <Metric label="Needs Review" value={stats.pending} icon={ShieldCheck} />
-        <Metric label="Featured" value={stats.featured} icon={Sparkles} />
-      </div>
-
-      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <div className="relative w-full xl:max-w-xl">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--kifaru-body)]" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search guest, property, country, comment, response"
-            className="h-11 w-full rounded-lg border border-black/10 bg-white/80 pl-10 pr-11 text-sm text-[var(--kifaru-primary)] shadow-sm outline-none transition placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)] focus:bg-white focus:ring-2 focus:ring-[var(--kifaru-accent)]/25"
-          />
-          {query ? (
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => setQuery("")}
-              className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-[var(--kifaru-body)] transition hover:bg-[var(--kifaru-surface)] hover:text-[var(--kifaru-primary)]"
-              aria-label="Clear review search"
+              onClick={() => setStatusFilter("pending")}
+              className="inline-flex items-center gap-2 rounded-lg border border-[var(--kifaru-chip)] bg-[var(--kifaru-chip)] px-4 py-2.5 text-sm font-semibold text-[var(--kifaru-primary)] transition hover:bg-[var(--kifaru-background)]"
             >
-              <X className="h-4 w-4" />
+              <ShieldCheck className="h-4 w-4" />
+              Review pending
             </button>
-          ) : null}
+            <button
+              type="button"
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--kifaru-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--kifaru-nature)]"
+            >
+              <Plus className="h-4 w-4" />
+              Add review
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <SegmentedFilter
-            label="Status"
-            items={[
-              { label: "All", value: "all" },
-              { label: "Published", value: "published" },
-              { label: "Pending", value: "pending" },
-              { label: "Hidden", value: "hidden" },
-            ]}
-            value={statusFilter}
-            onChange={(value) => setStatusFilter(value as ReviewStatus | "all")}
-          />
-          <SegmentedFilter
-            label="Rating"
-            items={[
-              { label: "All", value: "all" },
-              { label: "5 star", value: "5" },
-              { label: "4+ star", value: "4" },
-            ]}
-            value={ratingFilter}
-            onChange={(value) => setRatingFilter(value as RatingFilter)}
-          />
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+          <Metric label="Total" value={stats.total} icon={MessageSquareText} />
+          <Metric label="Average" value={stats.average} icon={Star} />
+          <Metric label="Published" value={stats.published} icon={CheckCircle2} />
+          <Metric label="Pending" value={stats.pending} icon={ShieldCheck} />
+          <Metric label="Hidden" value={stats.hidden} icon={EyeOff} />
+          <Metric label="Featured" value={stats.featured} icon={Sparkles} />
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_410px]">
+      <div className="rounded-lg border border-black/10 bg-white p-4 shadow-sm">
+        <div className="grid gap-4 xl:grid-cols-[minmax(320px,1fr)_auto_auto]">
+          <label>
+            <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[var(--kifaru-body)]">
+              Search reviews
+            </span>
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--kifaru-body)]" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Guest, property, country, comment, response"
+                className="h-12 w-full rounded-lg border border-black/10 bg-[var(--kifaru-surface)] pl-10 pr-11 text-sm text-[var(--kifaru-primary)] outline-none transition placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)] focus:bg-white focus:ring-2 focus:ring-[var(--kifaru-accent)]/25"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-[var(--kifaru-body)] transition hover:bg-white hover:text-[var(--kifaru-primary)]"
+                  aria-label="Clear review search"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              ) : null}
+            </div>
+          </label>
+
+          <FilterGroup label="Status">
+            {(["all", ...statusOptions] as const).map((status) => (
+              <FilterPill
+                key={status}
+                active={statusFilter === status}
+                label={status === "all" ? "All" : status}
+                onClick={() => setStatusFilter(status)}
+              />
+            ))}
+          </FilterGroup>
+
+          <FilterGroup label="Rating">
+            {(["all", "5", "4"] as const).map((rating) => (
+              <FilterPill
+                key={rating}
+                active={ratingFilter === rating}
+                icon={rating === "all" ? undefined : Star}
+                label={rating === "all" ? "All" : rating === "5" ? "5 star" : "4+ star"}
+                onClick={() => setRatingFilter(rating)}
+              />
+            ))}
+          </FilterGroup>
+        </div>
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
         <div className="overflow-hidden rounded-lg border border-black/10 bg-white shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 bg-[var(--kifaru-surface)] px-4 py-3">
             <div>
-              <h2 className="text-sm font-bold text-[var(--kifaru-primary)]">Review Queue</h2>
+              <h2 className="text-sm font-bold text-[var(--kifaru-primary)]">Review queue</h2>
               <p className="mt-0.5 text-xs text-[var(--kifaru-body)]">
-                {filteredReviews.length} of {reviews.length} reviews shown
+                {filteredReviews.length} of {reviews.length} reviews match this view
               </p>
             </div>
             {query || statusFilter !== "all" || ratingFilter !== "all" ? (
@@ -396,7 +388,11 @@ export default function AdminReviewsPage() {
       ) : null}
 
       {deleteReview ? (
-        <DeleteDialog review={deleteReview} onCancel={() => setDeleteReview(null)} onConfirm={confirmDelete} />
+        <DeleteDialog
+          review={deleteReview}
+          onCancel={() => setDeleteReview(null)}
+          onConfirm={confirmDelete}
+        />
       ) : null}
     </section>
   );
@@ -412,48 +408,14 @@ function Metric({
   value: number | string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 px-1 sm:border-r sm:border-black/10 sm:pr-5 sm:last:border-r-0">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kifaru-body)]">{label}</p>
-        <p className="mt-1 text-2xl font-semibold tracking-normal text-[var(--kifaru-primary)]">{value}</p>
+    <div className="rounded-lg border border-black/10 bg-[var(--kifaru-surface)] p-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-semibold uppercase tracking-wide text-[var(--kifaru-body)]">
+          {label}
+        </span>
+        <Icon className="h-4 w-4 text-[var(--kifaru-accent)]" />
       </div>
-      <span className="flex h-10 w-10 items-center justify-center rounded-md bg-[var(--kifaru-chip)]/55 text-[var(--kifaru-primary)]">
-        <Icon className="h-5 w-5" />
-      </span>
-    </div>
-  );
-}
-
-function SegmentedFilter({
-  items,
-  label,
-  onChange,
-  value,
-}: {
-  items: { label: string; value: string }[];
-  label: string;
-  onChange: (value: string) => void;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center gap-1 rounded-lg border border-black/10 bg-white/70 p-1 shadow-sm">
-      <span className="px-2 text-xs font-semibold uppercase tracking-wide text-[var(--kifaru-body)]">
-        {label}
-      </span>
-      {items.map((item) => (
-        <button
-          key={item.value}
-          type="button"
-          onClick={() => onChange(item.value)}
-          className={`h-8 rounded-md px-3 text-sm font-semibold transition ${
-            value === item.value
-              ? "bg-[var(--kifaru-primary)] text-white shadow-sm"
-              : "text-[var(--kifaru-body)] hover:bg-[var(--kifaru-surface)] hover:text-[var(--kifaru-primary)]"
-          }`}
-        >
-          {item.label}
-        </button>
-      ))}
+      <p className="mt-2 text-2xl font-bold text-[var(--kifaru-primary)]">{value}</p>
     </div>
   );
 }
@@ -477,8 +439,8 @@ function ReviewRow({
 }) {
   return (
     <article
-      className={`grid gap-4 px-4 py-4 transition lg:grid-cols-[minmax(0,1.3fr)_190px_92px_150px] lg:items-center ${
-        selected ? "bg-[var(--kifaru-chip)]/28" : "hover:bg-[var(--kifaru-surface)]/70"
+      className={`grid gap-4 px-4 py-4 transition lg:grid-cols-[minmax(0,1.35fr)_minmax(180px,0.8fr)_120px_124px] lg:items-center ${
+        selected ? "bg-[var(--kifaru-chip)]/30" : "hover:bg-[var(--kifaru-surface)]/70"
       }`}
     >
       <button type="button" onClick={onSelect} className="min-w-0 text-left">
@@ -512,8 +474,17 @@ function ReviewRow({
         <StatusBadge status={review.status} />
         <div className="flex gap-1">
           <IconButton label="Edit review" icon={Edit3} onClick={onEdit} />
-          <IconButton label={review.featured ? "Remove featured" : "Feature review"} icon={Star} active={review.featured} onClick={onFeature} />
-          <IconButton label={review.status === "hidden" ? "Publish review" : "Hide review"} icon={review.status === "hidden" ? Eye : EyeOff} onClick={onToggleVisibility} />
+          <IconButton
+            label={review.featured ? "Remove featured" : "Feature review"}
+            icon={Star}
+            active={review.featured}
+            onClick={onFeature}
+          />
+          <IconButton
+            label={review.status === "hidden" ? "Publish review" : "Hide review"}
+            icon={review.status === "hidden" ? Eye : EyeOff}
+            onClick={onToggleVisibility}
+          />
           <IconButton label="Delete review" icon={Trash2} danger onClick={onDelete} />
         </div>
       </div>
@@ -551,32 +522,29 @@ function ReviewInspector({
   }
 
   return (
-    <aside className="sticky top-8 h-fit overflow-hidden rounded-lg border border-black/10 bg-white shadow-sm">
-      <div className="relative h-32 bg-[#1d1b18]">
-        <Image src={review.avatar} alt="" fill sizes="410px" className="object-cover opacity-45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1d1b18] to-transparent" />
-      </div>
-      <div className="-mt-8 space-y-5 p-5">
-        <div className="relative flex items-end justify-between gap-3">
-          <div className="flex items-end gap-3">
+    <aside className="sticky top-8 h-fit rounded-lg border border-black/10 bg-white shadow-sm">
+      <div className="border-b border-black/10 p-5">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
             <Avatar review={review} large />
-            <div className="pb-1">
+            <div>
               <h2 className="text-lg font-bold text-[var(--kifaru-primary)]">{review.reviewer_name}</h2>
               <p className="text-sm text-[var(--kifaru-body)]">{review.country}</p>
             </div>
           </div>
           <StatusBadge status={review.status} />
         </div>
+        <RatingStars rating={review.rating} />
+      </div>
 
-        <div className="flex items-center justify-between rounded-lg border border-black/10 bg-[var(--kifaru-surface)] p-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--kifaru-body)]">Property</p>
-            <p className="mt-1 text-sm font-semibold text-[var(--kifaru-primary)]">{review.property_name}</p>
-          </div>
-          <RatingStars rating={review.rating} />
+      <div className="space-y-5 p-5">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--kifaru-body)]">Property</p>
+          <p className="mt-1 text-sm font-semibold text-[var(--kifaru-primary)]">{review.property_name}</p>
+          <p className="mt-1 text-xs text-[var(--kifaru-body)]">{formatDate(review.created_at)}</p>
         </div>
 
-        <blockquote className="border-l-2 border-[var(--kifaru-accent)] pl-4 text-sm leading-6 text-[var(--kifaru-primary)]">
+        <blockquote className="rounded-lg border border-[var(--kifaru-chip)] bg-[var(--kifaru-surface)] p-4 text-sm leading-6 text-[var(--kifaru-primary)]">
           &ldquo;{review.comment}&rdquo;
         </blockquote>
 
@@ -602,14 +570,18 @@ function ReviewInspector({
             <Star className={`h-4 w-4 ${review.featured ? "fill-current text-[var(--kifaru-accent)]" : ""}`} />
             {review.featured ? "Featured" : "Feature"}
           </button>
-          <button type="button" onClick={review.status === "hidden" ? onPublish : onHide} className={secondaryButtonClass}>
+          <button
+            type="button"
+            onClick={review.status === "hidden" ? onPublish : onHide}
+            className={secondaryButtonClass}
+          >
             {review.status === "hidden" ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
             {review.status === "hidden" ? "Publish" : "Hide"}
           </button>
           <button
             type="button"
             onClick={onDelete}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[color:color-mix(in_srgb,var(--kifaru-danger)_24%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--kifaru-danger)] transition hover:bg-[color:color-mix(in_srgb,var(--kifaru-danger)_8%,white)]"
           >
             <Trash2 className="h-4 w-4" />
             Delete
@@ -635,9 +607,10 @@ function EmptyReviews() {
 }
 
 function Avatar({ large, review }: { large?: boolean; review: AdminReview }) {
+  const size = large ? "h-14 w-14" : "h-11 w-11";
   return (
-    <div className={`${large ? "h-16 w-16 ring-4 ring-white" : "h-11 w-11"} relative shrink-0 overflow-hidden rounded-lg bg-[var(--kifaru-surface)]`}>
-      <Image src={review.avatar} alt={review.reviewer_name} fill className="object-cover" sizes="64px" />
+    <div className={`${size} relative shrink-0 overflow-hidden rounded-lg bg-[var(--kifaru-surface)]`}>
+      <Image src={review.avatar} alt={review.reviewer_name} fill className="object-cover" sizes="56px" />
     </div>
   );
 }
@@ -651,9 +624,49 @@ function FeaturedBadge() {
   );
 }
 
+function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--kifaru-body)]">
+        {label}
+      </legend>
+      <div className="flex min-h-12 flex-wrap items-center gap-1 rounded-lg border border-black/10 bg-[var(--kifaru-surface)] p-1">
+        {children}
+      </div>
+    </fieldset>
+  );
+}
+
+function FilterPill({
+  active,
+  icon: Icon,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  icon?: React.ComponentType<{ className?: string }>;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`inline-flex h-10 items-center gap-1.5 rounded-md border px-3 text-sm font-semibold capitalize transition ${
+        active
+          ? "border-black/10 bg-white text-[var(--kifaru-primary)] shadow-sm"
+          : "border-transparent text-[var(--kifaru-body)] hover:bg-white hover:text-[var(--kifaru-primary)]"
+      }`}
+    >
+      {Icon ? <Icon className="h-3.5 w-3.5" /> : null}
+      {label}
+    </button>
+  );
+}
+
 function RatingStars({ rating }: { rating: number }) {
   return (
-    <div className="shrink-0">
+    <div>
       <div className="flex items-center gap-0.5 text-[var(--kifaru-accent)]">
         {Array.from({ length: 5 }).map((_, index) => (
           <Star key={index} className={`h-4 w-4 ${index < rating ? "fill-current" : "text-black/15"}`} />
@@ -666,7 +679,9 @@ function RatingStars({ rating }: { rating: number }) {
 
 function StatusBadge({ status }: { status: ReviewStatus }) {
   return (
-    <span className={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${statusStyles[status]}`}>
+    <span
+      className={`inline-flex w-fit rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${statusClass[status]}`}
+    >
       {status}
     </span>
   );
@@ -691,7 +706,7 @@ function IconButton({
       onClick={onClick}
       className={`grid h-9 w-9 place-items-center rounded-md border transition ${
         danger
-          ? "border-rose-200 text-rose-700 hover:bg-rose-50"
+          ? "border-[color:color-mix(in_srgb,var(--kifaru-danger)_24%,transparent)] text-[var(--kifaru-danger)] hover:bg-[color:color-mix(in_srgb,var(--kifaru-danger)_8%,white)]"
           : active
             ? "border-[var(--kifaru-chip)] bg-[var(--kifaru-chip)] text-[var(--kifaru-primary)]"
             : "border-black/10 text-[var(--kifaru-body)] hover:bg-[var(--kifaru-surface)] hover:text-[var(--kifaru-primary)]"
@@ -883,7 +898,7 @@ function DeleteDialog({
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-lg border border-black/10 bg-white p-5 shadow-2xl">
-        <div className="mb-4 grid h-11 w-11 place-items-center rounded-lg bg-rose-50 text-rose-700">
+        <div className="mb-4 grid h-11 w-11 place-items-center rounded-lg bg-[color:color-mix(in_srgb,var(--kifaru-danger)_10%,white)] text-[var(--kifaru-danger)]">
           <AlertTriangle className="h-5 w-5" />
         </div>
         <h2 className="text-lg font-bold text-[var(--kifaru-primary)]">Delete review?</h2>
