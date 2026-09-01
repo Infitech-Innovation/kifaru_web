@@ -13,6 +13,8 @@ export interface PropertyReview {
   created_at: string;
 }
 
+
+
 export interface ReviewPayload {
   property: number;
   reviewer_name: string;

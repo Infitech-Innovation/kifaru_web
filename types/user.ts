@@ -5,6 +5,7 @@ export type UserRole =
   | "staff"
   | "concierge"
   | "property_manager"
+  | "guest"
   | "external";
 
 export interface User {
