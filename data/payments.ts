@@ -1,4 +1,4 @@
-import type { PaginatedPayments, Payment, PaymentStatus } from "@/types/payment";
+import type { PaginatedPayments, Payment, PaymentStatus } from "@/types/payment.types";
 
 export type PaymentSummaryKey = "paid" | "due" | "issues";
 

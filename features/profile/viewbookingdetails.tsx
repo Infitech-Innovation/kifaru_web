@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { PAYMENT_META, STATUS_META } from "@/data/bookings";
 import type { Booking } from "@/data/bookings";
-import type { BookingStatus } from "@/types/booking";
-import type { PaymentStatus } from "@/types/payment";
+import type { BookingStatus } from "@/types/booking.types";
+import type { PaymentStatus } from "@/types/payment.types";
 
 const STAY_TYPE_LABEL: Record<string, string> = {
   room_only: "Room only",

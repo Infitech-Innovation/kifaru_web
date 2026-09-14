@@ -2,8 +2,10 @@
 "use client";
 
 import Link from "next/link";
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { AUTH_STORAGE_KEY } from "@/data/auth";
+import { logoutUser } from "@/services/auth.endpoint";
+import { useAuthStore } from "@/store/useAuthStore";
 
 type KifaruMarkProps = {
   size?: number;
@@ -38,8 +40,14 @@ export default function ProfileNavbar({ active, onNavigate }: ProfileNavbarProps
     { key: "profile", label: "Profile", href: "/profile/profile" },
   ];
 
-  function handleLogout() {
-    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  async function handleLogout() {
+    try {
+      await logoutUser();
+    } catch {
+      // Ignore backend logout errors and still clear local auth state.
+    }
+
+    useAuthStore.getState().logout();
     router.replace("/login");
   }
 
@@ -67,10 +75,11 @@ export default function ProfileNavbar({ active, onNavigate }: ProfileNavbarProps
             </Link>
           ))}
           <button
-            className="rounded-full px-4 py-2 text-sm text-[var(--kifaru-body)] transition-colors hover:text-[var(--kifaru-primary)] max-sm:px-2.5 max-sm:text-[13px]"
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:text-red-700 max-sm:px-2.5 max-sm:text-[13px]"
             onClick={handleLogout}
             type="button"
           >
+            <LogOut size={16} />
             Logout
           </button>
         </nav>

@@ -14,6 +14,7 @@ import {
   type Resolver,
 } from "react-hook-form";
 import { signupSchema, type SignupFormValues } from "@/schemas/signup";
+import { useRegister } from "@/hooks/useAuth";
 
 const inputClass =
   "w-full rounded-md border border-black/10 bg-[var(--kifaru-surface)] px-4 py-2.5 text-sm text-[var(--kifaru-primary)] outline-none transition placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)] focus:bg-white focus:ring-4 focus:ring-[var(--kifaru-accent)]/15";
@@ -222,38 +223,6 @@ function SignupImageCarousel() {
         <p className="mt-3 max-w-sm text-sm font-semibold uppercase tracking-[0.16em] text-white/72">
           {selectedImage.location}
         </p>
-
-        <div className="mt-6 grid max-w-xl grid-cols-4 gap-2">
-          {signupCarouselImages.map((item, index) => (
-            <button
-              key={item.src}
-              type="button"
-              aria-label={`Show ${item.title}`}
-              onClick={() => emblaApi?.scrollTo(index)}
-              className={[
-                "group relative h-14 overflow-hidden rounded-sm border text-left transition",
-                selectedIndex === index
-                  ? "border-[var(--kifaru-accent)]"
-                  : "border-white/20 hover:border-white/55",
-              ].join(" ")}
-            >
-              <Image
-                src={item.src}
-                alt=""
-                fill
-                sizes="120px"
-                className={[
-                  "object-cover transition duration-500 group-hover:scale-105",
-                  selectedIndex === index ? "opacity-100" : "opacity-55",
-                ].join(" ")}
-              />
-              <span className="absolute inset-0 bg-black/20" />
-              <span className="absolute bottom-1.5 left-2 text-[10px] font-semibold text-white">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-            </button>
-          ))}
-        </div>
       </div>
 
       <div className="pointer-events-none absolute bottom-0 right-0 z-10 hidden h-[42vh] w-[34%] border-l border-t border-white/14 bg-white/[0.04] backdrop-blur-[1px] lg:block" />
@@ -269,6 +238,7 @@ export default function SignupPage() {
     tone: "error" | "success";
     message: string;
   } | null>(null);
+  const registerUser = useRegister();
 
   const {
     register,
@@ -292,20 +262,13 @@ export default function SignupPage() {
   });
 
   async function onSubmit(values: SignupFormValues) {
-    window.localStorage.setItem(
-      "kifaru_pending_signup",
-      JSON.stringify({
-        first_name: values.first_name,
-        last_name: values.last_name,
-        email: values.email,
-        created_at: new Date().toISOString(),
-      }),
-    );
-
-    setStatus({
-      tone: "success",
-      message: "Account created. Redirecting you to login...",
-    });
+    try {
+      const response = await registerUser.mutateAsync(values);
+      setStatus({ tone: "success", message: response.message || "Account created. Redirecting you to login..." });
+    } catch {
+      setStatus({ tone: "error", message: "Unable to create your account. Please try again." });
+      return;
+    }
 
     window.setTimeout(() => {
       router.replace("/login");

@@ -1,6 +1,6 @@
 import { PAYMENT_STATUS_CLASS } from "@/data/payments";
 import { cn } from "@/lib/utils";
-import type { PaymentStatus } from "@/types/payment";
+import type { PaymentStatus } from "@/types/payment.types";
 
 export default function StatusBadge({ status }: { status: PaymentStatus }) {
   return (

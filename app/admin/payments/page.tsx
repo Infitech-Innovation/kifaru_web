@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 
 import { fetchPaymentsPage, PAGE_SIZE } from "@/data/payments";
-import type { Payment, PaymentMethod, PaymentStatus } from "@/types/payment";
-import type { AdminTransaction } from "@/types/transaction";
+import type { Payment, PaymentMethod, PaymentStatus } from "@/types/payment.types";
+import type { AdminTransaction } from "@/types/transaction.types";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -148,7 +148,7 @@ function MethodCell({ payment }: { payment: Payment }) {
   );
 }
 
-export default function TransactionsPage() {
+function TransactionsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { page, status, method, q } = parseSearch(searchParams);
@@ -444,6 +444,20 @@ function FilterGroup({
         </button>
       ))}
     </div>
+  );
+}
+
+export default function TransactionsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+          <div className="text-sm text-muted-foreground">Loading transactions…</div>
+        </main>
+      }
+    >
+      <TransactionsPageContent />
+    </Suspense>
   );
 }
 

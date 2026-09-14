@@ -1,5 +1,5 @@
-import type { AccommodationType } from "./category";
-import type { PaginatedResponse } from "./common";
+import type { AccommodationType } from "./category.types";
+import type { PaginatedResponse } from "./common.types";
 
 // Payload used when CREATING a booking
 export interface BookingPayload {

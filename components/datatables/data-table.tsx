@@ -47,7 +47,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
-import type { Density } from "@/types/transaction";
+import type { Density } from "@/types/transaction.types";
 
 export type BulkAction = {
   label: string;

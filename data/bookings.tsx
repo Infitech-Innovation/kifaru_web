@@ -1,5 +1,5 @@
-import type { BookingStatus } from "@/types/booking";
-import type { PaymentStatus } from "@/types/payment";
+import type { BookingStatus } from "@/types/booking.types";
+import type { PaymentStatus } from "@/types/payment.types";
 
 export type AccommodationDisplayType = "villa" | "cottage" | "lodge" | "apartment" | "suite";
 export type BookingTabKey = "all" | BookingStatus;

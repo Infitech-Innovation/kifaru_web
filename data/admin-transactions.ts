@@ -1,5 +1,5 @@
 import { BOOKINGS } from "@/data/bookings";
-import type { AdminTransaction } from "@/types/transaction";
+import type { AdminTransaction } from "@/types/transaction.types";
 
 export const ADMIN_TRANSACTIONS: AdminTransaction[] = BOOKINGS.map((booking, index) => {
   const isMpesa = index % 2 === 0;

@@ -1,7 +1,7 @@
 import { PAYMENT_META, STATUS_META } from "@/data/bookings";
 import type { AccommodationDisplayType, Booking } from "@/data/bookings";
-import type { BookingStatus } from "@/types/booking";
-import type { PaymentStatus } from "@/types/payment";
+import type { BookingStatus } from "@/types/booking.types";
+import type { PaymentStatus } from "@/types/payment.types";
 
 function formatKES(amount: string | number) {
   return "KES " + Number(amount).toLocaleString("en-KE");

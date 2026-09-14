@@ -1,4 +1,4 @@
-import type { Property } from "@/types/property";
+import type { Property } from "@/types/property.types";
 import { homeProperties } from "@/data/web-home";
 
 export type PropertyReview = {

@@ -20,8 +20,9 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { AUTH_STORAGE_KEY } from "@/data/auth";
 import { cn } from "@/lib/utils";
+import { logoutUser } from "@/services/auth.endpoint";
+import { useAuthStore } from "@/store/useAuthStore";
 
 export const menu: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/admin", label: "Dashboard", icon: Home },
@@ -46,8 +47,14 @@ export default function AdminSidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  function handleLogout() {
-    window.localStorage.removeItem(AUTH_STORAGE_KEY);
+  async function handleLogout() {
+    try {
+      await logoutUser();
+    } catch {
+      // Ignore backend logout errors and still clear local auth state.
+    }
+
+    useAuthStore.getState().logout();
     router.replace("/login");
   }
 
@@ -142,7 +149,7 @@ export default function AdminSidebar() {
             onClick={handleLogout}
             title={collapsed ? "Logout" : undefined}
             className={cn(
-              "flex w-full items-center gap-3.5 rounded-xl border border-slate-200/80 bg-white/60 px-3.5 py-2.5 text-sm font-semibold text-rose-600 transition-all hover:bg-rose-50 hover:text-rose-700 shadow-sm",
+              "flex w-full items-center gap-3.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-600 transition-all hover:bg-red-100 hover:text-red-700 shadow-sm",
               collapsed && "lg:justify-center lg:px-0 lg:py-3"
             )}
           >

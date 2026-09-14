@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ResetPassInputs } from "@/types/auth";
+import type { ResetPassInputs } from "@/types/auth.types";
 
 type ChangePasswordForm = Pick<ResetPassInputs, "password" | "password_confirm"> & {
   current_password: string;

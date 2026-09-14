@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
-import type { PaymentMethod, PaymentStatus } from "@/types/payment";
-import type { TransactionMethodFilter, TransactionStatusFilter } from "@/types/transaction";
+import type { PaymentMethod, PaymentStatus } from "@/types/payment.types";
+import type { TransactionMethodFilter, TransactionStatusFilter } from "@/types/transaction.types";
 
 const statusOptions: PaymentStatus[] = ["completed", "pending", "failed"];
 const methodOptions: PaymentMethod[] = ["card", "mpesa"];

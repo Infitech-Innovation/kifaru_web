@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { propertyDetails } from '@/data/property-details';
-import type { Property } from '@/types/property';
+import type { Property } from '@/types/property.types';
 import { toast } from 'sonner';
 
 export default function PropertyPage() {

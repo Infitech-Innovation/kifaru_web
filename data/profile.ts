@@ -1,4 +1,4 @@
-import type { User, UserRole } from "@/types/user";
+import type { User, UserRole } from "@/types/user.types";
 
 export const PROFILE: User = {
   id: 14,
@@ -7,7 +7,7 @@ export const PROFILE: User = {
   last_name: "Otieno",
   phone_number: "+254 712 445 908",
   whatsapp_number: "+254 712 445 908",
-  role: "external",
+  role: "guest",
   preferred_language: "English",
   country_of_residence: "Kenya",
   is_returning_guest: true,

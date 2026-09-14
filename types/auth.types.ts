@@ -1,11 +1,15 @@
-import type { MessageResponse } from "./common";
-import { User } from "./user";
+import type { MessageResponse } from "./common.types";
+import type { User } from "./user.types";
 
-export interface AuthResponse {
-  user: User;
+export interface LoginResponse extends User {
   access_token: string;
   refresh_token: string;
   message?: string;
+}
+
+export interface RegisterResponse {
+  message: string;
+  data: User;
 }
 
 export interface LoginFormInputs {
@@ -16,9 +20,8 @@ export interface LoginFormInputs {
 export interface RegisterFormInputs extends LoginFormInputs {
   first_name: string;
   last_name: string;
-  phone_number: string;
-  whatsapp_number: string;
-  password: string;
+  phone_number?: string;
+  whatsapp_number?: string;
   password_confirm: string;
 }
 

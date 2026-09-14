@@ -1,4 +1,4 @@
-import type { Amenities } from "./amenity";
+import type { Amenities } from "./amenity.types";
 import type {
   AccommodationType,
   FeatureType,
@@ -6,8 +6,8 @@ import type {
   ImageCategory,
   PropertyCategory,
   StayType,
-} from "./category";
-import type { PaginatedResponse } from "./common";
+} from "./category.types";
+import type { PaginatedResponse } from "./common.types";
 
 export interface PropertyImage {
   id?: number;

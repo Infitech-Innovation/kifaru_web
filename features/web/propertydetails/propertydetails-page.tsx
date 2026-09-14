@@ -26,8 +26,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { Amenities, AmenityItem } from "@/types/amenity";
-import type { Property, PropertyImage, PricingOption } from "@/types/property";
+import type { Amenities, AmenityItem } from "@/types/amenity.types";
+import type { Property, PropertyImage, PricingOption } from "@/types/property.types";
 import type { PropertyReview } from "@/data/property-details";
 import PropertyBookingModal from "./bookingmodal";
 

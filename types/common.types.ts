@@ -1,5 +1,5 @@
-import type { BookingStatus } from "./booking";
-import type { PaymentStatus } from "./payment";
+import type { BookingStatus } from "./booking.types";
+import type { PaymentStatus } from "./payment.types";
 
 export interface PaginatedResponse<T> {
   count: number;
@@ -37,7 +37,7 @@ export interface GalleryPhoto {
   id: number;
   image: string;
   title: string;
-  category: import("./category").GalleryCategory;
+  category: import("./category.types").GalleryCategory;
   order: number;
   is_featured: boolean;
   is_active: boolean;
@@ -47,7 +47,7 @@ export interface GalleryPhoto {
 export interface GalleryFormData {
   image: File | null;
   title: string;
-  category: import("./category").GalleryCategory;
+  category: import("./category.types").GalleryCategory;
   order: number;
   is_featured: boolean;
   is_active: boolean;

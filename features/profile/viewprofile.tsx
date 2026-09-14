@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BOOKINGS } from "@/data/bookings";
-import { PROFILE } from "@/data/profile";
-import type { ResetPassInputs } from "@/types/auth";
+import { useGetProfile } from "@/hooks/useAuth";
+import { useAuthStore } from "@/store/useAuthStore";
+import type { ResetPassInputs } from "@/types/auth.types";
 
 type ProfileTab = "overview" | "password" | "edit";
 type ChangePasswordForm = Pick<ResetPassInputs, "password" | "password_confirm"> & {
@@ -53,6 +54,9 @@ function Field({ label, value, type = "text" }: { label: string; value: string; 
 }
 
 export default function ViewProfile() {
+  const { data: backendProfile, isLoading } = useGetProfile();
+  const persistedUser = useAuthStore((state) => state.user);
+  const setUser = useAuthStore((state) => state.setUser);
   const [activeTab, setActiveTab] = useState<ProfileTab>("overview");
   const [passwordForm, setPasswordForm] = useState<ChangePasswordForm>({
     current_password: "",
@@ -60,14 +64,22 @@ export default function ViewProfile() {
     password_confirm: "",
   });
 
-  const fullName = `${PROFILE.first_name} ${PROFILE.last_name}`;
+  const profile = backendProfile ?? persistedUser;
+
+  useEffect(() => {
+    if (backendProfile) {
+      setUser(backendProfile);
+    }
+  }, [backendProfile, setUser]);
+
+  const fullName = `${profile?.first_name ?? ""} ${profile?.last_name ?? ""}`.trim() || "Kifaru user";
   const completedBookings = BOOKINGS.filter((booking) => booking.status === "completed").length;
   const upcomingBookings = BOOKINGS.filter((booking) => booking.status === "confirmed" || booking.status === "pending").length;
   const lifetimeSpend = BOOKINGS
     .filter((booking) => booking.payment_status === "completed")
     .reduce((total, booking) => total + Number(booking.total_amount), 0);
   const lastBooking = BOOKINGS[0];
-  const preferences = Object.entries(PROFILE.special_preferences);
+  const preferences = Object.entries(profile?.special_preferences ?? {});
   const strength = useMemo(() => passwordStrength(passwordForm.password), [passwordForm.password]);
   const passwordsMatch = passwordForm.password.length > 0 && passwordForm.password === passwordForm.password_confirm;
   const canSubmitPassword = passwordForm.current_password.length > 0 && passwordForm.password.length >= 8 && passwordsMatch;
@@ -81,6 +93,22 @@ export default function ViewProfile() {
     { key: "password", label: "Change password" },
     { key: "edit", label: "Edit profile" },
   ];
+
+  if (isLoading && !profile) {
+    return (
+      <main className="mx-auto max-w-[1040px] px-7 py-10 text-sm text-[var(--kifaru-body)] max-sm:px-4 max-sm:py-7">
+        Loading profile…
+      </main>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <main className="mx-auto max-w-[1040px] px-7 py-10 text-sm text-[var(--kifaru-body)] max-sm:px-4 max-sm:py-7">
+        Unable to load your profile right now.
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-[1040px] px-7 py-10 max-sm:px-4 max-sm:py-7">
@@ -115,25 +143,25 @@ export default function ViewProfile() {
               <div className="mb-5 flex items-start justify-between gap-4 border-b border-black/10 pb-5 max-sm:flex-col">
                 <div className="flex items-center gap-3.5">
                   <div className="grid h-14 w-14 place-items-center rounded-full border border-[color:color-mix(in_srgb,var(--kifaru-accent)_30%,transparent)] bg-[var(--kifaru-chip)] text-xl font-extrabold text-[var(--kifaru-accent)]">
-                    {PROFILE.first_name[0]}{PROFILE.last_name[0]}
+                    {profile.first_name?.[0] ?? "U"}{profile.last_name?.[0] ?? "U"}
                   </div>
                   <div>
                     <h2 className="m-0 font-serif text-[22px] font-medium text-[var(--kifaru-primary)]">{fullName}</h2>
-                    <p className="mt-1 text-[12.5px] text-[var(--kifaru-body)]">{PROFILE.country_of_residence} guest since {formatDate(PROFILE.date_joined)}</p>
+                    <p className="mt-1 text-[12.5px] text-[var(--kifaru-body)]">{profile.country_of_residence ?? "Kenya"} guest since {formatDate(profile.date_joined ?? "")}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap justify-end gap-2 max-sm:justify-start">
-                  {PROFILE.is_verified && <span className="rounded-full border border-[color:color-mix(in_srgb,var(--kifaru-nature)_35%,transparent)] bg-[color:color-mix(in_srgb,var(--kifaru-nature)_10%,transparent)] px-2.5 py-1 font-mono text-[11.5px] text-[var(--kifaru-nature)]">Verified</span>}
-                  {PROFILE.is_returning_guest && <span className="rounded-full border border-black/10 bg-white/60 px-2.5 py-1 font-mono text-[11.5px] text-[var(--kifaru-body)]">Returning guest</span>}
+                  {profile.is_verified && <span className="rounded-full border border-[color:color-mix(in_srgb,var(--kifaru-nature)_35%,transparent)] bg-[color:color-mix(in_srgb,var(--kifaru-nature)_10%,transparent)] px-2.5 py-1 font-mono text-[11.5px] text-[var(--kifaru-nature)]">Verified</span>}
+                  {profile.is_returning_guest && <span className="rounded-full border border-black/10 bg-white/60 px-2.5 py-1 font-mono text-[11.5px] text-[var(--kifaru-body)]">Returning guest</span>}
                 </div>
               </div>
 
               <div className="flex flex-col">
-                <ProfileRow label="Email"><span className="text-[var(--kifaru-accent)]">{PROFILE.email}</span></ProfileRow>
-                <ProfileRow label="Phone">{PROFILE.phone_number}</ProfileRow>
-                <ProfileRow label="WhatsApp">{PROFILE.whatsapp_number}</ProfileRow>
-                <ProfileRow label="Language">{PROFILE.preferred_language}</ProfileRow>
-                <ProfileRow label="Last login">{formatDate(PROFILE.last_login)}</ProfileRow>
+                <ProfileRow label="Email"><span className="text-[var(--kifaru-accent)]">{profile.email}</span></ProfileRow>
+                <ProfileRow label="Phone">{profile.phone_number ?? "—"}</ProfileRow>
+                <ProfileRow label="WhatsApp">{profile.whatsapp_number ?? "—"}</ProfileRow>
+                <ProfileRow label="Language">{profile.preferred_language ?? "—"}</ProfileRow>
+                <ProfileRow label="Last login">{profile.last_login ? formatDate(profile.last_login) : "—"}</ProfileRow>
               </div>
             </article>
 
@@ -165,9 +193,9 @@ export default function ViewProfile() {
 
             <article className={panelClass}>
               <p className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--kifaru-accent)]">Account status</p>
-              <ProfileRow label="Profile">{PROFILE.is_active ? "Active" : "Inactive"}</ProfileRow>
-              <ProfileRow label="Role">Guest</ProfileRow>
-              <ProfileRow label="Concierge"><span className="text-[var(--kifaru-accent)]">Available</span></ProfileRow>
+              <ProfileRow label="Profile">{profile.is_active ? "Active" : "Inactive"}</ProfileRow>
+              <ProfileRow label="Role">{profile.role === "admin" ? "Admin" : "Guest"}</ProfileRow>
+              <ProfileRow label="Concierge"><span className="text-[var(--kifaru-accent)]">{profile.role === "admin" ? "Admin support" : "Available"}</span></ProfileRow>
             </article>
           </aside>
         </section>
@@ -231,17 +259,17 @@ export default function ViewProfile() {
               <p className="mb-5 text-[12.5px] text-[var(--kifaru-body)]">Update the details Kifaru uses for bookings and guest support.</p>
             </div>
             <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-              <Field label="First name" value={PROFILE.first_name} />
-              <Field label="Last name" value={PROFILE.last_name} />
+              <Field label="First name" value={profile.first_name} />
+              <Field label="Last name" value={profile.last_name} />
             </div>
-            <Field label="Email" value={PROFILE.email} type="email" />
+            <Field label="Email" value={profile.email} type="email" />
             <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-              <Field label="Phone" value={PROFILE.phone_number ?? ""} />
-              <Field label="WhatsApp" value={PROFILE.whatsapp_number ?? ""} />
+              <Field label="Phone" value={profile.phone_number ?? ""} />
+              <Field label="WhatsApp" value={profile.whatsapp_number ?? ""} />
             </div>
             <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-              <Field label="Country" value={PROFILE.country_of_residence ?? ""} />
-              <Field label="Preferred language" value={PROFILE.preferred_language ?? ""} />
+              <Field label="Country" value={profile.country_of_residence ?? ""} />
+              <Field label="Preferred language" value={profile.preferred_language ?? ""} />
             </div>
             <label className="flex flex-col gap-2">
               <span className="font-mono text-[11.5px] uppercase tracking-[0.08em] text-[var(--kifaru-body)]">Stay preferences</span>

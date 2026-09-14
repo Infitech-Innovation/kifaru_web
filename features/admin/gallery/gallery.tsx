@@ -6,7 +6,7 @@ import { ChevronLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import type { GalleryCategory } from "@/types/category";
+import type { GalleryCategory } from "@/types/category.types";
 import Image from "next/image";
 import { GalleryPhoto } from "@/types";
 

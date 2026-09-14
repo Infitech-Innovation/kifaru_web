@@ -5,7 +5,7 @@ import Image from "next/image"
 import { ChevronLeft, ChevronRight, X, Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import type { AccommodationType } from "@/types/category"
+import type { AccommodationType } from "@/types/category.types"
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */

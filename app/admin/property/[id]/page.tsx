@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { Suspense } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -33,7 +34,7 @@ const imageSrc = (image: File | string | null) =>
 const formatImageValue = (image: File | string | null) =>
   typeof image === 'string' ? image : image ? image.name : 'No image';
 
-export default function PropertyProfilePage() {
+function PropertyProfilePageContent() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -263,5 +264,13 @@ export default function PropertyProfilePage() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+export default function PropertyProfilePage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading property details…</div>}>
+      <PropertyProfilePageContent />
+    </Suspense>
   );
 }

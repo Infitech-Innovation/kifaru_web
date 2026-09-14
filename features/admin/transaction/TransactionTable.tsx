@@ -26,7 +26,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import StatusBadge from "@/features/admin/transaction/StatusBadge";
-import type { AdminTransaction } from "@/types/transaction";
+import type { AdminTransaction } from "@/types/transaction.types";
 
 type SortKey =
     | "transaction"

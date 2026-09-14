@@ -3,7 +3,7 @@
 import { Calendar, CreditCard, Hash, Landmark, Receipt, User, X } from "lucide-react";
 
 import StatusBadge from "@/features/admin/transaction/StatusBadge";
-import type { AdminTransaction } from "@/types/transaction";
+import type { AdminTransaction } from "@/types/transaction.types";
 
 interface TransactionDrawerProps {
   transaction: AdminTransaction | null;

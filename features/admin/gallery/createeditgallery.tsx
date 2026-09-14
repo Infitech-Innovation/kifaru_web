@@ -7,8 +7,8 @@ import { useForm, type SubmitHandler } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CATEGORY_LABELS } from "@/types/category";
-import type { GalleryFormData, GalleryPhoto } from "@/types/common";
+import { CATEGORY_LABELS } from "@/types/category.types";
+import type { GalleryFormData, GalleryPhoto } from "@/types/common.types";
 import Link from "next/link";
 
 interface GalleryModalProps {

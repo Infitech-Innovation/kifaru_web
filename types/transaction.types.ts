@@ -1,4 +1,4 @@
-import type { Payment, PaymentMethod, PaymentStatus } from "./payment";
+import type { Payment, PaymentMethod, PaymentStatus } from "./payment.types";
 
 export type Density = "comfortable" | "compact";
 

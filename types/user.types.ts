@@ -1,12 +1,14 @@
-import type { PaginatedResponse } from "./common";
+import type { PaginatedResponse } from "./common.types";
 
-export type UserRole =
-  | "admin"
-  | "staff"
-  | "concierge"
-  | "property_manager"
-  | "guest"
-  | "external";
+// export type UserRole =
+//   | "admin"
+//   | "staff"
+//   | "concierge"
+//   | "property_manager"
+//   | "guest"
+//   | "external";
+
+export type UserRole = "admin" | "staff" | "concierge" | "property_manager" | "guest";
 
 export interface User {
   id: number;
@@ -15,16 +17,16 @@ export interface User {
   last_name: string;
   phone_number?: string;
   whatsapp_number?: string;
-  role: UserRole;
   preferred_language?: string;
   country_of_residence?: string;
   is_returning_guest?: boolean;
-  special_preferences: Record<string, unknown>;
-  is_active: boolean;
-  is_verified: boolean;
-  assigned_properties: unknown[];
-  date_joined: string;
-  last_login: string;
+  role?: UserRole;
+  special_preferences?: Record<string, unknown>;
+  is_active?: boolean;
+  is_verified?: boolean;
+  assigned_properties?: unknown[];
+  date_joined?: string;
+  last_login?: string | null;
 }
 
 export interface FetchUsersParams {
@@ -43,7 +45,7 @@ export interface UsersByRole {
   staff: number;
   concierge: number;
   property_manager: number;
-  external: number;
+  guest: number;
 }
 
 export interface DashboardData {
