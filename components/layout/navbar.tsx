@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { useAuthStore } from "@/store/useAuthStore";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -13,9 +14,33 @@ const navLinks = [
   { label: "Contact", href: "/contact" },
 ];
 
+function getUserDisplayName(user: { first_name?: string; last_name?: string; email?: string } | null) {
+  if (!user) return "";
+
+  const fullName = [user.first_name, user.last_name].filter(Boolean).join(" ").trim();
+  return fullName || user.email || "My Profile";
+}
+
+function getUserInitials(name: string) {
+  const parts = name
+    .split(" ")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const user = useAuthStore((state) => state.user);
+  const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.access && state.refresh));
+  const userName = getUserDisplayName(user);
+  const userInitials = getUserInitials(userName);
+  const profileHref = user?.role === "admin" ? "/admin" : "/profile/booking";
 
   const linkClass = (href: string) => {
     const isActive = pathname === href;
@@ -51,18 +76,33 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/login"
-            className="ml-2 rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[var(--kifaru-accent)] hover:text-[var(--kifaru-accent)]"
-          >
-            Login
-          </Link>
-          <Link
-            href="/signup"
-            className="rounded-md bg-[var(--kifaru-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[color:color-mix(in_srgb,var(--kifaru-accent)_88%,black)]"
-          >
-            Sign Up
-          </Link>
+          {isAuthenticated ? (
+            <Link
+              href={profileHref}
+              className="ml-2 inline-flex max-w-[220px] items-center gap-2 rounded-md border border-white/20 px-3 py-2 text-sm font-semibold text-white transition-colors hover:border-[var(--kifaru-accent)] hover:text-[var(--kifaru-accent)]"
+              aria-label={`Open profile for ${userName}`}
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--kifaru-accent)] text-xs font-bold text-white">
+                {userInitials}
+              </span>
+              <span className="truncate">{userName}</span>
+            </Link>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="ml-2 rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:border-[var(--kifaru-accent)] hover:text-[var(--kifaru-accent)]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-md bg-[var(--kifaru-accent)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[color:color-mix(in_srgb,var(--kifaru-accent)_88%,black)]"
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
         </nav>
 
         <button
@@ -89,22 +129,36 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            {isAuthenticated ? (
               <Link
-                href="/login"
-                className="rounded-md border border-white/20 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                href={profileHref}
+                className="mt-2 inline-flex items-center gap-3 rounded-md border border-white/20 px-4 py-2.5 text-sm font-semibold text-white"
                 onClick={() => setIsOpen(false)}
+                aria-label={`Open profile for ${userName}`}
               >
-                Login
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--kifaru-accent)] text-xs font-bold text-white">
+                  {userInitials}
+                </span>
+                <span className="truncate">{userName}</span>
               </Link>
-              <Link
-                href="/signup"
-                className="rounded-md bg-[var(--kifaru-accent)] px-4 py-2.5 text-center text-sm font-semibold text-white"
-                onClick={() => setIsOpen(false)}
-              >
-                Sign Up
-              </Link>
-            </div>
+            ) : (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  className="rounded-md border border-white/20 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  className="rounded-md bg-[var(--kifaru-accent)] px-4 py-2.5 text-center text-sm font-semibold text-white"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
           </nav>
         </div>
       ) : null}

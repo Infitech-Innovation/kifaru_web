@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import Image from "next/image";
 import { ChevronDown, ChevronLeft, ImagePlus, Star, X } from "lucide-react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { getMediaUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
+import { createGallerySchema, type GalleryFormValues } from "@/schemas/gallery";
 import { CATEGORY_LABELS } from "@/types/category.types";
-import type { GalleryFormData, GalleryPhoto } from "@/types/common.types";
+import type { GalleryFormData, GalleryPhoto } from "@/types/gallery.types";
 import Link from "next/link";
 
 interface GalleryModalProps {
@@ -86,6 +89,15 @@ export function GalleryForm({
     existingCount = 0,
 }: GalleryModalProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const initialFormData = useMemo(
+        () => getInitialFormData(editImage, existingCount),
+        [editImage, existingCount],
+    );
+    const hasExistingImage = Boolean(editImage?.image);
+    const gallerySchema = useMemo(
+        () => createGallerySchema(hasExistingImage),
+        [hasExistingImage],
+    );
 
     const {
         register,
@@ -94,15 +106,17 @@ export function GalleryForm({
         watch,
         reset,
         clearErrors,
-        setError,
         formState: { errors },
-    } = useForm<GalleryFormData>({
-        defaultValues: getInitialFormData(editImage, existingCount),
+    } = useForm<GalleryFormValues>({
+        resolver: zodResolver(gallerySchema),
+        defaultValues: initialFormData,
         mode: "onBlur",
         reValidateMode: "onChange",
     });
 
-    const [preview, setPreview] = useState<string | null>(editImage?.image ?? null);
+    const [preview, setPreview] = useState<string | null>(
+        editImage?.image ? getMediaUrl(editImage.image) : null,
+    );
     const [isDragging, setIsDragging] = useState(false);
 
     const isDialogMode = open !== undefined || onClose !== undefined || onSubmitProp !== undefined;
@@ -111,9 +125,9 @@ export function GalleryForm({
     const currentOrder = watch("order");
 
     useEffect(() => {
-        reset(getInitialFormData(editImage, existingCount));
-        setPreview(editImage?.image ?? null);
-    }, [editImage?.id, editImage?.title, editImage?.category, editImage?.order, editImage?.is_featured, editImage?.is_active, editImage?.image, existingCount, reset]);
+        reset(initialFormData);
+        setPreview(editImage?.image ? getMediaUrl(editImage.image) : null);
+    }, [editImage?.image, initialFormData, reset]);
 
     const handleFileChange = (file: File | null) => {
         if (!file) return;
@@ -136,12 +150,7 @@ export function GalleryForm({
         }
     };
 
-    const onSubmitForm: SubmitHandler<GalleryFormData> = (data) => {
-        if (!data.image && !preview) {
-            setError("image", { type: "required", message: "Add an image before saving." });
-            return;
-        }
-
+    const onSubmitForm: SubmitHandler<GalleryFormValues> = (data) => {
         onSubmitProp?.(data);
     };
 
@@ -167,7 +176,7 @@ export function GalleryForm({
             >
                 {preview ? (
                     <div className="relative h-full w-full">
-                        <Image src={preview} alt="Preview" fill className="object-cover" />
+                        <Image src={preview} alt="Preview" fill className="object-cover" unoptimized />
 
                         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
 
@@ -181,6 +190,12 @@ export function GalleryForm({
                         <span className="absolute bottom-3 left-3 rounded-full bg-black/45 px-2.5 py-1 text-[0.68rem] font-medium text-white">
                             #{currentOrder}
                         </span>
+
+                        {editImage && (
+                            <span className="absolute bottom-3 right-3 rounded-full border border-white/50 bg-white/70 px-3 py-1.5 text-[0.72rem] font-medium text-[#172338]/75 shadow-sm backdrop-blur-sm transition group-hover:bg-white/90">
+                                Change image
+                            </span>
+                        )}
 
                         <Button
                             type="button"
@@ -246,7 +261,7 @@ export function GalleryForm({
                         </label>
                         <input
                             id="gallery-title"
-                            {...register("title", { required: "Title is required" })}
+                            {...register("title")}
                             placeholder="e.g. Lakeside Suite"
                             className={inputClass}
                         />
@@ -259,7 +274,7 @@ export function GalleryForm({
                         <div className="relative">
                             <select
                                 id="gallery-category"
-                                {...register("category", { required: "Category is required" })}
+                                {...register("category")}
                                 className={cn(inputClass, "appearance-none pr-10")}
                             >
                                 {Object.entries(CATEGORY_LABELS).map(([value, label]) => (

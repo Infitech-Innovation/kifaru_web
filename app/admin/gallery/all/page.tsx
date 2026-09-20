@@ -1,6 +1,16 @@
-import { galleryPhotos } from "@/data/gallery";
+"use client";
+
 import GalleryPage from "@/features/admin/gallery/gallery";
+import { useGalleryList } from "@/hooks/useGallery";
 
 export default function Page() {
-    return <GalleryPage photos={galleryPhotos} />;
+    const { data, isError, isLoading } = useGalleryList();
+
+    return (
+        <GalleryPage
+            isError={isError}
+            isLoading={isLoading}
+            photos={data?.results ?? []}
+        />
+    );
 }

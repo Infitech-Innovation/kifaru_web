@@ -1,6 +1,6 @@
 // data/gallery-data.ts
 
-import { GalleryPhoto } from "@/types";
+import { GalleryPhoto } from "@/types/gallery.types";
 
 export const galleryPhotos: GalleryPhoto[] = [
   {

@@ -1,17 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useDeleteGallery } from "@/hooks/useGallery";
+import { getMediaUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { GalleryCategory } from "@/types/category.types";
 import Image from "next/image";
-import { GalleryPhoto } from "@/types";
+import type { GalleryPhoto } from "@/types/gallery.types";
 
 interface GalleryPageProps {
     photos: GalleryPhoto[];
+    isError?: boolean;
+    isLoading?: boolean;
 }
 
 const galleryDescriptions: Record<GalleryCategory, string> = {
@@ -32,7 +37,11 @@ const galleryDescriptions: Record<GalleryCategory, string> = {
         "A curated collection of beautiful moments from across our gallery.",
 };
 
-export default function GalleryPage({ photos }: GalleryPageProps) {
+export default function GalleryPage({ isError = false, isLoading = false, photos }: GalleryPageProps) {
+    const router = useRouter();
+    const deleteGallery = useDeleteGallery();
+    const [isDeletePending, setIsDeletePending] = useState(false);
+    const [deleteCountdown, setDeleteCountdown] = useState(5);
     const activePhotos = useMemo(() => {
         return photos
             .filter((photo) => photo.is_active)
@@ -45,23 +54,120 @@ export default function GalleryPage({ photos }: GalleryPageProps) {
         : -1;
     const nextPhotoIndex = selectedIndex >= 0 ? (selectedIndex + 1) % activePhotos.length : 0;
 
+    const openPhoto = (photo: GalleryPhoto) => {
+        setIsDeletePending(false);
+        setDeleteCountdown(5);
+        setSelectedPhoto(photo);
+    };
+
+    const closePhoto = () => {
+        setIsDeletePending(false);
+        setDeleteCountdown(5);
+        setSelectedPhoto(null);
+    };
+
     const handleNextPhoto = () => {
         if (activePhotos.length === 0) return;
-        setSelectedPhoto(activePhotos[nextPhotoIndex]);
+        openPhoto(activePhotos[nextPhotoIndex]);
     };
 
     const handleDeletePhoto = () => {
         if (!selectedPhoto) return;
-
-        const confirmed = window.confirm(
-            `Delete "${selectedPhoto.title}" from the gallery?`,
-        );
-
-        if (!confirmed) return;
-
-        // TODO: wire this to actual delete logic.
-        setSelectedPhoto(null);
+        setDeleteCountdown(5);
+        setIsDeletePending(true);
     };
+
+    const finalizeDeletePhoto = useCallback(async () => {
+        if (!selectedPhoto) return;
+        try {
+            await deleteGallery.mutateAsync(selectedPhoto.id);
+            setIsDeletePending(false);
+            setSelectedPhoto(null);
+            router.replace("/admin/gallery/all");
+        } catch {
+            setIsDeletePending(false);
+            setDeleteCountdown(5);
+            // window.alert("Unable to delete this gallery image right now.");
+        }
+    }, [deleteGallery, router, selectedPhoto]);
+
+    const handleUndoDelete = () => {
+        setIsDeletePending(false);
+        setDeleteCountdown(5);
+    };
+
+    useEffect(() => {
+        if (!isDeletePending) return;
+
+        const timeoutId = window.setTimeout(() => {
+            if (deleteCountdown <= 1) {
+                void finalizeDeletePhoto();
+                return;
+            }
+
+            setDeleteCountdown((current) => current - 1);
+        }, 1000);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [deleteCountdown, finalizeDeletePhoto, isDeletePending]);
+
+    if (isLoading) {
+        return (
+            <main
+                className={cn(
+                    "relative min-h-screen overflow-hidden",
+                    "text-[#172338]",
+                )}
+            >
+                <div className="flex min-h-screen w-full max-w-[1800px] flex-col">
+                    <div className="flex shrink-0 items-center justify-between gap-4">
+                        <Button
+                            variant="ghost"
+                            className={cn(
+                                "h-auto gap-2 p-0",
+                                "font-serif text-[1.05rem] font-normal text-[#172338]/70",
+                                "hover:bg-transparent hover:text-[#172338]",
+                            )}
+                        >
+                            <Link href="/admin/gallery" className="flex items-center gap-2 pb-6">
+                                <ChevronLeft className="size-5 stroke-[1.5]" />
+                                Back to Gallery
+                            </Link>
+                        </Button>
+
+                        <Link
+                            href="/admin/gallery/create"
+                            className="inline-flex h-11 items-center justify-center rounded-xl bg-[#172338] px-5 font-serif text-sm text-white transition hover:bg-[#172338]/90"
+                        >
+                            Add Image
+                        </Link>
+                    </div>
+
+                    <section className="flex-1 pt-2">
+                        <GalleryGridSkeleton />
+                    </section>
+                </div>
+            </main>
+        );
+    }
+
+    if (isError) {
+        return (
+            <main className="grid min-h-screen place-items-center bg-[#fffdf4] px-6">
+                <div className="text-center text-[#172338]">
+                    <h1 className="font-serif text-3xl">Gallery unavailable</h1>
+
+                    <p className="mt-3 text-[#172338]/60">
+                        Unable to load gallery images from the backend.
+                    </p>
+
+                    <Button className="mt-6 bg-[#172338] text-white">
+                        <Link href="/admin/gallery">Return Home</Link>
+                    </Button>
+                </div>
+            </main>
+        );
+    }
 
     if (activePhotos.length === 0) {
         return (
@@ -90,7 +196,7 @@ export default function GalleryPage({ photos }: GalleryPageProps) {
         >
             <div className="flex min-h-screen w-full max-w-[1800px] flex-col">
                 {/* Back link */}
-                <div className="shrink-0">
+                <div className="flex shrink-0 items-center justify-between gap-4">
                     <Button
                         variant="ghost"
                         className={cn(
@@ -104,6 +210,13 @@ export default function GalleryPage({ photos }: GalleryPageProps) {
                             Back to Gallery
                         </Link>
                     </Button>
+
+                    <Link
+                        href="/admin/gallery/create"
+                        className="inline-flex h-11 items-center justify-center rounded-xl bg-[#172338] px-5 font-serif text-sm text-white transition hover:bg-[#172338]/90"
+                    >
+                        Add Image
+                    </Link>
                 </div>
 
                 {/* Gallery header */}
@@ -114,7 +227,7 @@ export default function GalleryPage({ photos }: GalleryPageProps) {
                                 key={photo.id}
                                 photo={photo}
                                 className="min-h-[280px] sm:min-h-[320px] lg:min-h-[360px]"
-                                onClick={() => setSelectedPhoto(photo)}
+                                onClick={() => openPhoto(photo)}
                             />
                         ))}
                     </div>
@@ -125,7 +238,7 @@ export default function GalleryPage({ photos }: GalleryPageProps) {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-6 md:p-10">
                     <div
                         className="absolute inset-0"
-                        onClick={() => setSelectedPhoto(null)}
+                        onClick={closePhoto}
                     />
                     <article
                         className="relative z-10 flex h-full max-h-[85vh] w-full max-w-[1240px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl md:flex-row"
@@ -134,12 +247,36 @@ export default function GalleryPage({ photos }: GalleryPageProps) {
                         {/* Image Panel */}
                         <div className="relative h-64 w-full bg-black md:h-full md:w-[68%]">
                             <Image
-                                src={selectedPhoto.image}
+                                src={getMediaUrl(selectedPhoto.image)}
                                 alt={selectedPhoto.title}
                                 fill
                                 className="object-cover"
                                 priority
+                                unoptimized
                             />
+                            {isDeletePending && (
+                                <div className="absolute inset-x-4 bottom-4 z-20 rounded-xl border border-red-300/70 bg-red-600/92 p-3 text-white shadow-2xl backdrop-blur-sm sm:inset-x-6 sm:bottom-6">
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <div>
+                                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/75">
+                                                Delete pending
+                                            </p>
+                                            <p className="mt-1 font-serif text-2xl text-white">
+                                                Deleting in {deleteCountdown}
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleUndoDelete}
+                                            disabled={deleteGallery.isPending}
+                                            className="inline-flex h-11 items-center justify-center rounded-lg border border-white/45 bg-white px-5 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                        >
+                                            Undo
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {/* Details Panel */}
@@ -174,14 +311,19 @@ export default function GalleryPage({ photos }: GalleryPageProps) {
                                 <button
                                     type="button"
                                     onClick={handleDeletePhoto}
-                                    className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-red-100 bg-red-50 text-sm font-normal text-red-600 transition hover:bg-red-100"
+                                    disabled={deleteGallery.isPending || isDeletePending}
+                                    className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-red-100 bg-red-50 text-sm font-normal text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
-                                    Delete
+                                    {deleteGallery.isPending
+                                        ? "Deleting..."
+                                        : isDeletePending
+                                            ? "Delete pending"
+                                            : "Delete"}
                                 </button>
 
                                 <button
                                     type="button"
-                                    onClick={() => setSelectedPhoto(null)}
+                                    onClick={closePhoto}
                                     className="mt-1 text-center text-sm font-light text-slate-500 hover:text-slate-800 transition"
                                 >
                                     Close
@@ -202,6 +344,8 @@ interface GalleryImageProps {
 }
 
 function GalleryImage({ photo, className, onClick }: GalleryImageProps) {
+    const [isLoaded, setIsLoaded] = useState(false);
+
     return (
         <figure
             onClick={onClick}
@@ -211,8 +355,11 @@ function GalleryImage({ photo, className, onClick }: GalleryImageProps) {
                 className,
             )}
         >
+            {!isLoaded && (
+                <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#e9e3d7] via-[#f6f1e8] to-[#dde7dc]" />
+            )}
             <Image
-                src={photo.image}
+                src={getMediaUrl(photo.image)}
                 alt={photo.title}
                 width={800}
                 height={600}
@@ -222,10 +369,31 @@ function GalleryImage({ photo, className, onClick }: GalleryImageProps) {
                     "absolute inset-0 h-full w-full object-cover",
                     "transition-transform duration-700 ease-out",
                     "group-hover:scale-[1.025]",
+                    !isLoaded && "opacity-0",
                 )}
+                onLoad={() => setIsLoaded(true)}
+                unoptimized
             />
 
             <figcaption className="sr-only">{photo.title}</figcaption>
         </figure>
+    );
+}
+
+function GalleryGridSkeleton() {
+    return (
+        <div className="grid w-full gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 9 }).map((_, index) => (
+                <div
+                    key={`gallery-grid-skeleton-${index}`}
+                    className={cn(
+                        "relative min-h-[280px] overflow-hidden rounded-[14px] sm:min-h-[320px] lg:min-h-[360px]",
+                        "bg-[#e9e6db]"
+                    )}
+                >
+                    <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#e9e3d7] via-[#f6f1e8] to-[#dde7dc]" />
+                </div>
+            ))}
+        </div>
     );
 }

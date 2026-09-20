@@ -1,11 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { getMediaUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
-import { GalleryPhoto } from "@/types";
+import type { GalleryPhoto } from "@/types/gallery.types";
 
 interface GalleryHeroProps {
     photos: GalleryPhoto[];
+    isLoading?: boolean;
 }
 
 const imagePositions = [
@@ -17,21 +19,11 @@ const imagePositions = [
     "z-10 left-[12%] top-[2%] h-[80%] w-[76%] -rotate-[2deg] md:left-[16%] md:h-[84%] md:w-[72%]",
 ];
 
-export default function GalleryHero({ photos }: GalleryHeroProps) {
+export default function GalleryHero({ isLoading = false, photos }: GalleryHeroProps) {
     const visiblePhotos = photos
         .filter((photo) => photo.is_active)
         .sort((a, b) => a.order - b.order)
         .slice(0, 3);
-
-    if (visiblePhotos.length === 0) {
-        return (
-            <section className="flex min-h-[50vh] items-center justify-center bg-[#fffdf4] px-6 py-12 text-center">
-                <p className="font-serif text-base text-[#18243a] sm:text-lg">
-                    No gallery images are available.
-                </p>
-            </section>
-        );
-    }
 
     return (
         <section
@@ -49,28 +41,57 @@ export default function GalleryHero({ photos }: GalleryHeroProps) {
                 )}
             >
                 <div className="absolute inset-0">
-                    {visiblePhotos.map((photo, index) => (
-                        <figure
-                            key={photo.id}
+                    {isLoading ? (
+                        imagePositions.map((position, index) => (
+                            <div
+                                key={`gallery-hero-skeleton-${index}`}
+                                className={cn(
+                                    "absolute m-0 overflow-hidden bg-white shadow-xl",
+                                    "rounded-xl border-[6px] border-white sm:rounded-2xl sm:border-[10px] lg:rounded-[22px] lg:border-[14px]",
+                                    "shadow-[0_20px_40px_rgba(24,36,58,0.08)]",
+                                    position
+                                )}
+                            >
+                                <div className="h-full w-full animate-pulse bg-gradient-to-br from-[#eee8da] via-[#f8f4ea] to-[#dfe7dc]" />
+                            </div>
+                        ))
+                    ) : visiblePhotos.length > 0 ? (
+                        visiblePhotos.map((photo, index) => (
+                            <figure
+                                key={photo.id}
+                                className={cn(
+                                    "absolute m-0 overflow-hidden bg-white shadow-xl transition-transform duration-300",
+                                    "rounded-xl border-[6px] border-white sm:rounded-2xl sm:border-[10px] lg:rounded-[22px] lg:border-[14px]",
+                                    "shadow-[0_20px_40px_rgba(24,36,58,0.08)]",
+                                    imagePositions[index]
+                                )}
+                            >
+                                <Image
+                                    fill
+                                    sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 40vw"
+                                    src={getMediaUrl(photo.image)}
+                                    alt={photo.title}
+                                    draggable={false}
+                                    priority={index === 0}
+                                    className="block h-full w-full select-none object-cover"
+                                    unoptimized
+                                />
+                                <figcaption className="sr-only">{photo.title}</figcaption>
+                            </figure>
+                        ))
+                    ) : (
+                        <div
                             className={cn(
-                                "absolute m-0 overflow-hidden bg-white shadow-xl transition-transform duration-300",
-                                "rounded-xl border-[6px] border-white sm:rounded-2xl sm:border-[10px] lg:rounded-[22px] lg:border-[14px]",
-                                "shadow-[0_20px_40px_rgba(24,36,58,0.08)]",
-                                imagePositions[index]
+                                "absolute left-[4%] top-[12%] flex h-[70%] w-[82%] items-center justify-center",
+                                "rounded-[22px] border border-dashed border-[#172338]/20 bg-[#172338]/[0.035]",
+                                "px-8 text-center shadow-[0_20px_40px_rgba(24,36,58,0.05)]"
                             )}
                         >
-                            <Image
-                                fill
-                                sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 40vw"
-                                src={photo.image}
-                                alt={photo.title}
-                                draggable={false}
-                                priority={index === 0}
-                                className="block h-full w-full select-none object-cover"
-                            />
-                            <figcaption className="sr-only">{photo.title}</figcaption>
-                        </figure>
-                    ))}
+                            <p className="max-w-xs font-serif text-base text-[#172338]/55 sm:text-lg">
+                                Add gallery images to preview them here.
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -110,16 +131,30 @@ export default function GalleryHero({ photos }: GalleryHeroProps) {
                             Add New Image
                         </Link>
 
-                        <Button
-                            className={cn(
-                                "h-12 w-full rounded-xl sm:h-14 sm:w-auto sm:min-w-[178px]",
-                                "border border-[#172338] bg-[#172338] px-6",
-                                "font-serif text-base text-white shadow-none",
-                                "transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#172338]/90"
-                            )}
-                        >
-                            <Link href="/admin/gallery/all">View Gallery</Link>
-                        </Button>
+                        {visiblePhotos.length > 0 ? (
+                            <Button
+                                className={cn(
+                                    "h-12 w-full rounded-xl sm:h-14 sm:w-auto sm:min-w-[178px]",
+                                    "border border-[#172338] bg-[#172338] px-6",
+                                    "font-serif text-base text-white shadow-none",
+                                    "transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#172338]/90"
+                                )}
+                            >
+                                <Link href="/admin/gallery/all">View Gallery</Link>
+                            </Button>
+                        ) : (
+                            <Button
+                                disabled
+                                aria-disabled="true"
+                                className={cn(
+                                    "h-12 w-full cursor-not-allowed rounded-xl sm:h-14 sm:w-auto sm:min-w-[178px]",
+                                    "border border-[#172338]/25 bg-[#172338]/25 px-6",
+                                    "font-serif text-base text-white shadow-none"
+                                )}
+                            >
+                                View Gallery
+                            </Button>
+                        )}
                     </div>
                 </div>
             </div>
