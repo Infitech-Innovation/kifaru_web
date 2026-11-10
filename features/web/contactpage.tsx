@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Mail, MapPin, Send } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Mail, MapPin, Send } from "lucide-react";
 import {
     useForm,
     type FieldErrors,
@@ -20,9 +21,9 @@ const heroImages = [
 ];
 
 const socials = [
-    { name: "WhatsApp", icon: "/icons/cl-whatsapp.png" },
-    { name: "Instagram", icon: "/icons/cl-instagram.png" },
-    { name: "Facebook", icon: "/icons/cl-facebook.png" },
+    { name: "WhatsApp", icon: "/icons/ccl-whatsapp.png", description: "Let’s talk" },
+    { name: "Instagram", icon: "/icons/ccl-instagram.png", description: "Stays & stories" },
+    { name: "Facebook", icon: "/icons/ccl-facebook.png", description: "Our community" },
 ];
 
 const contactItems = [
@@ -113,69 +114,73 @@ export default function ContactPage() {
     }
 
     return (
-        <main className="min-h-screen bg-[var(--kifaru-surface)]">
-            <section className="relative min-h-[64vh] overflow-hidden">
-                {heroImages.map((image, index) => (
-                    <Image
-                        key={image}
-                        src={image}
-                        alt=""
-                        fill
-                        sizes="100vw"
-                        priority={index === 0}
-                        className={[
-                            "object-cover transition-opacity duration-1000",
-                            currentImage === index ? "opacity-100" : "opacity-0",
-                        ].join(" ")}
-                    />
-                ))}
-                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/10" />
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--kifaru-surface)]" />
-
-                <div className="relative z-10 mx-auto flex min-h-[64vh] max-w-6xl items-center px-4 py-16">
-                    <div className="max-w-2xl space-y-6">
-                        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--kifaru-accent)]">
-                            Kifaru Stays
-                        </p>
-                        <h1 className="font-serif text-6xl font-bold leading-[1.02] tracking-wide text-white drop-shadow-lg max-md:text-5xl max-sm:text-4xl">
-                            Contact Us
-                        </h1>
-                        <p className="max-w-xl text-lg font-light leading-8 text-white/90 drop-shadow md:text-2xl">
-                            Get in touch with us to start planning your luxury getaway
-                        </p>
-                        <a
-                            href="#contact-form"
-                            className="inline-flex rounded-md bg-[var(--kifaru-accent)] px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-black/20 transition-colors hover:bg-[color:color-mix(in_srgb,var(--kifaru-accent)_86%,black)]"
-                        >
-                            Start Planning
-                        </a>
+        <main className="min-h-screen bg-background">
+            <section className="relative h-[60vh] overflow-hidden">
+                    <div className="absolute inset-0 z-0">
+                      <AnimatePresence>
+                        {heroImages.map((img, index) =>
+                          currentImage === index ? (
+                            <motion.div
+                              key={index}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ duration: 1 }}
+                              className="absolute inset-0"
+                            >
+                              <Image
+                                src={img}
+                                alt=""
+                                fill
+                                sizes="100vw"
+                                priority={index === 0}
+                                className="object-cover"
+                              />
+                            </motion.div>
+                          ) : null,
+                        )}
+                      </AnimatePresence>
+                      <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/50 to-background" />
                     </div>
-                </div>
 
-                <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 gap-2">
-                    {heroImages.map((image, index) => (
+                    <div className="relative z-10 h-full flex items-center justify-center px-4">
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 1, ease: "easeOut" }}
+                        className="flex flex-col items-center gap-6 text-center"
+                      >
+                        <h1 className="text-4xl! md:text-5xl! font-bold! tracking-wide! text-white drop-shadow-lg">
+                          Contact Us
+                        </h1>
+                        <p className="text-lg! md:text-2xl! font-light! text-white/90 max-w-2xl mx-auto drop-shadow">
+                          Get in touch with us to start planning your luxury getaway
+                        </p>
+                      </motion.div>
+                    </div>
+
+                    {/* Image Indicators */}
+                    <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 flex gap-2">
+                      {heroImages.map((_, index) => (
                         <button
-                            key={image}
-                            type="button"
-                            aria-label={`View contact image ${index + 1}`}
-                            onClick={() => setCurrentImage(index)}
-                            className={[
-                                "h-2 rounded-full transition-all duration-300",
-                                currentImage === index
-                                    ? "w-8 bg-white"
-                                    : "w-2 bg-white/50 hover:bg-white/80",
-                            ].join(" ")}
+                          key={index}
+                          type="button"
+                          aria-pressed={currentImage === index}
+                          onClick={() => setCurrentImage(index)}
+                          className={`h-2 rounded-full transition-all duration-300 ${
+                            currentImage === index
+                              ? "bg-white w-8"
+                              : "bg-white/50 w-2 hover:bg-white/80"
+                          }`}
+                          aria-label={`View contact image ${index + 1}`}
                         />
-                    ))}
-                </div>
-            </section>
+                      ))}
+                    </div>
+                  </section>
 
-            <section className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-10 md:pb-24 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:pt-16">
+            <section className="mx-auto grid max-w-6xl gap-10 bg-background px-4 pb-16 pt-10 md:pb-24 lg:grid-cols-[0.92fr_1.08fr] lg:gap-14 lg:pt-16">
                 <div className="space-y-8">
                     <div className="space-y-5">
-                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--kifaru-accent)]">
-                            Reservations & Concierge
-                        </p>
                         <h2 className="font-serif text-4xl font-bold leading-tight tracking-wide text-[var(--kifaru-primary)] max-sm:text-3xl">
                             Let&apos;s Plan Your Stay
                         </h2>
@@ -207,29 +212,42 @@ export default function ContactPage() {
                         ))}
                     </div>
 
-                    <div className="space-y-5">
-                        <h3 className="font-serif text-xl font-bold text-[var(--kifaru-primary)]">
-                            Reach us Through Our Social Links
-                        </h3>
-                        <div className="flex gap-3">
+                    <section
+                        aria-labelledby="contact-social-heading"
+                        className="relative overflow-hidden rounded-2xl border border-accent/25 bg-card/70 p-5 sm:p-6"
+                    >
+                        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-accent/10 blur-2xl" />
+                        <div className="relative flex flex-col gap-3">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--kifaru-nature)]">
+                                Stay connected
+                            </span>
+                        </div>
+                        <div className="relative mt-6 grid gap-3 min-[400px]:grid-cols-3">
                             {socials.map((social) => (
                                 <button
                                     key={social.name}
                                     type="button"
                                     aria-label={social.name}
-                                    className="grid h-12 w-12 place-items-center rounded-md border border-black/10 bg-white/70 transition duration-300 hover:-translate-y-0.5 hover:border-[var(--kifaru-accent)] hover:bg-white"
+                                    className="group flex items-center gap-3 rounded-xl border border-border/70 bg-card p-4 text-left transition duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-lg hover:shadow-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transform-none min-[400px]:flex-col min-[400px]:items-start"
                                 >
-                                    <Image
-                                        src={social.icon}
-                                        alt=""
-                                        width={30}
-                                        height={30}
-                                        className="h-7 w-7 object-contain"
-                                    />
+                                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-background transition-colors group-hover:bg-accent/15">
+                                        <Image
+                                            src={social.icon}
+                                            alt=""
+                                            width={24}
+                                            height={24}
+                                            className="h-6 w-6 object-contain"
+                                        />
+                                    </span>
+                                    <span className="flex flex-1 flex-col gap-1">
+                                        <span className="text-sm font-semibold text-foreground">{social.name}</span>
+                                        <span className="text-[11px] leading-relaxed text-muted-foreground">{social.description}</span>
+                                    </span>
+                                    <ArrowUpRight aria-hidden="true" className="ml-auto h-4 w-4 text-muted-foreground transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground min-[400px]:hidden" />
                                 </button>
                             ))}
                         </div>
-                    </div>
+                    </section>
                 </div>
 
                 <div className="mt-2 lg:mt-4">

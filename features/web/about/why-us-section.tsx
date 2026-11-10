@@ -5,16 +5,12 @@ export default function WhyUsSection() {
   return (
     <section className="bg-white px-4 py-20 md:py-24">
       <div className="mx-auto max-w-6xl">
-        <div className="mx-auto mb-14 max-w-3xl text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--kifaru-accent)]">
-            Why Choose Kifaru?
-          </p>
+        <div className="mx-auto mb-14 flex max-w-3xl flex-col items-center gap-5 text-center">
           <h2 className="font-serif text-4xl font-semibold leading-tight text-[var(--kifaru-primary)] md:text-5xl">
-            Hospitality shaped around comfort, care, and connection.
+            Why Choose Kifaru?
           </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-[var(--kifaru-body)]">
-            Every Kifaru stay is designed to feel effortless, locally grounded,
-            and quietly dependable from first inquiry to final departure.
+          <p className="w-full max-w-2xl text-lg text-center leading-8 text-[var(--kifaru-body)]">
+            Discover what sets us apart and makes every stay an unforgettable experience.
           </p>
         </div>
 

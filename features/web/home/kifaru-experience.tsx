@@ -14,7 +14,7 @@ const slides = [
   {
     id: 2,
     video: "",
-    fallbackImage: "/amenities/ma-cultural.webp",
+    fallbackImage: "/images/aboutbg.webp",
     words: ["24/7 Care", "& Support"],
   },
   {
@@ -44,16 +44,16 @@ export default function KifaruExperience() {
 
   return (
     <section className="relative flex min-h-[70vh] flex-col items-center justify-center overflow-hidden bg-white p-4 sm:p-8 md:min-h-screen">
-      <div className="pointer-events-none absolute inset-0 z-0 flex select-none flex-col items-center justify-between py-4 opacity-10 md:py-12 md:opacity-20">
-        <h1 className="text-[22vw] font-black leading-none tracking-normal text-black 2xl:text-[20rem]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 flex select-none flex-col items-center justify-between py-4 opacity-10 md:py-12 md:opacity-20">
+        <div className="text-[22vw] font-black leading-none tracking-tighter text-black 2xl:text-[20rem]">
           KIFARU
-        </h1>
-        <h1 className="text-center text-[15vw] font-black leading-none tracking-normal text-black 2xl:text-[14rem]">
+        </div>
+        <div className="text-center text-[15vw] font-black leading-none tracking-tighter text-black 2xl:text-[14rem]">
           EXPERIENCE
-        </h1>
+        </div>
       </div>
 
-      <div className="relative z-10 aspect-[3/4] w-full max-w-[280px] sm:max-w-[400px] lg:max-w-[450px]">
+      <div className="relative z-10 aspect-[3/4] w-full max-w-[280px] min-[400px]:max-w-[320px] sm:max-w-[400px] lg:max-w-[450px]">
         <div className="absolute inset-0 translate-x-2 translate-y-1 -rotate-3 rounded-[1.5rem] bg-indigo-200 shadow-lg sm:translate-x-4 sm:translate-y-2 sm:-rotate-6 sm:rounded-[2rem]" />
         <div className="absolute inset-0 -translate-x-1 rotate-2 rounded-[1.5rem] bg-pink-200 shadow-lg sm:-translate-x-2 sm:rotate-3 sm:rounded-[2rem]" />
 
@@ -62,7 +62,9 @@ export default function KifaruExperience() {
             src={currentSlide.fallbackImage}
             alt={currentSlide.words.join(" ")}
             fill
-            sizes="(min-width: 1024px) 450px, (min-width: 640px) 400px, 280px"
+            sizes="(min-width: 1024px) 450px, (min-width: 640px) 400px, (min-width: 400px) 320px, (max-width: 311px) calc(100vw - 32px), 280px"
+            loading="lazy"
+            decoding="async"
             className="object-cover"
           />
 

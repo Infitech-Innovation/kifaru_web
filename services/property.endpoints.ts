@@ -1,5 +1,6 @@
 import type {
   Property,
+  PropertyMutationPayload,
   PropertyPaginatedResponse,
 } from "@/types/property.types";
 import type { PropertyBookingsResponse } from "@/types/booking.types";
@@ -30,7 +31,7 @@ function appendFormValue(formData: FormData, key: string, value: unknown) {
   formData.append(key, String(value));
 }
 
-function buildPropertyFormData(property: Property) {
+function buildPropertyFormData(property: PropertyMutationPayload) {
   const formData = new FormData();
 
   Object.entries(property).forEach(([key, value]) => {
@@ -43,21 +44,26 @@ function buildPropertyFormData(property: Property) {
 // Property API endpoints
 export const propertyApi = {
   // Create a new property
-  create: async (property: Property): Promise<Property> => {
+  create: async (property: PropertyMutationPayload): Promise<Property> => {
     const formData = buildPropertyFormData(property);
-    const response = await api.post<Property>(`${PROPERTY}/`, formData);
+    const response = await api.post<Property>(`${PROPERTY}/`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     return response.data;
   },
 
   // Update an existing property
-  update: async (slug: string, property: Property): Promise<Property> => {
+  update: async (
+    slug: string | number,
+    property: PropertyMutationPayload,
+  ): Promise<Property> => {
     const formData = buildPropertyFormData(property);
-    for (const [key, value] of formData.entries()) {
-      console.log(`${key}:`, value);
-    }
     const response = await api.patch<Property>(
       `${PROPERTY}/${slug}/`,
       formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      },
     );
     return response.data;
   },
@@ -71,13 +77,13 @@ export const propertyApi = {
   },
 
   // Get a single property by ID
-  getById: async (slug: string): Promise<Property> => {
+  getById: async (slug: string | number): Promise<Property> => {
     const response = await api.get<Property>(`${PROPERTY}/${slug}/`);
     return response.data;
   },
 
   // Delete a property
-  delete: async (slug: string): Promise<void> => {
+  delete: async (slug: string | number): Promise<void> => {
     await api.delete(`${PROPERTY}/${slug}/`);
   },
 

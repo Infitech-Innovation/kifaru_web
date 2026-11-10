@@ -7,37 +7,42 @@
 :root {
   --radius: 0.625rem;
 
-  --kifaru-primary: #1c1c1c;
-  --kifaru-background: #f5f1eb;
+  /* Kifaru Brand Palette */
+  --kifaru-primary: oklch(0.15 0 0);
+  --kifaru-background: oklch(0.97 0.03 85);
   --kifaru-surface: #faf7f1;
-  --kifaru-accent: #b89b5e;
-  --kifaru-nature: #3f4a3c;
-  --kifaru-body: #6b6b6b;
+  --kifaru-accent: oklch(0.7 0.08 85);
+  --kifaru-nature: oklch(0.38 0.05 130);
+  --kifaru-body: oklch(0.45 0.01 50);
   --kifaru-chip: #eee0bc;
   --kifaru-danger: #8f3f34;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+
+  /* shadcn token mapping */
+  --background: var(--kifaru-background);
+  --foreground: var(--kifaru-primary);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: var(--kifaru-primary);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: var(--kifaru-primary);
+  --primary: var(--kifaru-primary);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--kifaru-accent);
+  --secondary-foreground: var(--kifaru-primary);
+  --muted: oklch(0.94 0.02 85);
+  --muted-foreground: var(--kifaru-body);
+  --accent: var(--kifaru-accent);
+  --accent-foreground: var(--kifaru-primary);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: oklch(0.85 0.03 85);
+  --input: var(--border);
+  --ring: var(--kifaru-primary);
+
+  /* Optional extras (charts, sidebar) */
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -46,6 +51,73 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Hero H1: 40–44px mobile / 60–68px desktop */
+  /* --font-size-hero: clamp(2.5rem, 5.5vw, 4.25rem); */
+  --font-size-hero: clamp(2.5rem, 5vw, 3.25rem);
+
+  /* Section H2: 32–36px mobile / 42–48px desktop */
+  --font-size-section: clamp(2rem, 3.5vw, 3rem);
+
+  /* Card H3: 21–24px mobile / 24–28px desktop */
+  --font-size-card: clamp(1.3125rem, 2vw, 1.75rem);
+
+  /* Intro: 18–20px */
+  --font-size-intro: clamp(1.125rem, 1.4vw, 1.25rem);
+
+  /* Body: 16–18px */
+  --font-size-body: clamp(1rem, 1.1vw, 1.125rem);
+
+  /* Labels: 12–13px */
+  --font-size-label: clamp(0.75rem, 0.8vw, 0.8125rem);
+
+  /* =========================
+     Typography — Font Weights
+     ========================= */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* =========================
+     Typography — Line Heights
+     ========================= */
+
+  --line-height-tight: 1.05;
+  --line-height-heading: 1.1;
+  --line-height-body: 1.6;
+  --line-height-relaxed: 1.7;
+
+  /* =========================
+     Typography — Letter Spacing
+     ========================= */
+
+  --letter-spacing-tight: -0.03em;
+  --letter-spacing-heading: -0.02em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-label: 0.08em;
+
+  /* =========================
+     Content Width
+     ========================= */
+
+  --content-width: 1200px;
+  --text-width: 65ch;
+  --text-width-small: 55ch;
+
+  /* =========================
+     Spacing
+     ========================= */
+
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --space-section: clamp(4rem, 8vw, 8rem);
 }
 
 @theme inline {
@@ -104,9 +176,65 @@ html {
 body {
   min-height: 100%;
   background: var(--kifaru-surface);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  /* font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif; */
+  font-family: "Baskervville", serif;
 }
+
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+h2 {
+  font-size: var(--font-size-section);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+h3 {
+  font-size: var(--font-size-card);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+}
+
+h4 {
+  font-size: var(--font-size-subheading);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.25;
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+h5 {
+  font-size: var(--font-size-small-heading);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.3;
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+p {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+.sm-text {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
 
 button,
 a,

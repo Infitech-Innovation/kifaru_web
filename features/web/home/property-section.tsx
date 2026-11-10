@@ -1,36 +1,11 @@
 "use client";
 
-import Image from "next/image";
+import { useState, useRef, useEffect } from "react";
+import { MapPin, ArrowRight, Compass } from "lucide-react";
 import Link from "next/link";
-import { ArrowRight, Compass, MapPin } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { homeProperties, type HomeProperty } from "@/data/web-home";
-
-function useInViewOnce<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [isInView, setIsInView] = useState(false);
-
-  useEffect(() => {
-    const element = ref.current;
-
-    if (!element || isInView) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [isInView]);
-
-  return { ref, isInView };
-}
+import { motion, useInView, AnimatePresence } from "framer-motion";
+import { useProperties } from "@/hooks/useProperty";
+import type { Property, PropertyDestinationProps } from "@/types/property.types";
 
 function PropertyDestination({
   property,
@@ -38,252 +13,326 @@ function PropertyDestination({
   isLeft,
   isHighlighted,
   onHover,
-}: {
-  property: HomeProperty;
-  index: number;
-  isLeft: boolean;
-  isHighlighted: boolean;
-  onHover: (index: number | null) => void;
-}) {
-  const { ref, isInView } = useInViewOnce<HTMLDivElement>();
-  const images =
-    property.images.length > 0 ? property.images : [property.image];
+}: PropertyDestinationProps) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
+
+  const galleryImages = (property.property_images ?? [])
+    .slice(-5)
+    .reverse()
+    .map((image) => image.image)
+    .filter((image): image is string => typeof image === "string" && image.trim().length > 0);
+  const images = galleryImages.length > 0
+    ? galleryImages
+    : [typeof property.background_image === "string" && property.background_image.trim()
+      ? property.background_image
+      : "/images/nyali.webp"];
+
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   useEffect(() => {
     if (images.length <= 1) return;
 
-    const interval = window.setInterval(() => {
-      setCurrentImageIndex((current) =>
-        current === images.length - 1 ? 0 : current + 1,
+    const interval = setInterval(() => {
+      setCurrentImageIndex((prev) =>
+        prev === images.length - 1 ? 0 : prev + 1,
       );
     }, 6000);
 
-    return () => window.clearInterval(interval);
+    return () => clearInterval(interval);
   }, [images.length]);
-
   return (
-    <div
+    <motion.div
       ref={ref}
-      className={[
-        "relative transition-all duration-700 ease-out",
-        isLeft ? "md:pr-14" : "md:pl-14",
-        isInView
-          ? "translate-x-0 translate-y-0 opacity-100"
-          : `${isLeft ? "-translate-x-10" : "translate-x-10"} translate-y-5 opacity-0`,
-      ].join(" ")}
+      className={`relative ${isLeft ? "md:pr-24" : "md:pl-24"}`}
+      initial={{ opacity: 0, x: isLeft ? -50 : 50, y: 20 }}
+      animate={isInView ? { opacity: 1, x: 0, y: 0 } : {}}
+      transition={{
+        type: "spring",
+        stiffness: 80,
+        damping: 15,
+        delay: 0.1,
+      }}
       onMouseEnter={() => onHover(index)}
       onMouseLeave={() => onHover(null)}
     >
-      <Link href={`/property/${property.slug}`} className="group block">
-        <article
-          className={[
-            "mx-auto h-[380px] w-full max-w-[420px] overflow-hidden rounded-lg border border-black/10 bg-white shadow-[0_14px_46px_-14px_rgba(0,0,0,0.16)] transition duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl md:mx-0",
-            isLeft ? "md:ml-auto" : "md:mr-auto",
-          ].join(" ")}
+      <Link href={`/property/${property.slug ?? property.id}`} className="group block">
+        <motion.div
+          className={`
+            overflow-hidden rounded-lg border border-border bg-card text-card-foreground
+            max-w-sm mx-auto md:mx-0
+            ${isLeft ? "md:ml-auto" : "md:mr-auto"}
+          `}
+          whileHover={{
+            scale: 1.02,
+            y: -5,
+          }}
+          animate={{
+            boxShadow: "0 10px 40px -10px rgba(0, 0, 0, 0.1)",
+          }}
+          transition={{ type: "spring", stiffness: 300, damping: 25 }}
         >
-          <div className="relative h-56 overflow-hidden">
-            {images.map((image, imageIndex) => (
-              <Image
-                key={`${property.slug}-${image}-${imageIndex}`}
-                src={image}
-                alt={property.name}
-                fill
-                sizes="(min-width: 768px) 420px, 100vw"
-                className={[
-                  "object-cover transition duration-700 group-hover:scale-105",
-                  currentImageIndex === imageIndex
-                    ? "opacity-100"
-                    : "opacity-0",
-                ].join(" ")}
-              />
-            ))}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+          {/* Image Container */}
+          <div className="relative overflow-hidden rounded-t-lg">
+            <motion.img
+              loading="lazy"
+              decoding="async"
+              src={images[currentImageIndex % images.length]}
+              alt={property.name}
+              className="w-full h-52 object-cover"
+              whileHover={{ scale: 1.08 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent" />
 
-            <div className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-[var(--kifaru-accent)]/90 px-3 py-1 text-sm font-semibold text-white shadow-lg">
-              <MapPin className="h-4 w-4" />
+            {/* Location Badge */}
+            <div className="absolute bottom-4 left-4 flex items-center gap-2 px-3 py-1 bg-[var(--kifaru-accent)]/90 text-white text-sm font-semibold rounded-full shadow-lg">
+              <MapPin className="w-4 h-4" />
               <span>
                 {property.location}, {property.country}
               </span>
             </div>
           </div>
 
-          <div className="flex h-[156px] flex-col justify-between p-5">
+          {/* Content */}
+          <div className="p-5">
             <h3
-              className={[
-                "mb-2 font-serif text-xl font-bold text-[var(--kifaru-primary)]",
-                isLeft ? "md:text-right" : "text-left",
-              ].join(" ")}
+              className={`text-xl font-bold mb-2 ${isLeft ? "md:text-right" : "text-left"} text-[var(--foreground)]`}
             >
               {property.name}
             </h3>
             <p
-              className={[
-                "mb-3 line-clamp-2 text-sm leading-6 text-[var(--kifaru-body)]",
-                isLeft ? "md:text-right" : "text-left",
-              ].join(" ")}
+              className={`text-lg mb-4 line-clamp-2 ${isLeft ? "md:text-right" : "text-left"} text-[var(--muted-foreground)]`}
             >
               {property.description}
             </p>
 
-            <div
-              className={[
-                "flex items-center gap-2 text-sm font-semibold text-[var(--kifaru-accent)] transition-transform duration-300 group-hover:translate-x-1",
-                isLeft ? "md:justify-end" : "justify-start",
-              ].join(" ")}
+            <motion.div
+              className={`flex items-center gap-2 font-semibold text-md ${isLeft ? "md:justify-end" : "justify-start"} text-[var(--kifaru-accent)]`}
+              whileHover={{ x: 5 }}
+              transition={{ type: "spring", stiffness: 400 }}
             >
               <span>Explore</span>
-              <ArrowRight className="h-4 w-4" />
-            </div>
+              <ArrowRight className="w-4 h-4 text-[var(--kifaru-accent)]" />
+            </motion.div>
           </div>
-        </article>
+        </motion.div>
       </Link>
 
-      <div
-        className={[
-          "absolute top-1/2 hidden -translate-y-1/2 items-center transition-all duration-500 md:flex",
-          isLeft ? "right-0 flex-row" : "left-0 flex-row-reverse",
-          isInView ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
-        ].join(" ")}
-        style={{ transformOrigin: isLeft ? "right center" : "left center" }}
+      {/* Connection Line to Road - Desktop */}
+      <motion.div
+        className={`
+          hidden md:flex items-center absolute top-1/2 -translate-y-1/2
+          ${isLeft ? "right-0 flex-row" : "left-0 flex-row-reverse"}
+        `}
+        initial={{ scaleX: 0, opacity: 0 }}
+        animate={isInView ? { scaleX: 1, opacity: 1 } : {}}
+        transition={{ delay: 0.3, duration: 0.4 }}
+        style={{ originX: isLeft ? 1 : 0 }}
       >
-        <div
-          className="h-1 w-12 rounded-full transition-shadow duration-300"
-          style={{
+        {/* Connector line */}
+        <motion.div
+          className="w-20 h-1 rounded-full"
+          animate={{
             background:
               "linear-gradient(90deg, hsl(30 15% 55%), hsl(25 20% 40%))",
             boxShadow: isHighlighted
               ? "0 0 20px hsl(38 70% 50% / 0.5)"
               : "none",
           }}
+          transition={{ duration: 0.3 }}
         />
-        <div
-          className={[
-            "h-4 w-4 rounded-full border-2 border-[hsl(30_15%_55%)] bg-[hsl(38_70%_50%)] transition duration-300",
-            isHighlighted
-              ? "scale-125 shadow-[0_0_20px_hsl(38_70%_50%/0.7)]"
-              : "scale-100",
-          ].join(" ")}
+        {/* Endpoint dot */}
+        <motion.div
+          className="w-4 h-4 rounded-full border-2 bg-card"
+          animate={{
+            backgroundColor: "hsl(38 70% 50%)",
+            borderColor: "hsl(30 15% 55%)",
+            scale: isHighlighted ? 1.4 : 1,
+            boxShadow: isHighlighted
+              ? "0 0 20px hsl(38 70% 50% / 0.7)"
+              : "none",
+          }}
+          transition={{ type: "spring", stiffness: 300 }}
         />
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
-function AnimatedRoad({ hoveredIndex }: { hoveredIndex: number | null }) {
-  const { ref, isInView } = useInViewOnce<HTMLDivElement>();
+// Animated Road SVG Component
+function AnimatedRoad({
+  hoveredIndex,
+  properties,
+}: {
+  hoveredIndex: number | null;
+  properties: Property[];
+}) {
+  const roadRef = useRef(null);
+  const roadHeight = Math.max(1000, properties.length * 200);
+  const isInView = useInView(roadRef, { once: true, amount: 0.2 });
 
   return (
     <div
-      ref={ref}
-      className="pointer-events-none absolute bottom-0 left-1/2 top-0 z-0 hidden w-24 -translate-x-1/2 md:block"
+      ref={roadRef}
+      className="hidden md:block absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-40 z-0 pointer-events-none"
     >
       <svg
-        className="h-full w-full"
-        viewBox="0 0 160 1000"
-        preserveAspectRatio="xMidYMid slice"
+        className="w-full h-full"
+        viewBox={`0 0 160 ${roadHeight}`}
+        preserveAspectRatio="none"
         fill="none"
       >
-        <path
-          d="M80 1000 L80 0"
+        {/* Road Shadow/Glow */}
+        <motion.path
+          d={`M80 ${roadHeight} L80 0`}
           stroke="hsl(0 0% 50% / 0.1)"
-          strokeWidth="24"
+          strokeWidth="38"
           strokeLinecap="round"
           fill="none"
-          className="transition-[stroke-dashoffset] duration-[1800ms] ease-out"
-          pathLength={1}
-          strokeDasharray={1}
-          strokeDashoffset={isInView ? 0 : 1}
+          initial={{ pathLength: 0 }}
+          animate={isInView ? { pathLength: 1 } : {}}
+          transition={{ duration: 1.8, ease: "easeOut" }}
         />
 
-        <path
-          d="M80 1000 L80 0"
+        {/* Main Road */}
+        <motion.path
+          d={`M80 ${roadHeight} L80 0`}
           stroke="hsl(0 0% 0% / 0.25)"
-          strokeWidth="18"
+          strokeWidth="30"
           strokeLinecap="round"
           fill="none"
-          className="transition-[stroke-dashoffset] delay-100 duration-[1500ms] ease-out"
-          pathLength={1}
-          strokeDasharray={1}
-          strokeDashoffset={isInView ? 0 : 1}
+          initial={{ pathLength: 0 }}
+          animate={isInView ? { pathLength: 1 } : {}}
+          transition={{ duration: 1.5, ease: "easeOut", delay: 0.1 }}
         />
 
-        <path
-          d="M80 1000 L80 0"
-          stroke="hsl(0 0% 100% / 0.22)"
-          strokeWidth="3"
+        {/* Center Dashed Line */}
+        <motion.path
+          d={`M80 ${roadHeight} L80 0`}
+          stroke="hsl(0 0% 100% / 0.15)"
+          strokeWidth="5"
           strokeDasharray="15 10"
           fill="none"
-          className={`transition-opacity delay-[1200ms] duration-500 ${isInView ? "opacity-100" : "opacity-0"}`}
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.5, delay: 1.2 }}
         />
 
-        {homeProperties.map((_, i) => {
-          const y = 80 + i * 110;
+        {/* Fork Lines - Alternating */}
+        {properties.map((_, i) => {
+          const y = 100 + i * 200;
           const isLeft = i % 2 === 0;
-          const endX = isLeft ? 20 : 140;
-          const ctrlX = isLeft ? 48 : 112;
-          const isHovered = hoveredIndex === i;
+          const endX = isLeft ? 0 : 160;
+          const ctrlX = isLeft ? 40 : 120;
 
           return (
             <g key={i}>
-              {isHovered ? (
-                <path
-                  d={`M80 ${y} Q${ctrlX} ${y} ${endX} ${y}`}
-                  stroke="hsl(38 70% 50% / 0.35)"
-                  strokeWidth="10"
-                  strokeLinecap="round"
-                  fill="none"
-                  style={{ filter: "blur(10px)" }}
-                />
-              ) : null}
+              {/* Fork glow on hover */}
+              <AnimatePresence>
+                {hoveredIndex === i && (
+                  <motion.path
+                    d={`M80 ${y} Q${ctrlX} ${y} ${endX} ${y}`}
+                    stroke="hsl(0 0% 20% / 0.15)"
+                    strokeWidth="16"
+                    strokeLinecap="round"
+                    fill="none"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.4 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                    style={{ filter: "blur(10px)" }}
+                  />
+                )}
+              </AnimatePresence>
 
-              <path
+              {/* Fork path */}
+              <motion.path
                 d={`M80 ${y} Q${ctrlX} ${y} ${endX} ${y}`}
                 stroke={
-                  isHovered
-                    ? "hsl(38 70% 50% / 0.6)"
+                  hoveredIndex === i
+                    ? "hsl(0 0% 20% / 0.15)"
                     : "hsl(0 0% 0% / 0.25)"
                 }
-                strokeWidth="9"
+                strokeWidth="15"
                 strokeLinecap="round"
                 fill="none"
-                className="transition-[stroke,stroke-dashoffset,opacity] duration-500"
-                pathLength={1}
-                strokeDasharray={1}
-                strokeDashoffset={isInView ? 0 : 1}
-                opacity={isInView ? 1 : 0}
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={isInView ? { pathLength: 1, opacity: 1 } : {}}
+                transition={{
+                  pathLength: { duration: 0.4, delay: 0.8 + i * 0.2 },
+                  opacity: { duration: 0.2, delay: 0.8 + i * 0.2 },
+                }}
               />
 
-              <circle
+              {/* Junction dot */}
+              <motion.circle
                 cx="80"
                 cy={y}
-                r={isHovered ? 8 : 6}
+                r={hoveredIndex === i ? 8 : 6}
                 fill={
-                  isHovered
-                    ? "hsl(38 70% 50% / 0.8)"
-                    : "hsl(0 0% 50% / 0.16)"
+                  hoveredIndex === i
+                    ? "hsl(0 0% 20% / 0.15)"
+                    : "hsl(0 0% 50% / 0.1)"
                 }
-                className="transition-all duration-300"
+                initial={{ scale: 0, opacity: 0 }}
+                animate={
+                  isInView
+                    ? {
+                        scale: 1,
+                        opacity: 1,
+                        filter:
+                          hoveredIndex === i
+                            ? "drop-shadow(0 0 10px hsl(0 0% 20% / 0.15))"
+                            : "none",
+                      }
+                    : {}
+                }
+                transition={{
+                  delay: 1 + i * 0.2,
+                  type: "spring",
+                  stiffness: 200,
+                }}
               />
             </g>
           );
         })}
 
-        <circle
+        {/* Start point marker with pulse */}
+        <motion.circle
           cx="80"
-          cy="950"
-          r={isInView ? 12 : 0}
-          fill="hsl(38 70% 50% / 0.7)"
-          className="transition-all delay-300 duration-500"
+          cy={roadHeight - 50}
+          fill="hsl(0 0% 20% / 0.15)"
+          initial={{ r: 0 }}
+          animate={isInView ? { r: 12 } : {}}
+          transition={{ type: "spring", stiffness: 150, delay: 0.3 }}
+          style={{
+            filter: "drop-shadow(0 0 15px hsl(38 70% 50% / 0.8))",
+          }}
         />
-        <circle
+
+        {/* Pulsing ring */}
+        <motion.circle
           cx="80"
-          cy="950"
-          r="28"
+          cy={roadHeight - 50}
           fill="none"
-          stroke="hsl(38 70% 50% / 0.35)"
+          stroke="hsl(0 0% 20% / 0.15)"
           strokeWidth="2"
-          className={isInView ? "animate-ping" : "opacity-0"}
+          initial={{ r: 12, opacity: 0 }}
+          animate={
+            isInView
+              ? {
+                  r: [12, 30],
+                  opacity: [0.7, 0],
+                }
+              : {}
+          }
+          transition={{
+            duration: 1.5,
+            repeat: Infinity,
+            ease: "easeOut",
+            delay: 1,
+          }}
         />
       </svg>
     </div>
@@ -292,53 +341,176 @@ function AnimatedRoad({ hoveredIndex }: { hoveredIndex: number | null }) {
 
 export default function PropertySection() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  const { data, isLoading, isError, refetch } = useProperties();
+
+  const property = data?.results ?? [];
+
+  if (isLoading) {
+    return (
+      <section
+        className="overflow-hidden bg-gradient-to-b from-background via-muted/30 to-background px-4 py-20"
+        role="status"
+        aria-label="Loading destinations"
+        aria-busy="true"
+      >
+        <div aria-hidden="true" className="motion-safe:animate-pulse">
+          <div className="container relative mx-auto mb-16 flex flex-col items-center gap-4">
+            <div className="h-5 w-44 rounded bg-border/60" />
+            <div className="h-12 w-full max-w-lg rounded bg-border/60" />
+            <div className="flex w-full max-w-2xl flex-col items-center gap-2">
+              <div className="h-5 w-full rounded bg-border/60" />
+              <div className="h-5 w-4/5 rounded bg-border/60" />
+            </div>
+          </div>
+          <div className="container relative mx-auto min-h-[900px]">
+            <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-7 -translate-x-1/2 rounded-full bg-border/40 md:block" />
+            <div className="relative mx-auto grid max-w-6xl gap-x-8 gap-y-6 md:grid-cols-2 md:gap-y-0">
+              {Array.from({ length: 4 }, (_, index) => (
+                <div
+                  key={index}
+                  className={index % 2 === 0 ? "md:col-start-1 md:pr-24" : "md:col-start-2 md:pl-24"}
+                  style={{ gridRow: index + 1 }}
+                >
+                  <div className={`mx-auto w-full max-w-sm overflow-hidden rounded-lg border border-border bg-card md:mx-0 ${index % 2 === 0 ? "md:ml-auto" : "md:mr-auto"}`}>
+                    <div className="relative h-52 bg-border/60">
+                      <div className="absolute bottom-4 left-4 h-7 w-36 rounded-full bg-muted" />
+                    </div>
+                    <div className={`flex flex-col gap-4 p-5 ${index % 2 === 0 ? "md:items-end" : "items-start"}`}>
+                      <div className="h-6 w-3/4 rounded bg-border/60" />
+                      <div className="h-4 w-full rounded bg-border/60" />
+                      <div className="h-4 w-5/6 rounded bg-border/60" />
+                      <div className="h-5 w-20 rounded bg-border/60" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[var(--kifaru-surface)] via-white/60 to-[var(--kifaru-surface)] px-4 py-20">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-10 top-20 h-64 w-64 rounded-full bg-[var(--kifaru-accent)]/5 blur-3xl" />
-        <div className="absolute bottom-40 right-10 h-96 w-96 rounded-full bg-[var(--kifaru-nature)]/5 blur-3xl" />
+    <section
+      ref={sectionRef}
+      className="relative py-20 px-4 overflow-hidden bg-gradient-to-b from-background via-muted/30 to-background"
+    >
+      {/* Decorative Background Elements */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <motion.div
+          className="absolute top-20 left-10 w-64 h-64 bg-accent/5 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.5, 0.3, 0.5],
+          }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="absolute bottom-40 right-10 w-96 h-96 bg-[var(--kifaru-nature)]/5 rounded-full blur-3xl"
+          animate={{
+            scale: [1, 1.1, 1],
+            opacity: [0.3, 0.5, 0.3],
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: 1,
+          }}
+        />
       </div>
 
-      <div className="relative z-10 mx-auto mb-16 max-w-3xl text-center">
-        <div className="mb-4 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-[var(--kifaru-accent)]">
-          <Compass className="h-5 w-5 animate-spin [animation-duration:20s]" />
-          Begin Your Journey
-        </div>
-        <h2 className="font-serif text-4xl font-bold text-[var(--kifaru-primary)] md:text-5xl">
+      {/* Section Header */}
+      <motion.div
+        className="container mx-auto flex flex-col items-center text-center mb-16 relative z-10"
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        viewport={{ once: true, amount: 0.3 }}
+      >
+        <motion.div
+          className="inline-flex items-center gap-2 text-accent font-medium mb-4"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          viewport={{ once: true, amount: 0.3 }}
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          >
+            <Compass className="w-5 h-5 text-black" />
+          </motion.div>
+          <span className="uppercase tracking-wider text-sm text-black">
+            Begin Your Journey
+          </span>
+        </motion.div>
+        <motion.h2
+          className="text-4xl md:text-5xl font-bold text-foreground mb-6"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          viewport={{ once: true, amount: 0.3 }}
+        >
           Discover Our Destinations
-        </h2>
-        <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-[var(--kifaru-body)]">
+        </motion.h2>
+        <motion.p
+          className="w-full max-w-2xl text-center text-lg text-muted-foreground"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          viewport={{ once: true, amount: 0.3 }}
+        >
           Follow the path to extraordinary experiences. Each destination offers
           a unique blend of luxury, culture, and unforgettable moments.
-        </p>
-      </div>
+        </motion.p>
+      </motion.div>
 
-      <div className="relative mx-auto min-h-[760px] max-w-6xl md:min-h-[980px]">
-        <AnimatedRoad hoveredIndex={hoveredIndex} />
-
-        <div className="relative z-10 grid gap-x-6 gap-y-8 md:grid-cols-2 md:gap-y-0">
-          {homeProperties.map((property, index) => {
-            const isLeft = index % 2 === 0;
-
-            return (
-              <div
-                key={property.id}
-                className={isLeft ? "md:col-start-1" : "md:col-start-2"}
-                style={{ gridRow: index + 1 }}
-              >
-                <PropertyDestination
-                  property={property}
-                  index={index}
-                  isLeft={isLeft}
-                  isHighlighted={hoveredIndex === index}
-                  onHover={setHoveredIndex}
-                />
-              </div>
-            );
-          })}
+      {isError && (
+        <div className="relative z-10 text-center text-muted-foreground" role="alert">
+          <p>We could not load our destinations. Please try again.</p>
+          <button type="button" onClick={() => void refetch()} className="mt-4 rounded-md bg-primary px-4 py-2 text-primary-foreground">
+            Try again
+          </button>
         </div>
-      </div>
+      )}
+      {!isError && property.length === 0 && (
+        <p className="relative z-10 text-center text-muted-foreground">New destinations are coming soon.</p>
+      )}
+
+      {/* Road Journey Container */}
+      {property.length > 0 && (
+        <div className="container mx-auto relative min-h-[900px]">
+          <AnimatedRoad hoveredIndex={hoveredIndex} properties={property} />
+
+          {/* Properties Grid */}
+          <div className="relative z-10 grid md:grid-cols-2 gap-y-6 md:gap-y-0 gap-x-8 max-w-6xl mx-auto">
+            {property.length > 0 &&
+              property.map((property, index) => {
+                const isLeft = index % 2 === 0;
+
+                return (
+                  <div
+                    key={property.id}
+                    className={isLeft ? "md:col-start-1" : "md:col-start-2"}
+                    style={{ gridRow: index + 1 }}
+                  >
+                    <PropertyDestination
+                      property={property}
+                      index={index}
+                      isLeft={isLeft}
+                      isHighlighted={hoveredIndex === index}
+                      onHover={setHoveredIndex}
+                    />
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

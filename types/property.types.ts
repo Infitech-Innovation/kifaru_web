@@ -86,6 +86,10 @@ export interface Property {
   updated_at?: string;
 }
 
+export type PropertyMutationPayload = Partial<Omit<Property, "id">> & {
+  id?: number;
+};
+
 export const emptyPropertyForm: Property = {
   id: 0,
   name: "",

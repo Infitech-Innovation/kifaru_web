@@ -53,13 +53,13 @@ export const amenityItems: AmenityItem[] = [
     title: "Coworking & co-growing spaces",
     description:
       "A bold coworking environment that takes you out of your comfort zone and into a creative journey.",
-    image: "/images/kifaru-about.webp",
+    image: "/amenities/coworking.webp",
   },
   {
     title: "WaterSport",
     description:
       "Time on the water through sailing, kitesurfing, surfing, and coastal experiences.",
-    image: "/images/jet_skiing.webp",
+    image: "/amenities/strandsport.webp",
   },
   {
     title: "Coastal Retreats",
@@ -71,7 +71,7 @@ export const amenityItems: AmenityItem[] = [
     title: "African wine tastings & curated events",
     description:
       "African tastings, intimate gatherings, and curated cultural experiences designed to delight the senses.",
-    image: "/amenities/unique.webp",
+    image: "/images/contactbg-3.webp",
   },
   {
     title: "Cultural Art & Heritage Spaces",

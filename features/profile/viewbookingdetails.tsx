@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { PAYMENT_META, STATUS_META } from "@/data/bookings";
 import type { Booking } from "@/data/bookings";
 import type { BookingStatus } from "@/types/booking.types";
@@ -113,13 +114,21 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest" 
 
   return (
     <main className="mx-auto max-w-[1040px] px-7 py-10 max-sm:px-4 max-sm:py-7">
-      <button className="mb-6 border-0 bg-transparent p-0 text-sm text-[var(--kifaru-body)] hover:text-[var(--kifaru-primary)]" onClick={onBack}>
+      <button
+        type="button"
+        className="mb-7 inline-flex min-h-11 items-center gap-2 rounded-lg border border-black/10 bg-white/70 px-4 py-2 text-sm font-medium text-[var(--kifaru-primary)] shadow-sm transition-colors hover:border-[var(--kifaru-accent)]/50 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kifaru-accent)] focus-visible:ring-offset-2"
+        onClick={onBack}
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
         {isAdmin ? "Back to bookings" : "Back to your stays"}
       </button>
 
-      <div className="grid grid-cols-[1.5fr_1fr] items-start gap-5 max-md:grid-cols-1">
+      <div className={isAdmin
+        ? "grid grid-cols-[1.5fr_1fr] items-start gap-5 max-md:grid-cols-1"
+        : "grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
+      }>
         <div className="flex flex-col gap-5">
-          <section className={panelClass}>
+          <section className={`${panelClass} ${!isAdmin ? "flex-1" : ""}`}>
             <div className="mb-5 flex flex-wrap items-start justify-between gap-4 border-b border-black/10 pb-5">
               <div>
                 <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">
@@ -158,25 +167,27 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest" 
             </div>
           </section>
 
-          <section className={panelClass}>
-            <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">
-              {isAdmin ? "Admin notes" : "Host notes"}
-            </p>
-            <p className="mb-3 text-xs text-[var(--kifaru-body)]">
-              {isAdmin ? "Operational notes for follow-up, payment, and guest handling" : "Internal notes only you can see"}
-            </p>
-            <textarea
-              className="min-h-24 w-full resize-y rounded-lg border border-black/10 bg-white/80 px-3.5 py-3 text-sm text-[var(--kifaru-primary)] outline-none placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)]"
-              placeholder={isAdmin ? "Add admin notes, follow-up tasks, or payment context." : "No notes yet. Click to add."}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-            <p className="mt-2 text-[11.5px] text-[var(--kifaru-body)]">Notes save automatically as you type.</p>
-          </section>
+          {isAdmin && (
+            <section className={panelClass}>
+              <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">
+                Admin notes
+              </p>
+              <p className="mb-3 text-xs text-[var(--kifaru-body)]">
+                Operational notes for follow-up, payment, and guest handling
+              </p>
+              <textarea
+                className="min-h-24 w-full resize-y rounded-lg border border-black/10 bg-white/80 px-3.5 py-3 text-sm text-[var(--kifaru-primary)] outline-none placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)]"
+                placeholder="Add admin notes, follow-up tasks, or payment context."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+              <p className="mt-2 text-[11.5px] text-[var(--kifaru-body)]">Notes save automatically as you type.</p>
+            </section>
+          )}
         </div>
 
         <div className="flex flex-col gap-5">
-          <section className={panelClass}>
+          <section className={`${panelClass} ${!isAdmin ? "flex-1" : ""}`}>
             <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">Guest</p>
             <h3 className="mb-5 font-serif text-xl font-medium text-[var(--kifaru-primary)]">{booking.full_name}</h3>
             <div className="flex flex-col">
@@ -192,27 +203,23 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest" 
             </div>
           </section>
 
-          <section className={panelClass}>
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">Actions</p>
-            {showPayment && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>{isAdmin ? "Record full payment" : "Pay in full"}</button>}
-            {showCancel && <button className={`${actionClass} mt-0 border-[color:color-mix(in_srgb,var(--kifaru-danger)_35%,transparent)] text-[var(--kifaru-danger)]`}>{isAdmin ? "Cancel booking" : "Cancel booking"}</button>}
-            {!showPayment && !showCancel && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>{isAdmin ? "Review booking" : "View stay details"}</button>}
-            <p className="mt-2 text-[11.5px] text-[var(--kifaru-body)]">
-              {showPayment && (isAdmin ? "Payment is still due. Confirm payment status before marking this booking complete." : "Pay the full booking amount to confirm this stay.")}
-              {showCancel && "This booking is paid and the stay date has not passed, so it can still be cancelled."}
-              {!showPayment && !showCancel && (isAdmin ? "Use the guest details and notes to coordinate stay follow-up." : "This booking is either past, completed, cancelled, or paid in full.")}
-            </p>
-            {isAdmin ? (
-              <>
-                <button className={actionClass}>Contact guest</button>
-                <button className={actionClass}>Update booking status</button>
-                <button className={actionClass}>Assign follow-up</button>
-              </>
-            ) : (
-              <button className={actionClass}>Contact support</button>
-            )}
-            {showReceipt && <button className={actionClass}>Download receipt</button>}
-          </section>
+          {isAdmin && (
+            <section className={panelClass}>
+              <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">Actions</p>
+              {showPayment && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>Record full payment</button>}
+              {showCancel && <button className={`${actionClass} mt-0 border-[color:color-mix(in_srgb,var(--kifaru-danger)_35%,transparent)] text-[var(--kifaru-danger)]`}>Cancel booking</button>}
+              {!showPayment && !showCancel && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>Review booking</button>}
+              <p className="mt-2 text-[11.5px] text-[var(--kifaru-body)]">
+                {showPayment && "Payment is still due. Confirm payment status before marking this booking complete."}
+                {showCancel && "This booking is paid and the stay date has not passed, so it can still be cancelled."}
+                {!showPayment && !showCancel && "Use the guest details and notes to coordinate stay follow-up."}
+              </p>
+              <button className={actionClass}>Contact guest</button>
+              <button className={actionClass}>Update booking status</button>
+              <button className={actionClass}>Assign follow-up</button>
+              {showReceipt && <button className={actionClass}>Download receipt</button>}
+            </section>
+          )}
         </div>
       </div>
     </main>

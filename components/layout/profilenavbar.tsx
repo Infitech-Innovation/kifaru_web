@@ -1,40 +1,23 @@
-
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { Compass, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { logoutUser } from "@/services/auth.endpoint";
 import { useAuthStore } from "@/store/useAuthStore";
 
-type KifaruMarkProps = {
-  size?: number;
-};
-
-export type ProfileNavKey = "booking" | "profile" | "payments";
+export type ProfileNavKey = "explore" | "booking" | "profile" | "payments";
 
 type ProfileNavbarProps = {
   active: ProfileNavKey;
   onNavigate?: (key: ProfileNavKey) => void;
 };
 
-function KifaruMark({ size = 28 }: KifaruMarkProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
-      <path
-        d="M4 27c2-6 6-9 11-9 2-6 6-9 12-9 3.5 0 6 2.2 6 5 0 2.3-2 3.7-4.3 4.3 2 .6 3.3 2 3.3 4 0 2.6-2.5 4.2-6 4.2-1 2.3-3.4 4-6.5 4-1.9 0-3.5-.6-4.6-1.6C11 30.5 6.7 30 4 27Z"
-        stroke="var(--kifaru-accent)"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      <circle cx="24" cy="14.5" r="1.1" fill="var(--kifaru-accent)" />
-    </svg>
-  );
-}
-
 export default function ProfileNavbar({ active, onNavigate }: ProfileNavbarProps) {
   const router = useRouter();
   const links: { key: ProfileNavKey; label: string; href: string }[] = [
+    { key: "explore", label: "Explore", href: "/" },
     { key: "booking", label: "My Booking", href: "/profile/booking" },
     { key: "payments", label: "Payments", href: "/profile/payments" },
     { key: "profile", label: "Profile", href: "/profile/profile" },
@@ -53,12 +36,17 @@ export default function ProfileNavbar({ active, onNavigate }: ProfileNavbarProps
 
   return (
     <header className="border-b border-[color:color-mix(in_srgb,var(--kifaru-primary)_12%,transparent)] bg-[var(--kifaru-surface)]">
-      <div className="mx-auto flex max-w-[1040px] items-center justify-between gap-4 px-7 py-4 max-sm:px-4">
-        <div className="flex items-center gap-2.5">
-          <KifaruMark />
-          <span className="font-serif text-[22px] font-semibold tracking-[0.02em] text-[var(--kifaru-primary)]">Kifaru</span>
-        </div>
-        <nav className="flex gap-1 max-sm:gap-0">
+      <div className="mx-auto flex max-w-[1040px] flex-wrap items-center justify-between gap-4 px-7 py-4 max-sm:px-4">
+        <Link href="/" className="inline-flex shrink-0 items-center" aria-label="Kifaru home">
+          <Image
+            src="/icons/kifaru.png"
+            alt="Kifaru Logo"
+            width={64}
+            height={64}
+            className="h-16 w-16 object-contain"
+          />
+        </Link>
+        <nav aria-label="Profile navigation" className="flex flex-wrap items-center gap-1 max-sm:order-last max-sm:w-full max-sm:justify-center max-sm:gap-0">
           {links.map((l) => (
             <Link
               key={l.key}

@@ -37,7 +37,7 @@ export default function HeroSection() {
         className="absolute inset-0 h-full w-full object-cover"
         aria-label="Background video of Kifaru Msambweni"
       >
-        <source src="/videos/kifaruhero-720p.mp4" type="video/mp4" />
+        <source src="/videos/kifaruhero-480p.mp4" type="video/mp4" />
       </video>
       <div className="absolute inset-0 bg-black/60" />
 

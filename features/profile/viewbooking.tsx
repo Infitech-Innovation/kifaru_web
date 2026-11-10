@@ -166,9 +166,9 @@ export function BookingCard({ booking, onOpen }: BookingCardProps) {
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-col items-end gap-3 max-sm:w-full max-sm:items-start">
+      <div className="flex shrink-0 flex-col items-end justify-between gap-4 self-stretch max-sm:w-full max-sm:items-stretch max-sm:border-t max-sm:border-black/10 max-sm:pt-4">
         <span className="font-mono text-sm font-semibold text-[var(--kifaru-primary)]">{formatKES(booking.total_amount)}</span>
-        <div className="flex gap-2 max-sm:w-full">
+        <div className="flex flex-wrap justify-end gap-2 max-sm:w-full">
           {showPayment && (
             <button className={`${buttonBase} border-0 bg-[var(--kifaru-primary)] text-white`} onClick={() => onOpen?.(booking.id)}>Pay in full</button>
           )}
@@ -178,7 +178,6 @@ export function BookingCard({ booking, onOpen }: BookingCardProps) {
           {!showPayment && !showCancel && (
             <button className={`${buttonBase} border-0 bg-[var(--kifaru-primary)] text-white`} onClick={() => onOpen?.(booking.id)}>View stay</button>
           )}
-          <button className={`${buttonBase} border border-black/10 text-[var(--kifaru-body)]`} onClick={() => onOpen?.(booking.id)}>Details</button>
         </div>
       </div>
     </article>

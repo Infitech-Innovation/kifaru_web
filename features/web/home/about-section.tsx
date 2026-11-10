@@ -1,120 +1,257 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { Car, ConciergeBell, Leaf, Palette, Wifi } from "lucide-react";
+import { usePathname } from "next/navigation";
+import {
+  Car,
+  ConciergeBell,
+  Leaf,
+  Palette,
+  Wifi,
+} from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { motion, type Variants } from "framer-motion";
 
-const values = [
-  { icon: Palette, label: "Design" },
-  { icon: Leaf, label: "Sustainability" },
-  { icon: Wifi, label: "Connectivity" },
-  { icon: ConciergeBell, label: "Care" },
-  { icon: Car, label: "Transportation" },
-];
+const rhino = "/images/rhino.webp";
+const techandbedLogo = "/images/techandbed-logo.webp";
+const oceankifaru = "/images/ocean-kifaru-logo.webp";
+const msambwenikifaru = "/images/msabweni.webp";
+const closethegap = "/images/jet_skiing.webp";
+const nyali = "/images/nyali.webp";
 
-const logoTiles = [
-  {
-    src: "/images/techandbed-logo.webp",
-    alt: "Kifaru Tech and Bed",
-    className: "col-start-1 row-start-1",
+const fadeUp: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 24,
   },
-  {
-    src: "/images/ocean-kifaru-logo.webp",
-    alt: "Ocean Kifaru",
-    className: "col-start-1 row-start-2",
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease: [0.16, 1, 0.3, 1],
+    },
   },
-  {
-    src: "/images/msabweni.webp",
-    alt: "Msambweni Kifaru",
-    className: "col-start-1 row-start-3",
-  },
-  {
-    src: "/images/nyali.webp",
-    alt: "Nyali Kifaru",
-    className: "col-start-3 row-start-1 rounded-br-full",
-  },
-  {
-    src: "/images/rhino.webp",
-    alt: "Kifaru rhino",
-    className: "col-start-2 row-start-2",
-  },
-  {
-    src: "/images/jet_skiing.webp",
-    alt: "Kifaru coast",
-    className: "col-start-3 row-start-3 rounded-tr-full",
-  },
-];
+};
 
 export default function AboutSection() {
+  const pathname = usePathname();
+  const aboutRoute = pathname.startsWith("/about");
+
   return (
-    <section className="bg-white px-4 py-20 md:py-24">
-      <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1fr_0.96fr]">
-        <div className="space-y-8">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--kifaru-accent)]">
-              The Kifaru Standard
-            </p>
-            <h2 className="font-serif text-4xl font-semibold leading-tight text-[var(--kifaru-primary)] md:text-5xl">
+    <div>
+      <div className="about-kifaru flex flex-col lg:flex-row justify-center items-center gap-6 lg:gap-8 p-4 md:p-8 w-full">
+        {!aboutRoute ? (
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="text-content flex flex-col gap-4 max-w-lg w-full"
+          >
+            <h2 className="font-bold text-2xl md:text-3xl lg:text-4xl leading-tight">
               A Recognizable Experience, Wherever You Land
             </h2>
-          </div>
 
-          <div className="max-w-2xl space-y-5">
-            <p className="text-lg leading-8 text-[var(--kifaru-body)]">
+            <p className="text-base md:text-xl leading-relaxed mt-2">
               Whether you are working, resting, or reconnecting, Kifaru ensures
               you feel at home anywhere in the world. Each stay is thoughtfully
               curated to include relevant meetings, intimate gatherings,
-              networking opportunities, and purpose-driven connections.
+              networking opportunities, and purpose-driven connections aligned
+              with the guest’s personal and professional journey.
             </p>
-            <p className="text-lg leading-8 text-[var(--kifaru-body)]">
+
+            <p className="text-base md:text-xl">
               Each Kifaru location reflects a shared standard of conscious
-              luxury.
+              luxury:
             </p>
-          </div>
 
-          <div className="grid max-w-2xl grid-cols-2 border-y border-black/10 sm:grid-cols-5">
-            {values.map(({ icon: Icon, label }) => (
-              <div
-                key={label}
-                className="border-black/10 py-5 text-center transition duration-300 hover:bg-[var(--kifaru-surface)] sm:border-r last:sm:border-r-0"
-              >
-                <div className="mx-auto grid h-10 w-10 place-items-center text-[var(--kifaru-primary)]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.08em] text-[var(--kifaru-body)]">
-                  {label}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <Link
-            href="/about"
-            className="inline-flex rounded-md bg-[var(--kifaru-primary)] px-6 py-3 font-semibold text-white transition-colors hover:bg-[color:color-mix(in_srgb,var(--kifaru-primary)_84%,var(--kifaru-accent))]"
-          >
-            Learn More
-          </Link>
-        </div>
-
-        <div className="relative mx-auto w-full max-w-[520px]">
-          <div className="relative">
-            <div className="grid grid-cols-3 grid-rows-3 gap-2">
-              {logoTiles.map((item) => (
-                <div
-                  key={item.alt}
-                  className={`group relative aspect-square overflow-hidden bg-white ring-1 ring-black/5 ${item.className}`}
+            {/* Icon + Word */}
+            <motion.div
+              className="grid grid-cols-3 sm:grid-cols-5 gap-6 mt-4"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={{
+                hidden: {},
+                visible: {
+                  transition: { staggerChildren: 0.1 },
+                },
+              }}
+            >
+              {[
+                { icon: Palette, label: "Design" },
+                { icon: Leaf, label: "Sustainability" },
+                { icon: Wifi, label: "Connectivity" },
+                { icon: ConciergeBell, label: "Care" },
+                { icon: Car, label: "Transportation" },
+              ].map(({ icon: Icon, label }) => (
+                <motion.div
+                  key={label}
+                  className="flex flex-col items-center text-center gap-1"
+                  variants={{
+                    hidden: { opacity: 0, y: 12 },
+                    visible: { opacity: 1, y: 0 },
+                  }}
+                  transition={{ duration: 0.4, ease: "easeOut" }}
+                  whileHover={{ scale: 1.05 }}
                 >
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    fill
-                    sizes="180px"
-                    className="object-cover transition duration-500 group-hover:scale-110"
-                  />
-                </div>
+                  <Icon className="w-8 h-8 md:w-9 md:h-9 text-primary" />
+                  <span className="text-xs md:text-sm font-medium tracking-wide">
+                    {label}
+                  </span>
+                </motion.div>
               ))}
-            </div>
-          </div>
+            </motion.div>
+
+            <Link href="/about" className={buttonVariants({ className: "w-full sm:w-60 mt-6 text-base md:text-lg" })}>
+              Learn More
+            </Link>
+          </motion.div>
+        ) : (
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            className="text-content flex flex-col gap-4 md:gap-6 lg:gap-10 max-w-lg order-1 w-full"
+          >
+            <h2 className="text-foreground font-bold text-2xl md:text-3xl lg:text-4xl">
+              Our Story
+            </h2>
+
+            <p className="text-foreground/80 text-base md:text-xl leading-relaxed">
+              Debbie and Olivier are the inspirers behind Kifaru Tech & Bed.
+              Guided by compassion, curiosity, and connection, their journey
+              spans continents with a mission to create opportunity where it is
+              least accessible.
+            </p>
+
+            <p className="text-muted-foreground text-base md:text-xl leading-relaxed">
+              Kifaru—meaning “rhino” in Swahili—is a place of inspiration where
+              work, rest, and discovery meet. Small in scale, big in impact.
+              African soul, European calm.
+            </p>
+          </motion.div>
+        )}
+
+        <div
+          className="order-1 grid w-full max-w-xs grid-cols-3 grid-rows-3 gap-2 sm:max-w-sm md:max-w-md lg:max-w-lg"
+        >
+          {/* Side K vertical line */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            whileHover={{ scale: 1.5 }}
+            className="relative col-start-1 row-start-1 w-full aspect-square overflow-hidden rounded-sm"
+          >
+            <Image
+              src={techandbedLogo}
+              alt="Kifaru Tech & Bed"
+              fill
+              sizes="(min-width: 1024px) 165px, (min-width: 768px) 144px, (min-width: 640px) 122px, 101px"
+              loading="lazy"
+              className="w-full h-full object-contain"
+            />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            whileHover={{ scale: 1.5 }}
+            className="relative col-start-1 row-start-2 w-full aspect-square overflow-hidden rounded-sm"
+          >
+            <Image
+              src={oceankifaru}
+              alt="Ocean Kifaru"
+              fill
+              sizes="(min-width: 1024px) 165px, (min-width: 768px) 144px, (min-width: 640px) 122px, 101px"
+              loading="lazy"
+              className="w-full h-full object-contain"
+            />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            whileHover={{ scale: 1.5 }}
+            className="relative col-start-1 row-start-3 w-full aspect-square overflow-hidden rounded-sm"
+          >
+            <Image
+              src={msambwenikifaru}
+              alt="Msambweni Kifaru"
+              fill
+              sizes="(min-width: 1024px) 165px, (min-width: 768px) 144px, (min-width: 640px) 122px, 101px"
+              loading="lazy"
+              className="w-full h-full object-contain"
+            />
+          </motion.div>
+
+          {/* Top diagonal of K */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            whileHover={{ scale: 1.5 }}
+            className="relative col-start-3 row-start-1 w-full aspect-square overflow-hidden rounded-sm rounded-br-full"
+          >
+            <Image
+              src={nyali}
+              alt="Nyali Kifaru"
+              fill
+              sizes="(min-width: 1024px) 165px, (min-width: 768px) 144px, (min-width: 640px) 122px, 101px"
+              loading="lazy"
+              className="w-full h-full object-contain"
+            />
+          </motion.div>
+
+          {/* Middle joint */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            whileHover={{ scale: 1.5 }}
+            className="relative col-start-2 row-start-2 w-full aspect-square overflow-hidden rounded-sm"
+          >
+            <Image
+              src={rhino}
+              fill
+              sizes="(min-width: 1024px) 165px, (min-width: 768px) 144px, (min-width: 640px) 122px, 101px"
+              loading="lazy"
+              alt="Kifaru Tech & Bed"
+              className="w-full h-full object-contain"
+            />
+          </motion.div>
+
+          {/* Bottom diagonal of K */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            whileHover={{ scale: 1.5 }}
+            className="relative col-start-3 row-start-3 w-full aspect-square overflow-hidden rounded-lg rounded-tr-full"
+          >
+            <Image
+              src={closethegap}
+              alt="Close the Gap Kifaru"
+              fill
+              sizes="(min-width: 1024px) 165px, (min-width: 768px) 144px, (min-width: 640px) 122px, 101px"
+              loading="lazy"
+              className="w-full h-full object-contain"
+            />
+          </motion.div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

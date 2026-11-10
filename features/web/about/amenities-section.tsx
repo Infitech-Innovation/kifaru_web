@@ -32,11 +32,8 @@ export default function AmenitiesSection() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 grid gap-6 lg:grid-cols-[0.72fr_1fr] lg:items-end">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-[var(--kifaru-accent)]">
-              Amenities & Features
-            </p>
             <h2 className="font-serif text-4xl font-semibold leading-tight text-[var(--kifaru-primary)] md:text-5xl">
-              Designed for comfort, culture, and unforgettable experiences.
+              Amenities & Features
             </h2>
           </div>
           <p className="max-w-2xl text-lg leading-8 text-[var(--kifaru-body)] lg:justify-self-end">
@@ -84,17 +81,24 @@ export default function AmenitiesSection() {
                   key={item.title}
                   type="button"
                   onClick={() => setActiveIndex(index)}
-                  className="group grid w-full grid-cols-[48px_1fr] gap-4 py-5 text-left"
+                  aria-pressed={activeIndex === index}
+                  className="group grid w-full grid-cols-[80px_1fr] items-center gap-4 py-5 text-left"
                 >
                   <span
                     className={[
-                      "grid h-12 w-12 place-items-center rounded-md border text-sm font-semibold transition",
+                      "relative block h-20 w-20 overflow-hidden rounded-md border-2 transition",
                       activeIndex === index
-                        ? "border-[var(--kifaru-primary)] bg-[var(--kifaru-primary)] text-white"
-                        : "border-black/10 bg-white text-[var(--kifaru-body)] group-hover:border-[var(--kifaru-accent)] group-hover:text-[var(--kifaru-primary)]",
+                        ? "border-[var(--kifaru-accent)]"
+                        : "border-transparent group-hover:border-[var(--kifaru-accent)]/50",
                     ].join(" ")}
                   >
-                    {String(index + 1).padStart(2, "0")}
+                    <Image
+                      src={item.image}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                   </span>
                   <span>
                     <span className="block font-serif text-xl font-semibold text-[var(--kifaru-primary)]">

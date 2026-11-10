@@ -5,7 +5,7 @@ import { Suspense, useState } from "react";
 import type { LoginFormInputs } from "@/types/auth.types";
 import { useLogin } from "@/hooks/useAuth";
 import { useAuthStore } from "@/store/useAuthStore";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 
@@ -54,27 +54,15 @@ function UserLoginContent() {
       <section className="mx-auto grid w-full max-w-[1120px] grid-cols-[minmax(0,0.85fr)_minmax(520px,0.75fr)] items-center gap-10 max-md:grid-cols-1">
         <div>
           <div className="mb-6 flex items-center gap-3 bg-transparent text-[var(--kifaru-body)]">
-            <Button onClick={() => router.back()}><ArrowLeft /> Home</Button>
+            <Link href="/" className={buttonVariants()}><ArrowLeft aria-hidden="true" /> Home</Link>
           </div>
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-[var(--kifaru-accent)]">Kifaru guest access</p>
-          <h1 className="m-0 font-serif text-5xl font-medium text-[var(--kifaru-primary)] max-sm:text-4xl">Sign in to your profile dashboard</h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--kifaru-body)]">
-            Access your bookings, full payments, receipts, profile details, and account security settings.
-          </p>
-          {/* <div className="mt-8 grid max-w-xl grid-cols-3 gap-3 max-sm:grid-cols-1">
-            {["Bookings", "Payments", "Profile"].map((item) => (
-              <div className="rounded-lg border border-black/10 bg-white/70 p-4 shadow-sm" key={item}>
-                <p className="m-0 text-sm font-bold text-[var(--kifaru-primary)]">{item}</p>
-                <p className="mt-1 text-xs text-[var(--kifaru-body)]">Protected access</p>
-              </div>
-            ))}
-          </div> */}
+          <h1 className="m-0 font-serif text-5xl font-medium text-[var(--kifaru-primary)] max-sm:text-4xl">Welcome back to Kifaru</h1>
         </div>
 
         <form className="flex min-h-[540px] w-full max-w-[620px] flex-col justify-between justify-self-end rounded-lg border border-black/10 bg-white/80 p-10 shadow-sm max-md:mx-auto max-md:justify-self-stretch max-sm:min-h-0 max-sm:p-6" onSubmit={handleSubmit}>
           <div>
             <h2 className="mb-2 font-serif text-3xl font-medium text-[var(--kifaru-primary)]">Login</h2>
-            <p className="mb-8 max-w-[420px] text-sm leading-6 text-[var(--kifaru-body)]">Use your Kifaru guest account details to open your protected dashboard.</p>
+            <p className="mb-8 max-w-[420px] text-sm leading-6 text-[var(--kifaru-body)]">Enter your credentials to access your account.</p>
           </div>
 
           <div className="grid gap-6">

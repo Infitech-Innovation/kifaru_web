@@ -15,38 +15,13 @@ import {
 } from "react-hook-form";
 import { signupSchema, type SignupFormValues } from "@/schemas/signup";
 import { useRegister } from "@/hooks/useAuth";
+import { useGalleryList } from "@/hooks/useGallery";
+import { galleryItems } from "@/data/web-home";
 
 const inputClass =
   "w-full rounded-md border border-black/10 bg-[var(--kifaru-surface)] px-4 py-2.5 text-sm text-[var(--kifaru-primary)] outline-none transition placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)] focus:bg-white focus:ring-4 focus:ring-[var(--kifaru-accent)]/15";
 
 const iconInputClass = `${inputClass} pl-11`;
-
-const signupCarouselImages = [
-  {
-    src: "/images/nyali.webp",
-    title: "Ocean Kifaru",
-    location: "Nyali, Kenya",
-    mood: "Coastal calm",
-  },
-  {
-    src: "/images/msabweni.webp",
-    title: "Msambweni Kifaru",
-    location: "Msambweni, Kenya",
-    mood: "Private retreat",
-  },
-  {
-    src: "/images/kifaru-about.webp",
-    title: "Kifaru Tech & Bed",
-    location: "Mombasa, Kenya",
-    mood: "Work and rest",
-  },
-  {
-    src: "/amenities/coastal.webp",
-    title: "Kifaru Coast House",
-    location: "Watamu, Kenya",
-    mood: "Ocean access",
-  },
-];
 
 const signupResolver: Resolver<SignupFormValues> = async (values) => {
   const result = signupSchema.safeParse(values);
@@ -136,6 +111,17 @@ function PasswordChecklist({ password }: { password: string }) {
 }
 
 function SignupImageCarousel() {
+  const { data } = useGalleryList();
+  const signupCarouselImages = useMemo(() => {
+    const gallery = (data?.results ?? [])
+      .filter((photo) => photo.is_active)
+      .sort((a, b) => a.order - b.order)
+      .slice(0, 4);
+
+    return gallery.length > 0
+      ? gallery.map((photo) => ({ id: photo.id, src: photo.image, title: photo.title }))
+      : galleryItems.slice(0, 4).map((photo) => ({ id: photo.id, src: photo.image, title: photo.title }));
+  }, [data]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { align: "start", loop: true },
@@ -159,7 +145,8 @@ function SignupImageCarousel() {
     };
   }, [emblaApi, updateSelectedImage]);
 
-  const selectedImage = signupCarouselImages[selectedIndex];
+  const selectedSlideIndex = selectedIndex % signupCarouselImages.length;
+  const selectedImage = signupCarouselImages[selectedSlideIndex];
 
   return (
     <aside className="relative h-screen overflow-hidden bg-[var(--kifaru-primary)] max-lg:h-[42vh] max-lg:min-h-[340px]">
@@ -167,11 +154,12 @@ function SignupImageCarousel() {
         <div className="flex h-full touch-pan-y">
           {signupCarouselImages.map((item, index) => (
             <div
-              key={item.src}
+              key={item.id}
               className="relative min-w-0 flex-[0_0_100%]"
             >
               <Image
                 src={item.src}
+                unoptimized
                 alt={item.title}
                 fill
                 priority={index === 0}
@@ -202,7 +190,7 @@ function SignupImageCarousel() {
 
       <div className="absolute right-6 top-7 z-20 hidden flex-col items-end gap-2 text-white lg:flex">
         <span className="font-serif text-4xl leading-none">
-          {String(selectedIndex + 1).padStart(2, "0")}
+          {String(selectedSlideIndex + 1).padStart(2, "0")}
         </span>
         <span className="h-10 w-px bg-[var(--kifaru-accent)]" />
         <span className="text-xs font-semibold text-white/60">
@@ -214,15 +202,12 @@ function SignupImageCarousel() {
         <div className="mb-5 flex items-center gap-3">
           <span className="h-px w-12 bg-[var(--kifaru-accent)]" />
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--kifaru-accent)]">
-            {selectedImage.mood}
+            Kifaru Gallery
           </p>
         </div>
         <h1 className="max-w-xl font-serif text-4xl font-semibold leading-tight md:text-5xl">
           {selectedImage.title}
         </h1>
-        <p className="mt-3 max-w-sm text-sm font-semibold uppercase tracking-[0.16em] text-white/72">
-          {selectedImage.location}
-        </p>
       </div>
 
       <div className="pointer-events-none absolute bottom-0 right-0 z-10 hidden h-[42vh] w-[34%] border-l border-t border-white/14 bg-white/[0.04] backdrop-blur-[1px] lg:block" />

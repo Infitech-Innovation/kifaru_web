@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import UserLogin from "../userlogin";
+import UserLogin from "../../../features/auth/userlogin";
 
 export default function LoginPage() {
   return (
