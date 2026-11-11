@@ -4,6 +4,7 @@ export * from "./booking.types";
 export * from "./category.types";
 export * from "./common.types";
 export * from "./payment.types";
+export * from "./promo.types";
 export * from "./property.types";
 export * from "./review.types";
 export * from "./user.types";

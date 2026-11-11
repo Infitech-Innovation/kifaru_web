@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Geist } from "next/font/google";
+import { Baskervville } from "next/font/google";
 import { cn } from "@/lib/utils";
 import Script from "next/script";
 import QueryProvider from "@/lib/query-provider";
 
-const geist = Geist({ subsets: ['latin'], variable: '--font-sans' });
+const baskervville = Baskervville({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-baskervville",
+});
 
 export const metadata: Metadata = {
   title: "Kifaru Dashboard",
@@ -18,9 +23,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("h-full antialiased", "font-sans", geist.variable)}>
-      <QueryProvider>
-        <body className="min-h-full">{children}
+    <html lang="en" className={cn("h-full antialiased", "font-sans", baskervville.variable)}>
+      <body className="min-h-full">
+        <QueryProvider>
+          {children}
           <Script
             src="https://bot.infi-saas.com/static/kifaru-widget.js"
             data-tenant="kifaru"
@@ -28,8 +34,8 @@ export default function RootLayout({
             data-backend="https://bot.infi-saas.com/webchat"
             strategy="lazyOnload"
           />
-        </body>
-      </QueryProvider>
+        </QueryProvider>
+      </body>
     </html>
   );
 }

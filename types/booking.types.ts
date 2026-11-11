@@ -17,6 +17,7 @@ export interface BookingPayload {
   dog_included: boolean;
   jacuzzi_reservation: boolean;
   special_requests?: string;
+  promo_code?: string;
 }
 
 // Query params for PRICE CALCULATION (GET)
@@ -81,8 +82,8 @@ export type BookingPaginatedResponse<T> = PaginatedResponse<T>;
 export interface BookingEvent {
   type: "booking" | "maintenance" | string;
   id: number;
-  start_date: string;
-  end_date: string;
+  start_date: string | null;
+  end_date: string | null;
   title: string;
   status: "confirmed" | "pending" | string;
   booking_reference: string;
@@ -93,7 +94,7 @@ export interface BookingEvent {
 export interface PropertyBookingsResponse {
   property_id: number;
   property_name: string;
-  start_date: string;
-  end_date: string;
+  start_date: string | null;
+  end_date: string | null;
   events: BookingEvent[];
 }

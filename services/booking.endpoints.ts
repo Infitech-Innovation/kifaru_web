@@ -22,10 +22,11 @@ export const bookingApi = {
    // PRICE CALCULATION (GET)
   calculatePrice: async (
     params: BookingPriceQuery,
+    signal?: AbortSignal,
   ): Promise<BookingPriceResponse> => {
     const response = await api.get<BookingPriceResponse>(
       `${CALCULATE_PRICE}/`,
-      { params },
+      { params, signal },
     );
     return response.data;
   },

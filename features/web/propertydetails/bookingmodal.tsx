@@ -1,17 +1,22 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import Image from "next/image"
-import { ChevronLeft, ChevronRight, X, Minus, Plus } from "lucide-react"
+import { useRef, useState, type FormEvent } from "react"
+import { ChevronLeft, X, Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import type { AccommodationType } from "@/types/category.types"
+import BookingDatePicker from "./booking-date-picker"
+import { useUser } from "@/store/useAuthStore"
+import { useCalculateBookingPrice } from "@/hooks/useBookingPrice"
+import { bookingDetailsSchema, validateBookingDates } from "./booking-validation"
+import { bookingApiError } from "./booking-api-error"
+import BookingReview from "./booking-review"
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
 
-type Step = "date" | "time" | "details" | "preview"
+type Step = "date" | "details" | "preview"
 
 interface GuestCounts {
     adults: number
@@ -32,14 +37,17 @@ type AccommodationOption = {
 }
 
 export interface PropertyBookingModalProps {
+    variant?: "modal" | "page"
+    isSubmitting?: boolean
+    errorMessage?: string
     open: boolean
     onClose: () => void
     onConfirm: (booking: {
         property: number
         packageId?: number
+        promo_code?: string
         check_in: string
         check_out: string
-        time: string
         nights: number
         accommodation: AccommodationType
         guests: GuestCounts
@@ -48,6 +56,7 @@ export interface PropertyBookingModalProps {
     /** Property shown on the left-hand panel */
     property: {
         id: number
+        maxGuests: number | null
         title: string
         image: string
         description: string
@@ -60,19 +69,11 @@ export interface PropertyBookingModalProps {
     availableDates: string[]
     /** ISO "YYYY-MM-DD" strings that are already booked / blocked */
     bookedDates: string[]
-    /** Arrival time options */
-    timeSlots?: string[]
 }
 
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
-
-const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"]
-
-function toISODate(y: number, m: number, d: number) {
-    return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`
-}
 
 function formatLong(iso: string) {
     const [y, m, d] = iso.split("-").map(Number)
@@ -83,35 +84,9 @@ function formatLong(iso: string) {
     })
 }
 
-function buildMonthGrid(year: number, month: number) {
-    const first = new Date(year, month, 1)
-    const startOffset = first.getDay()
-    const daysInMonth = new Date(year, month + 1, 0).getDate()
-    const prevDays = new Date(year, month, 0).getDate()
-
-    const cells: { day: number; iso: string; inMonth: boolean }[] = []
-
-    for (let i = startOffset - 1; i >= 0; i--) {
-        const day = prevDays - i
-        const d = new Date(year, month - 1, day)
-        cells.push({ day, iso: toISODate(d.getFullYear(), d.getMonth(), day), inMonth: false })
-    }
-    for (let day = 1; day <= daysInMonth; day++) {
-        cells.push({ day, iso: toISODate(year, month, day), inMonth: true })
-    }
-    while (cells.length % 7 !== 0 || cells.length < 42) {
-        const idx = cells.length - (startOffset + daysInMonth)
-        const d = new Date(year, month + 1, idx + 1)
-        cells.push({ day: d.getDate(), iso: toISODate(d.getFullYear(), d.getMonth(), d.getDate()), inMonth: false })
-        if (cells.length >= 42) break
-    }
-    return cells
-}
-
-const STEP_ORDER: Step[] = ["date", "time", "details", "preview"]
+const STEP_ORDER: Step[] = ["date", "details", "preview"]
 const STEP_LABEL: Record<Step, string> = {
     date: "Choose dates",
-    time: "Choose a time",
     details: "Stay & guest details",
     preview: "Review your booking",
 }
@@ -126,6 +101,9 @@ const DEFAULT_ACCOMMODATION_OPTIONS: AccommodationOption[] = [
 /* ------------------------------------------------------------------ */
 
 export default function PropertyBookingModal({
+    variant = "modal",
+    isSubmitting = false,
+    errorMessage,
     open,
     onClose,
     onConfirm,
@@ -136,94 +114,155 @@ export default function PropertyBookingModal({
     accommodationOptions = DEFAULT_ACCOMMODATION_OPTIONS,
     availableDates,
     bookedDates,
-    timeSlots = ["12 pm", "3 pm", "6 pm"],
 }: PropertyBookingModalProps) {
-    const today = new Date()
-    const [cursor, setCursor] = useState({ y: today.getFullYear(), m: today.getMonth() })
     const [step, setStep] = useState<Step>("date")
 
     const [selectedDate, setSelectedDate] = useState<string | null>(null)
     const [selectedCheckoutDate, setSelectedCheckoutDate] = useState<string | null>(null)
-    const [selectedTime, setSelectedTime] = useState<string | null>(null)
-    const [nights, setNights] = useState(initialNights)
-    const [accommodation, setAccommodation] = useState<AccommodationType>(initialAccommodation)
+    const accommodation = initialAccommodation
     const [guests, setGuests] = useState<GuestCounts>({ adults: 1, children: 0, pets: 0 })
-    const [info, setInfo] = useState<BookingInfo>({ name: "", email: "", phone: "", idNumber: "" })
+    const user = useUser()
+    const [infoEdits, setInfo] = useState<Partial<BookingInfo>>({})
+    const [touched, setTouched] = useState<Partial<Record<keyof BookingInfo, boolean>>>({})
+    const [reviewAttempted, setReviewAttempted] = useState(false)
+    const [guestChanged, setGuestChanged] = useState(false)
+    const info: BookingInfo = {
+        name: user ? `${user.first_name || ""} ${user.last_name || ""}`.trim() : "",
+        email: user?.email || "",
+        phone: user?.phone_number || "",
+        idNumber: "",
+        ...infoEdits,
+    }
+    const headingRef = useRef<HTMLHeadingElement>(null)
 
-    const availableSet = useMemo(() => new Set(availableDates), [availableDates])
-    const bookedSet = useMemo(() => new Set(bookedDates), [bookedDates])
-    const monthCells = useMemo(() => buildMonthGrid(cursor.y, cursor.m), [cursor])
     const checkoutDate = selectedCheckoutDate
-    const monthLabel = new Date(cursor.y, cursor.m, 1).toLocaleDateString("en-US", {
-        month: "long",
-        year: "numeric",
-    })
+    const maxGuests = Math.max(1, property.maxGuests ?? 1)
+    const totalGuests = guests.adults + guests.children
+    const guestLimitReached = totalGuests >= maxGuests
+    const dates = validateBookingDates(selectedDate, checkoutDate, Math.max(1, initialNights), availableDates, bookedDates)
+    const nights = dates.nights
+    const validation = bookingDetailsSchema.safeParse({ ...info, accommodation, adults: guests.adults, children: guests.children })
+    const fieldErrors: Record<string, string> = {}
+    if (!validation.success) validation.error.issues.forEach((issue) => { fieldErrors[String(issue.path[0])] ??= issue.message })
+    if (totalGuests > maxGuests) fieldErrors.adults = `This property accommodates up to ${maxGuests} guests.`
+    const detailsValid = validation.success && totalGuests <= maxGuests
+    const price = useCalculateBookingPrice(open && dates.valid && detailsValid ? {
+        property: property.id,
+        check_in: selectedDate!,
+        check_out: checkoutDate!,
+        accommodation_type: accommodation,
+        number_of_guests: totalGuests,
+        phone: info.phone.trim(),
+    } : undefined)
+    const priceReady = detailsValid && dates.valid && !!price.data && !price.isFetching && !price.isError
 
     if (!open) return null
 
     const stepIndex = STEP_ORDER.indexOf(step)
 
-    const goTo = (s: Step) => setStep(s)
-    const canContinueDetails =
-        info.name.trim() && info.email.trim() && info.phone.trim() && info.idNumber.trim()
-
-    const updateGuest = (key: keyof GuestCounts, delta: number) => {
-        setGuests((g) => ({ ...g, [key]: Math.max(key === "adults" ? 1 : 0, g[key] + delta) }))
+    const goTo = (s: Step) => {
+        setStep(s)
+        requestAnimationFrame(() => headingRef.current?.focus())
     }
+    const canContinueDetails = priceReady && !isSubmitting
+    const reviewBusy = price.isFetching || isSubmitting
 
-    const daysBetween = (start: string, end: string) => {
-        const [startYear, startMonth, startDay] = start.split("-").map(Number)
-        const [endYear, endMonth, endDay] = end.split("-").map(Number)
-        const startTime = new Date(startYear, startMonth - 1, startDay).getTime()
-        const endTime = new Date(endYear, endMonth - 1, endDay).getTime()
-        return Math.round((endTime - startTime) / 86400000)
-    }
-
-    const handleDateSelect = (iso: string) => {
-        if (!selectedDate || selectedCheckoutDate || iso <= selectedDate) {
-            setSelectedDate(iso)
-            setSelectedCheckoutDate(null)
-            setSelectedTime(null)
-            setNights(initialNights)
-            return
+    const handleReview = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        setReviewAttempted(true)
+        if (canContinueDetails) goTo("preview")
+        else {
+            const form = event.currentTarget
+            requestAnimationFrame(() => form.querySelector<HTMLInputElement>('input[aria-invalid="true"]')?.focus())
         }
-
-        const selectedNights = daysBetween(selectedDate, iso)
-        if (selectedNights < initialNights) return
-
-        setSelectedCheckoutDate(iso)
-        setNights(selectedNights)
-        goTo("time")
     }
 
-    const handleConfirm = () => {
-        if (!selectedDate || !selectedTime || !checkoutDate) return
-        onConfirm({
-            property: property.id,
-            packageId,
-            check_in: selectedDate,
-            check_out: checkoutDate,
-            time: selectedTime,
-            nights,
-            accommodation,
-            guests,
-            info,
+    const updateGuest = (key: "adults" | "children", delta: number) => {
+        setGuestChanged(true)
+        setGuests((g) => {
+            if (delta > 0 && g.adults + g.children >= maxGuests) return g
+            return { ...g, [key]: Math.max(key === "adults" ? 1 : 0, g[key] + delta) }
         })
     }
 
+    const handleConfirm = (promoCode?: string) => {
+        if (!selectedDate || !checkoutDate || !priceReady || !validation.success || isSubmitting) return
+        onConfirm({
+            property: property.id,
+            packageId,
+            ...(promoCode ? { promo_code: promoCode } : {}),
+            check_in: selectedDate,
+            check_out: checkoutDate,
+            nights,
+            accommodation,
+            guests,
+            info: { name: validation.data.name, email: validation.data.email, phone: validation.data.phone, idNumber: validation.data.idNumber },
+        })
+    }
+
+    const field = (key: keyof BookingInfo, placeholder: string, type = "text", required = true) => {
+        const error = (touched[key] || reviewAttempted) ? fieldErrors[key] : undefined
+        return (
+            <div className="min-w-0">
+                <input
+                    aria-label={placeholder.replace(" *", "")}
+                    placeholder={placeholder}
+                    type={type}
+                    required={required}
+                    maxLength={key === "name" ? 100 : key === "email" ? 255 : key === "phone" ? 20 : 50}
+                    autoComplete={{ name: "name", email: "email", phone: "tel", idNumber: "off" }[key]}
+                    value={info[key]}
+                    onChange={(event) => setInfo((previous) => ({ ...previous, [key]: event.target.value }))}
+                    onBlur={() => setTouched((previous) => ({ ...previous, [key]: true }))}
+                    aria-invalid={!!error}
+                    aria-describedby={error ? `booking-error-${key}` : undefined}
+                    className={cn("w-full rounded-lg border px-4 py-2.5 text-sm focus:outline-none", error ? "border-red-600 focus:border-red-600" : "border-slate-200 focus:border-[#a9895f]")}
+                />
+                {error && <p id={`booking-error-${key}`} className="mt-1 text-xs text-red-600" role="alert">{error}</p>}
+            </div>
+        )
+    }
+    const pricingStatus = (
+        <div aria-live="polite" className="mt-4 text-sm text-[#172338]">
+            {step === "preview" && !detailsValid && <p role="alert" className="text-red-600">Your guest details need attention. Select Edit details to correct the highlighted errors.</p>}
+            {price.fetchStatus === "paused" && <p role="alert" className="text-red-600">Price calculation is waiting for a connection. Please reconnect to continue.</p>}
+            {price.isFetching && <p role="status">Calculating price...</p>}
+            {priceReady && price.data && (
+                <div className="flex flex-wrap items-baseline justify-between gap-3 py-3">
+                    <span className="text-lg text-slate-600 sm:text-xl">{price.data.total_nights} nights</span>
+                    <strong className="font-serif text-3xl font-semibold leading-tight text-[#172338] sm:text-4xl">{new Intl.NumberFormat("en", { style: "currency", currency: "EUR" }).format(Number(price.data.total_amount))}</strong>
+                </div>
+            )}
+            {price.isError && <div role="alert" className="text-red-600"><p>{bookingApiError(price.error, "We couldn't calculate your price. Please try again.")}</p><button type="button" className="mt-2 underline" onClick={() => void price.refetch()}>Retry price</button></div>}
+        </div>
+    )
+
+    if (step === "preview" && selectedDate && checkoutDate) {
+        const reviewError = errorMessage || dates.error || (!detailsValid ? "Your guest details need attention. Go back to your booking to correct them." : undefined)
+            || (price.isError ? bookingApiError(price.error, "We couldn't calculate your price. Please try again.") : undefined)
+            || (price.fetchStatus === "paused" ? "Please reconnect to refresh the price before continuing." : undefined)
+        return <BookingReview
+            booking={{ property_name: property.title, destination: property.title, accommodation_type: accommodation, check_in: selectedDate, check_out: checkoutDate, nights, number_of_adults: guests.adults, number_of_children: guests.children, guest: { fullName: info.name.trim(), email: info.email.trim(), phone: info.phone.trim(), idNumber: info.idNumber.trim() }, pricing: price.isError ? undefined : price.data }}
+            accommodationLabel={accommodationOptions.find((option) => option.value === accommodation)?.label}
+            onBack={() => goTo("details")}
+            onConfirm={handleConfirm}
+            isPending={isSubmitting}
+            isCalculating={price.isFetching}
+            canConfirm={priceReady}
+            errorMessage={reviewError}
+            onRetryPrice={price.isError ? () => { void price.refetch() } : undefined}
+        />
+    }
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-6 md:p-10">
-            <div className="absolute inset-0" onClick={onClose} />
+        <div className={variant === "page" ? "mx-auto w-full max-w-[1240px]" : "fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-6 md:p-10"}>
+            {variant === "modal" && <div className="absolute inset-0" onClick={onClose} />}
             <article
-                className="relative z-10 flex h-full max-h-[85vh] w-full max-w-[1240px] flex-col overflow-hidden rounded-xl bg-white shadow-2xl md:flex-row"
+                className={cn("relative flex w-full flex-col overflow-hidden rounded-xl bg-white md:flex-row", variant === "page" ? "border border-slate-200 shadow-sm" : "z-10 h-full max-h-[85vh] max-w-[1240px] shadow-2xl")}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* ---------------- Left: property panel ---------------- */}
                 <div className="flex w-full flex-col bg-white p-8 md:w-[38%] md:p-12">
-                    <div className="relative mb-6 h-48 w-full overflow-hidden rounded-lg bg-black md:h-56">
-                        <Image src={property.image} alt={property.title} fill className="object-cover" priority />
-                    </div>
-
                     <span className="text-xs font-medium uppercase tracking-[0.2em] text-[#a9895f]">
                         Book your stay
                     </span>
@@ -263,14 +302,14 @@ export default function PropertyBookingModal({
 
                 {/* ---------------- Right: step panel ---------------- */}
                 <div className="relative flex flex-1 flex-col overflow-y-auto border-t border-slate-100 p-8 md:border-l md:border-t-0 md:p-12">
-                    <button
+                    {variant === "modal" && <button
                         type="button"
                         onClick={onClose}
                         className="absolute right-6 top-6 text-slate-400 transition hover:text-slate-700"
                         aria-label="Close"
                     >
                         <X className="size-5" />
-                    </button>
+                    </button>}
 
                     {step !== "date" && (
                         <button
@@ -279,7 +318,7 @@ export default function PropertyBookingModal({
                             className="mb-6 flex items-center gap-1 text-sm font-light text-[#172338]/60 transition hover:text-[#172338]"
                         >
                             <ChevronLeft className="size-4 stroke-[1.5]" />
-                            {step === "time" ? "Change dates" : step === "details" ? "Change time" : "Edit details"}
+                            {step === "details" ? "Change dates" : "Edit details"}
                         </button>
                     )}
 
@@ -287,166 +326,29 @@ export default function PropertyBookingModal({
                         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FAF0D7] text-xs font-medium text-[#2b251a]">
                             {stepIndex + 1}
                         </span>
-                        <h3 className="font-serif text-xl font-normal text-[#172338]">{STEP_LABEL[step]}</h3>
+                        <h3 ref={headingRef} tabIndex={-1} className="font-serif text-xl font-normal text-[#172338] focus:outline-none">{STEP_LABEL[step]}</h3>
                     </div>
 
                     {/* ---------- Step 1: Date ---------- */}
                     {step === "date" && (
-                        <div className="w-full max-w-md rounded-xl border border-slate-100 p-5">
-                            <div className="mb-4 flex items-center justify-between">
-                                <button
-                                    onClick={() => setCursor((c) => ({ y: c.m === 0 ? c.y - 1 : c.y, m: (c.m + 11) % 12 }))}
-                                    className="text-slate-400 hover:text-slate-700"
-                                    aria-label="Previous month"
-                                >
-                                    <ChevronLeft className="size-4" />
-                                </button>
-                                <span className="font-serif text-lg text-[#1c2838]">{monthLabel}</span>
-                                <button
-                                    onClick={() => setCursor((c) => ({ y: c.m === 11 ? c.y + 1 : c.y, m: (c.m + 1) % 12 }))}
-                                    className="text-slate-400 hover:text-slate-700"
-                                    aria-label="Next month"
-                                >
-                                    <ChevronRight className="size-4" />
-                                </button>
-                            </div>
-
-                            <div className="mb-2 grid grid-cols-7 text-center text-xs font-medium uppercase text-slate-400">
-                                {WEEKDAYS.map((w, i) => (
-                                    <span key={i}>{w}</span>
-                                ))}
-                            </div>
-
-                            <div className="mb-4 rounded-lg bg-[#FAF0D7]/50 px-4 py-3 text-xs font-light leading-5 text-slate-600">
-                                {selectedDate && !checkoutDate
-                                    ? `Now select checkout. Minimum stay is ${initialNights} night${initialNights > 1 ? "s" : ""}.`
-                                    : selectedDate && checkoutDate
-                                        ? `${formatLong(selectedDate)} - ${formatLong(checkoutDate)}`
-                                        : "Select your check-in date, then select your checkout date."}
-                            </div>
-
-                            <div className="grid grid-cols-7 gap-1.5">
-                                {monthCells.map((cell, i) => {
-                                    const isAvailable = cell.inMonth && availableSet.has(cell.iso)
-                                    const isBooked = cell.inMonth && bookedSet.has(cell.iso)
-                                    const isSelected = selectedDate === cell.iso
-                                    const isCheckout = checkoutDate === cell.iso
-                                    const selectedNights =
-                                        selectedDate && cell.iso > selectedDate ? daysBetween(selectedDate, cell.iso) : 0
-                                    const isTooShortCheckout =
-                                        selectedDate !== null &&
-                                        checkoutDate === null &&
-                                        cell.iso > selectedDate &&
-                                        selectedNights < initialNights
-                                    const isInRange =
-                                        selectedDate !== null &&
-                                        checkoutDate !== null &&
-                                        cell.iso > selectedDate &&
-                                        cell.iso < checkoutDate
-                                    const disabled = !cell.inMonth || !isAvailable || isBooked || isTooShortCheckout
-
-                                    return (
-                                        <button
-                                            key={cell.iso + i}
-                                            disabled={disabled}
-                                            onClick={() => handleDateSelect(cell.iso)}
-                                            className={cn(
-                                                "relative flex aspect-square flex-col items-center justify-center rounded-md text-sm transition",
-                                                !cell.inMonth && "text-slate-200",
-                                                cell.inMonth && !isAvailable && !isBooked && "text-slate-300",
-                                                isBooked && "cursor-not-allowed text-slate-300 line-through",
-                                                isTooShortCheckout && "cursor-not-allowed bg-slate-50 text-slate-300",
-                                                isInRange && "bg-[#FAF0D7]/40 text-[#2b251a]",
-                                                isCheckout && "border border-[#a9895f] bg-white font-medium text-[#2b251a]",
-                                                isAvailable && !isSelected && !isInRange && !isCheckout && "bg-[#FAF0D7]/70 font-medium text-[#2b251a] hover:bg-[#FAF0D7]",
-                                                isSelected && "bg-[#172338] font-medium text-white",
-                                            )}
-                                        >
-                                            {cell.day}
-                                            {isAvailable && !isSelected && (
-                                                <span className="mt-0.5 h-1 w-1 rounded-full bg-[#a9895f]" />
-                                            )}
-                                        </button>
-                                    )
-                                })}
-                            </div>
-
-                            <div className="mt-4 flex items-center gap-4 text-xs font-light text-slate-500">
-                                <span className="flex items-center gap-1.5">
-                                    <span className="h-2.5 w-2.5 rounded-full bg-[#FAF0D7] ring-1 ring-[#a9895f]" /> Available
-                                </span>
-                                <span className="flex items-center gap-1.5">
-                                    <span className="h-2.5 w-2.5 rounded-full bg-[#172338]" /> Check-in
-                                </span>
-                                <span className="flex items-center gap-1.5">
-                                    <span className="h-2.5 w-2.5 rounded-full border border-[#a9895f]" /> Checkout
-                                </span>
-                            </div>
-                        </div>
+                        <BookingDatePicker
+                            checkIn={selectedDate}
+                            checkOut={checkoutDate}
+                            availableDates={availableDates}
+                            bookedDates={bookedDates}
+                            minNights={Math.max(1, initialNights)}
+                            onChange={(checkIn, checkOut) => {
+                                setSelectedDate(checkIn)
+                                setSelectedCheckoutDate(checkOut)
+                            }}
+                            onContinue={() => goTo("details")}
+                            onCancel={onClose}
+                        />
                     )}
 
-                    {/* ---------- Step 2: Time ---------- */}
-                    {step === "time" && selectedDate && checkoutDate && (
-                        <div className="w-full max-w-md">
-                            <div className="mb-6 rounded-lg bg-[#FAF0D7]/60 px-5 py-4">
-                                <span className="text-xs font-medium uppercase tracking-wide text-[#8a6f4a]">Stay dates</span>
-                                <p className="mt-1 font-serif text-lg text-[#1c2838]">
-                                    {formatLong(selectedDate)} - {formatLong(checkoutDate)}
-                                </p>
-                                <p className="mt-1 text-xs font-light text-slate-500">
-                                    {nights} night{nights > 1 ? "s" : ""}
-                                </p>
-                            </div>
-
-                            <p className="mb-3 text-sm font-light text-slate-500">Arrival time</p>
-                            <div className="flex flex-wrap gap-3">
-                                {timeSlots.map((t) => (
-                                    <button
-                                        key={t}
-                                        onClick={() => {
-                                            setSelectedTime(t)
-                                            goTo("details")
-                                        }}
-                                        className={cn(
-                                            "rounded-full border px-6 py-2.5 text-sm font-normal transition",
-                                            selectedTime === t
-                                                ? "border-[#172338] bg-[#172338] text-white"
-                                                : "border-slate-200 bg-white text-slate-700 hover:border-[#a9895f]",
-                                        )}
-                                    >
-                                        {t}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* ---------- Step 3: Details ---------- */}
-                    {step === "details" && selectedDate && checkoutDate && selectedTime && (
-                        <div className="w-full max-w-lg">
-                            <div className="mb-6 rounded-lg bg-[#FAF0D7]/60 px-5 py-4">
-                                <span className="text-xs font-medium uppercase tracking-wide text-[#8a6f4a]">Selected</span>
-                                <p className="mt-1 font-serif text-lg text-[#1c2838]">
-                                    {formatLong(selectedDate)} - {formatLong(checkoutDate)} at {selectedTime}
-                                </p>
-                            </div>
-
-                            {/* Accommodation type */}
-                            <label className="mb-1.5 block text-sm font-normal text-[#172338]">
-                                Accommodation type <span className="text-[#a9895f]">*</span>
-                            </label>
-                            <select
-                                value={accommodation}
-                                onChange={(e) => setAccommodation(e.target.value as AccommodationType)}
-                                className="mb-5 w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm text-slate-700 focus:border-[#a9895f] focus:outline-none"
-                            >
-                                {accommodationOptions.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
-
+                    {/* ---------- Step 2: Details ---------- */}
+                    {step === "details" && selectedDate && checkoutDate && (
+                        <form onSubmit={handleReview} noValidate className="w-full max-w-2xl">
                             <div className="mb-5 grid gap-3 sm:grid-cols-3">
                                 <div className="rounded-lg border border-slate-200 px-4 py-3">
                                     <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Check-in</p>
@@ -464,146 +366,92 @@ export default function PropertyBookingModal({
 
                             {/* Guests */}
                             <p className="mb-2 text-sm font-normal text-[#172338]">Guests</p>
+                            <p className="mb-3 text-xs text-slate-500">Up to {maxGuests} guest{maxGuests === 1 ? "" : "s"} in total.</p>
+                            {guestLimitReached && (guestChanged || reviewAttempted) && <p role="status" className="mb-3 text-xs text-red-600">Maximum of {maxGuests} guest{maxGuests === 1 ? "" : "s"} reached. Remove a guest before adding another.</p>}
                             <div className="mb-6 flex flex-col gap-3 rounded-lg border border-slate-200 p-4">
                                 {([
-                                    ["adults", "Adults", "Ages 13+"],
-                                    ["children", "Children", "Ages 2–12"],
-                                    ["pets", "Pets", "Bringing an animal?"],
-                                ] as [keyof GuestCounts, string, string][]).map(([key, label, hint]) => (
+                                    ["adults", "Adults"],
+                                    ["children", "Children"],
+                                ] as ["adults" | "children", string][]).map(([key, label]) => (
                                     <div key={key} className="flex items-center justify-between">
                                         <div>
                                             <p className="text-sm text-slate-700">{label}</p>
-                                            <p className="text-xs font-light text-slate-400">{hint}</p>
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <button
                                                 type="button"
+                                                aria-label={`Remove ${key === "adults" ? "adult" : "child"}`}
+                                                disabled={guests[key] <= (key === "adults" ? 1 : 0)}
                                                 onClick={() => updateGuest(key, -1)}
-                                                className="flex size-7 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:border-[#a9895f]"
+                                                className="flex size-7 items-center justify-center rounded-full border border-slate-200 text-slate-500 enabled:hover:border-[#a9895f] disabled:cursor-not-allowed disabled:opacity-40"
                                             >
                                                 <Minus className="size-3.5" />
                                             </button>
                                             <span className="w-4 text-center text-sm text-slate-700">{guests[key]}</span>
                                             <button
                                                 type="button"
+                                                aria-label={`Add ${key === "adults" ? "adult" : "child"}`}
+                                                disabled={guestLimitReached}
                                                 onClick={() => updateGuest(key, 1)}
-                                                className="flex size-7 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:border-[#a9895f]"
+                                                className="flex size-7 items-center justify-center rounded-full border border-slate-200 text-slate-500 enabled:hover:border-[#a9895f] disabled:cursor-not-allowed disabled:opacity-40"
                                             >
                                                 <Plus className="size-3.5" />
                                             </button>
                                         </div>
                                     </div>
                                 ))}
+                                <fieldset className="mt-1 border-t border-slate-100 pt-3">
+                                    <legend className="text-sm text-slate-700">Pets</legend>
+                                    <div className="flex flex-wrap items-center justify-between gap-3">
+                                        <p className="text-xs font-light text-slate-400">Bringing an animal?</p>
+                                        <div className="flex items-center gap-4">
+                                            {([{ label: "Yes", value: 1 }, { label: "No", value: 0 }]).map((option) => (
+                                                <label key={option.value} className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+                                                    <input
+                                                        type="radio"
+                                                        name="booking-pets"
+                                                        value={option.value}
+                                                        checked={guests.pets === option.value}
+                                                        onChange={() => setGuests((previous) => ({ ...previous, pets: option.value }))}
+                                                        className="size-4 accent-[#172338]"
+                                                    />
+                                                    {option.label}
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </fieldset>
                             </div>
 
                             {/* Booking info */}
                             <p className="mb-2 text-sm font-normal text-[#172338]">Your details</p>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <input
-                                    placeholder="Full name *"
-                                    value={info.name}
-                                    onChange={(e) => setInfo((f) => ({ ...f, name: e.target.value }))}
-                                    className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm focus:border-[#a9895f] focus:outline-none"
-                                />
-                                <input
-                                    placeholder="Email *"
-                                    type="email"
-                                    value={info.email}
-                                    onChange={(e) => setInfo((f) => ({ ...f, email: e.target.value }))}
-                                    className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm focus:border-[#a9895f] focus:outline-none"
-                                />
-                                <input
-                                    placeholder="Phone *"
-                                    value={info.phone}
-                                    onChange={(e) => setInfo((f) => ({ ...f, phone: e.target.value }))}
-                                    className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm focus:border-[#a9895f] focus:outline-none"
-                                />
-                                <input
-                                    placeholder="ID / Passport number *"
-                                    value={info.idNumber}
-                                    onChange={(e) => setInfo((f) => ({ ...f, idNumber: e.target.value }))}
-                                    className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm focus:border-[#a9895f] focus:outline-none"
-                                />
+                                {field("name", "Full name *")}
+                                {field("email", "Email *", "email")}
+                                {field("phone", "Phone *", "tel")}
+                                {field("idNumber", "ID / Passport number", "text", false)}
                             </div>
+                            {dates.error && <p className="mt-4 text-sm text-red-600" role="alert">{dates.error}</p>}
+                            {fieldErrors.adults && <p className="mt-4 text-sm text-red-600" role="alert">{fieldErrors.adults}</p>}
+                            {pricingStatus}
 
                             <Button
-                                type="button"
-                                disabled={!canContinueDetails}
-                                onClick={() => goTo("preview")}
+                                type="submit"
+                                disabled={reviewBusy}
                                 className={cn(
                                     "mt-6 h-12 w-full rounded-lg text-sm font-normal transition",
-                                    canContinueDetails
+                                    !reviewBusy
                                         ? "bg-[#FAF0D7] text-[#2b251a] hover:bg-[#F5E5C0]"
                                         : "cursor-not-allowed bg-slate-100 text-slate-400",
                                 )}
                             >
-                                Review booking
+                                {price.isFetching ? "Calculating..." : "Review booking"}
                             </Button>
-                        </div>
+                        </form>
                     )}
 
-                    {/* ---------- Step 4: Preview ---------- */}
-                    {step === "preview" && selectedDate && selectedTime && checkoutDate && (
-                        <div className="w-full max-w-lg">
-                            <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-                                <PreviewRow label="Property" value={property.title} onEdit={() => goTo("details")} />
-                                <PreviewRow label="Check-in" value={`${formatLong(selectedDate)} - ${selectedTime}`} onEdit={() => goTo("date")} />
-                                <PreviewRow label="Checkout" value={formatLong(checkoutDate)} onEdit={() => goTo("date")} />
-                                <PreviewRow label="Length of stay" value={`${nights} night${nights > 1 ? "s" : ""}`} onEdit={() => goTo("details")} />
-                                <PreviewRow
-                                    label="Accommodation"
-                                    value={accommodationOptions.find((option) => option.value === accommodation)?.label ?? accommodation}
-                                    onEdit={() => goTo("details")}
-                                />
-                                <PreviewRow
-                                    label="Guests"
-                                    value={`${guests.adults} adult${guests.adults > 1 ? "s" : ""}${guests.children ? `, ${guests.children} child${guests.children > 1 ? "ren" : ""}` : ""}${guests.pets ? `, ${guests.pets} pet${guests.pets > 1 ? "s" : ""}` : ""}`}
-                                    onEdit={() => goTo("details")}
-                                />
-                                <PreviewRow label="Guest name" value={info.name} onEdit={() => goTo("details")} />
-                                <PreviewRow label="Email" value={info.email} onEdit={() => goTo("details")} />
-                                <PreviewRow label="Phone" value={info.phone} onEdit={() => goTo("details")} />
-                                <PreviewRow label="ID / Passport" value={info.idNumber} onEdit={() => goTo("details")} />
-                            </div>
-
-                            <div className="mt-8 flex flex-col gap-3">
-                                <Button
-                                    type="button"
-                                    onClick={handleConfirm}
-                                    className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#172338] text-sm font-normal text-white transition hover:bg-[#233150]"
-                                >
-                                    Confirm & Proceed to Payment
-                                </Button>
-                                <button
-                                    type="button"
-                                    onClick={() => goTo("details")}
-                                    className="text-center text-sm font-light text-slate-500 transition hover:text-slate-800"
-                                >
-                                    Back to edit
-                                </button>
-                            </div>
-                        </div>
-                    )}
                 </div>
             </article>
-        </div>
-    )
-}
-
-/* ------------------------------------------------------------------ */
-/*  Small subcomponents                                                */
-/* ------------------------------------------------------------------ */
-
-function PreviewRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
-    return (
-        <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-            <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
-                <p className="mt-0.5 text-sm text-[#172338]">{value || "—"}</p>
-            </div>
-            <button type="button" onClick={onEdit} className="shrink-0 text-xs font-light text-[#a9895f] underline-offset-2 hover:underline">
-                Edit
-            </button>
         </div>
     )
 }

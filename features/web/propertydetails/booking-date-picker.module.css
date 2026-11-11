@@ -1,0 +1,87 @@
+.calendar.calendar {
+  --rdp-accent-color: #172338;
+  --rdp-accent-background-color: #faf0d7;
+  --rdp-range_middle-background-color: #faf0d780;
+  --rdp-day_button-border-radius: 0.5rem;
+  --rdp-day-width: auto;
+  --rdp-disabled-opacity: 0.35;
+  width: 100%;
+  color: #172338;
+  font-size: 0.875rem;
+}
+
+.calendar table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.months.months {
+  width: 100%;
+  max-width: none;
+}
+
+.month {
+  width: 100%;
+}
+
+.calendar th {
+  color: #94a3b8;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.calendar td {
+  padding: 2px;
+  font-size: 0.875rem;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.day:hover:not(:disabled) {
+  background: #faf0d7;
+}
+
+.day:focus-visible {
+  outline: 2px solid #a9895f;
+  outline-offset: 2px;
+}
+
+.day[data-middle="true"] {
+  background: #faf0d780;
+}
+
+.day[data-selected="true"],
+.day[data-selected="true"]:hover {
+  background: #172338;
+  color: white;
+}
+
+.day:disabled {
+  cursor: not-allowed;
+}
+
+.dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #a9895f;
+}
+
+.day[data-selected="true"] .dot {
+  background: white;
+}
