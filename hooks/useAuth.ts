@@ -65,15 +65,11 @@ export function useUpdateProfile() {
 //get guest list
 export function useAdminUsers(params?: FetchUsersParams) {
   return useQuery<UsersPaginatedResponse<User>, Error>({
-    queryKey: params ? [USERS_QUERY_KEY, params] : [USERS_QUERY_KEY],
-    queryFn: () => getAdminUsers(params),
-
+    queryKey: params ? [...USERS_QUERY_KEY, params] : USERS_QUERY_KEY,
+    queryFn: ({ signal }) => getAdminUsers(params, signal),
     enabled: true,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
     retry: false,
-    staleTime: Infinity,
+    staleTime: 60_000,
   });
 }
 

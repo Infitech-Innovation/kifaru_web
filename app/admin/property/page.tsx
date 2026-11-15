@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BedDouble,
   Building2,
@@ -91,6 +91,39 @@ function SummaryTile({
       </div>
       <p className="text-2xl font-semibold text-slate-950">{value}</p>
       <p className="mt-1 text-xs text-slate-500">{label}</p>
+    </article>
+  );
+}
+
+function PropertyCardSkeleton() {
+  return (
+    <article
+      aria-hidden="true"
+      className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
+    >
+      <div className="grid min-h-[240px] lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="min-h-[220px] animate-pulse bg-slate-100 motion-reduce:animate-none" />
+        <div className="flex flex-col gap-5 p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="w-full max-w-sm space-y-3">
+              <div className="h-5 w-28 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+              <div className="h-7 w-3/4 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+              <div className="h-4 w-1/2 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+            </div>
+            <div className="h-16 w-32 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+          </div>
+          <div className="h-4 w-full animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div
+                key={index}
+                className="h-16 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none"
+              />
+            ))}
+          </div>
+          <div className="h-9 w-full animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+        </div>
+      </div>
     </article>
   );
 }
@@ -227,6 +260,15 @@ function PropertyCard({
 }
 
 export default function PropertyPage() {
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "Property Inventory | Kifaru";
+
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
+
   const propertiesQuery = useProperties();
   const deleteProperty = useDeleteProperty();
   const [searchQuery, setSearchQuery] = useState("");
@@ -280,29 +322,24 @@ export default function PropertyPage() {
 
   return (
     <section className="mx-auto max-w-7xl pb-8">
-      <div className="mb-6 overflow-hidden rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--kifaru-accent)]">
-              Admin
-            </p>
-            <h1 className="m-0 font-serif text-4xl font-medium text-[var(--kifaru-primary)]">
-              Property Inventory
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--kifaru-body)]">
-              Review every Kifaru property, compare rates and capacity, and open the records that need updates.
-            </p>
-          </div>
+      <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 pt-1 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="m-0 font-serif text-3xl font-medium tracking-tight text-[var(--kifaru-primary)] sm:text-4xl">
+            Property
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+            Review every Kifaru property, compare rates and capacity, and open the records that need updates.
+          </p>
+        </div>
 
-          <div className="flex items-center lg:pb-1">
-            <Link
-              href="/admin/property/addproperty"
-              className="inline-flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/80"
-            >
-              <Plus className="h-4 w-4" />
-              Add Property
-            </Link>
-          </div>
+        <div className="flex items-center lg:pb-1">
+          <Link
+            href="/admin/property/addproperty"
+            className="inline-flex h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
+          >
+            <Plus className="h-4 w-4" />
+            Add Property
+          </Link>
         </div>
       </div>
 
@@ -373,8 +410,10 @@ export default function PropertyPage() {
 
       <div className="space-y-4">
         {propertiesQuery.isLoading ? (
-          <div className="rounded-lg border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
-            Loading properties...
+          <div role="status" aria-label="Loading properties" className="space-y-4">
+            {Array.from({ length: 3 }, (_, index) => (
+              <PropertyCardSkeleton key={index} />
+            ))}
           </div>
         ) : null}
 
@@ -394,7 +433,7 @@ export default function PropertyPage() {
         ))}
       </div>
 
-      {filteredProperties.length === 0 && (
+      {!propertiesQuery.isLoading && !propertiesQuery.isError && filteredProperties.length === 0 && (
         <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
           <p className="text-base font-semibold text-slate-800">No properties found</p>
           <p className="mt-2 text-sm text-slate-500">Try a different keyword or category filter.</p>

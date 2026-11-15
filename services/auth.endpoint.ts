@@ -114,9 +114,11 @@ export const updateProfile = async (data: FormData) => {
 //get guest list
 export const getAdminUsers = async (
   params?: FetchUsersParams,
+  signal?: AbortSignal,
 ): Promise<UsersPaginatedResponse<User>> => {
   const response = await api.get<UsersPaginatedResponse<User>>(GETUSERS_URL, {
     params,
+    signal,
   });
   return response.data;
 };

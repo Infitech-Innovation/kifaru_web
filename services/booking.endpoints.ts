@@ -37,14 +37,12 @@ export const bookingApi = {
     return response.data;
   },
 
-  getAll: async (): Promise<Booking[]> => {
+  getAll: async (signal?: AbortSignal): Promise<Booking[]> => {
     const response = await api.get<BookingPaginatedResponse<Booking>>(
       `${BOOKINGS}/`,
+      { signal },
     );
-    // console.log("Booking API Response:", response.data); // Debugging log
     return response.data.results;
-
-    
   },
 
   getById: async (id: number): Promise<BookingPayload> => {

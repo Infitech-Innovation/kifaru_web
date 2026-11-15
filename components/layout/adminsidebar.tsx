@@ -2,20 +2,23 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  ArrowUpRight,
   BarChart2,
   Building2,
   Calendar,
   CalendarDays,
+  ChevronLeft,
   CreditCard,
   GalleryThumbnails,
   Home,
   LogOut,
-  Menu,
+  Menu as MenuIcon,
   PanelLeftClose,
   PanelLeftOpen,
   ThumbsUp,
+  TicketPercent,
   Users,
   X,
   type LucideIcon,
@@ -29,6 +32,7 @@ export const menu: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/admin/property", label: "Properties", icon: Building2 },
   { to: "/admin/gallery", label: "Gallery", icon: GalleryThumbnails },
   { to: "/admin/bookings", label: "Bookings", icon: Calendar },
+  { to: "/admin/promo", label: "Promo Codes", icon: TicketPercent },
   { to: "/admin/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/admin/payments", label: "Transactions", icon: CreditCard },
   { to: "/admin/reviews", label: "Reviews", icon: ThumbsUp },
@@ -36,9 +40,16 @@ export const menu: { to: string; label: string; icon: LucideIcon }[] = [
   { to: "/admin/reports", label: "Reports", icon: BarChart2 },
 ];
 
+const navigationSections: { label: string; items: typeof menu }[] = [
+  { label: "Workspace", items: menu.slice(0, 1) },
+  { label: "Stay management", items: menu.slice(1, 6) },
+  { label: "Guest operations", items: menu.slice(6, 9) },
+  { label: "Insights", items: menu.slice(9) },
+];
+
 function isActive(pathname: string, to: string) {
   if (to === "/admin") return pathname === to;
-  return pathname === to || pathname.startsWith(to + "/");
+  return pathname === to || pathname.startsWith(`${to}/`);
 }
 
 export default function AdminSidebar() {
@@ -47,11 +58,28 @@ export default function AdminSidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setMobileOpen(false);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [mobileOpen]);
+
   async function handleLogout() {
     try {
       await logoutUser();
     } catch {
-      // Ignore backend logout errors and still clear local auth state.
+      // Local authentication is cleared below even if the server is unavailable.
     }
 
     useAuthStore.getState().logout();
@@ -60,113 +88,198 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* Mobile Backdrop overlay */}
+      <div
+        aria-hidden="true"
+        className={cn(
+          "hidden shrink-0 transition-[width] duration-300 lg:block",
+          collapsed ? "w-20" : "w-[280px]",
+        )}
+      />
+
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+        <button
+          type="button"
+          aria-label="Close admin navigation"
+          className="fixed inset-0 z-40 cursor-default bg-stone-950/45 backdrop-blur-[2px] lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       <aside
+        id="admin-sidebar"
+        aria-label="Admin sidebar"
         className={cn(
-          "sticky top-0 z-50 flex h-screen shrink-0 flex-col border-r border-slate-200/80 bg-[var(--kifaru-surface)] transition-all duration-300 ease-in-out",
-          "max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 max-lg:w-72 max-lg:-translate-x-full max-lg:shadow-xl",
-          mobileOpen && "max-lg:translate-x-0",
-          collapsed ? "lg:w-[84px] lg:px-3" : "lg:w-[270px] lg:px-4",
-          "px-4 py-5"
+          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-[#e8e4d9] bg-[#fcfbf7] text-[#26352c] shadow-[12px_0_40px_-24px_rgba(29,43,33,0.2)] transition-[width,transform] duration-300 ease-out motion-reduce:transition-none lg:w-[280px] lg:shadow-none",
+          collapsed && "lg:w-20",
+          mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
-        {/* Brand Header */}
-        <div className="mb-6 flex items-center justify-between px-2 pt-1">
-          <div className={cn("transition-opacity duration-200", collapsed && "lg:hidden")}>
-            <p className="font-serif text-2xl font-bold tracking-tight text-[var(--kifaru-primary)]">
-              Kifaru
-            </p>
-            <p className="mt-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--kifaru-body)] opacity-70">
-              Admin Dashboard
-            </p>
-          </div>
-
-          {/* Desktop Collapse Toggle */}
-          <button
-            type="button"
-            aria-label={collapsed ? "Expand admin sidebar" : "Collapse admin sidebar"}
-            onClick={() => setCollapsed((prev) => !prev)}
-            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white/80 text-[var(--kifaru-primary)] shadow-sm transition-all hover:bg-white hover:text-black lg:flex"
-          >
-            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-          </button>
-
-          {/* Mobile Close Toggle */}
-          <button
-            type="button"
-            aria-label="Close admin menu"
+        <div className="flex h-[76px] shrink-0 items-center gap-3 border-b border-[#ebe7dd] px-5">
+          <Link
+            href="/admin"
+            aria-label="Kifaru admin dashboard"
             onClick={() => setMobileOpen(false)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 lg:hidden"
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2"
           >
-            <X size={18} />
+            <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-[#314c3b] text-lg font-bold tracking-tight text-[#f9f7ef] shadow-sm">
+              K
+            </span>
+            <span className={cn("min-w-0 flex-1 lg:block", collapsed && "lg:hidden")}>
+              <span className="block truncate text-[17px] font-semibold leading-5 tracking-[-0.03em]">
+                Kifaru
+              </span>
+              <span className="mt-1 block text-[10px] font-semibold uppercase leading-3 tracking-[0.16em] text-[#849087]">
+                Admin console
+              </span>
+            </span>
+          </Link>
+          <button
+            type="button"
+            aria-label="Close admin navigation"
+            onClick={() => setMobileOpen(false)}
+            className="grid size-9 shrink-0 place-items-center rounded-xl text-[#68736b] transition hover:bg-[#f0eee7] hover:text-[#26352c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] lg:hidden"
+          >
+            <X className="size-[18px]" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Navigation Items */}
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto pr-0.5">
-          {menu.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(pathname, item.to);
-
-            return (
-              <Link
-                key={item.to}
-                href={item.to}
-                onClick={() => setMobileOpen(false)}
-                title={collapsed ? item.label : undefined}
-                className={cn(
-                  "group relative flex items-center gap-3.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-150",
-                  collapsed && "lg:justify-center lg:px-0 lg:py-3",
-                  active
-                    ? "bg-[var(--kifaru-primary)] text-white shadow-sm"
-                    : "text-[var(--kifaru-body)] hover:bg-white/80 hover:text-[var(--kifaru-primary)]"
-                )}
-              >
-                <Icon
-                  size={19}
+        <nav
+          id="admin-navigation"
+          aria-label="Admin navigation"
+          className="min-h-0 flex-1 overflow-y-auto px-3.5 py-5 [scrollbar-width:thin] [scrollbar-color:#d6d5ca_transparent]"
+        >
+          <div className="space-y-5">
+            {navigationSections.map((section) => (
+              <section key={section.label} aria-label={section.label}>
+                <h6
                   className={cn(
-                    "shrink-0 transition-transform duration-150 group-hover:scale-105",
-                    active ? "text-white" : "text-slate-500 group-hover:text-[var(--kifaru-primary)]"
+                    "mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#969a90]",
+                    collapsed && "lg:sr-only",
                   )}
-                />
-                <span className={cn("truncate", collapsed && "lg:hidden")}>{item.label}</span>
-              </Link>
-            );
-          })}
+                >
+                  {section.label}
+                </h6>
+                <ul className="space-y-1">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(pathname, item.to);
+
+                    return (
+                      <li key={item.to}>
+                        <Link
+                          href={item.to}
+                          onClick={() => setMobileOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          title={collapsed ? item.label : undefined}
+                          className={cn(
+                            "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2",
+                            collapsed && "lg:justify-center lg:px-0",
+                            active
+                              ? "bg-[#e9eee7] text-[#294735] shadow-[inset_0_0_0_1px_rgba(65,99,74,0.08)]"
+                              : "text-[#68736b] hover:bg-[#f2f1eb] hover:text-[#26352c]",
+                          )}
+                        >
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute bottom-2.5 left-0 top-2.5 w-[3px] rounded-r-full bg-[#54745c]"
+                            />
+                          )}
+                          <Icon
+                            className={cn(
+                              "size-[18px] shrink-0 transition-colors",
+                              active
+                                ? "text-[#42634b]"
+                                : "text-[#92978d] group-hover:text-[#526b59]",
+                            )}
+                            strokeWidth={active ? 2 : 1.8}
+                            aria-hidden="true"
+                          />
+                          <span
+                            className={cn(
+                              "min-w-0 flex-1 truncate",
+                              collapsed && "lg:hidden",
+                            )}
+                          >
+                            {item.label}
+                          </span>
+                          {active && !collapsed && (
+                            <span
+                              aria-hidden="true"
+                              className="size-1.5 shrink-0 rounded-full bg-[#66836b] lg:block"
+                            />
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
         </nav>
 
-        {/* Footer / Logout */}
-        <div className="mt-auto border-t border-slate-200/60 pt-4">
+        <div className="shrink-0 border-t border-[#ebe7dd] p-3.5">
+          <Link
+            href="/"
+            target="_blank"
+            rel="noreferrer"
+            title={collapsed ? "View website" : undefined}
+            className={cn(
+              "mb-2 flex min-h-10 items-center gap-3 rounded-xl px-3 text-[12px] font-medium text-[#68736b] transition hover:bg-[#f2f1eb] hover:text-[#26352c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2",
+              collapsed && "lg:justify-center lg:px-0",
+            )}
+          >
+            <ArrowUpRight className="size-[17px] shrink-0 text-[#92978d]" aria-hidden="true" />
+            <span className={cn("flex-1", collapsed && "lg:hidden")}>View website</span>
+          </Link>
           <button
             type="button"
             onClick={handleLogout}
-            title={collapsed ? "Logout" : undefined}
+            title={collapsed ? "Sign out" : undefined}
             className={cn(
-              "flex w-full items-center gap-3.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-600 transition-all hover:bg-red-100 hover:text-red-700 shadow-sm",
-              collapsed && "lg:justify-center lg:px-0 lg:py-3"
+              "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] font-medium text-[#786a61] transition hover:bg-[#f4ece8] hover:text-[#8f493d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8f493d] focus-visible:ring-offset-2",
+              collapsed && "lg:justify-center lg:px-0",
             )}
           >
-            <LogOut size={19} className="shrink-0" />
-            <span className={cn("truncate", collapsed && "lg:hidden")}>Logout</span>
+            <LogOut className="size-[18px] shrink-0" aria-hidden="true" />
+            <span className={cn("flex-1 text-left", collapsed && "lg:hidden")}>Sign out</span>
+          </button>
+
+          <button
+            type="button"
+            aria-label={collapsed ? "Expand admin sidebar" : "Collapse admin sidebar"}
+            aria-expanded={!collapsed}
+            aria-controls="admin-navigation"
+            onClick={() => setCollapsed((previous) => !previous)}
+            className={cn(
+              "mt-3 hidden min-h-10 w-full items-center gap-3 rounded-xl border border-[#e8e4d9] px-3 text-[12px] font-medium text-[#72796f] transition hover:border-[#d3d8ce] hover:bg-white hover:text-[#314c3b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2 lg:flex",
+              collapsed ? "justify-center px-0" : "justify-start",
+            )}
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="size-[17px] shrink-0" aria-hidden="true" />
+            ) : (
+              <>
+                <PanelLeftClose className="size-[17px] shrink-0" aria-hidden="true" />
+                <span className="flex-1 text-left">Collapse sidebar</span>
+                <ChevronLeft className="size-4 shrink-0" aria-hidden="true" />
+              </>
+            )}
           </button>
         </div>
       </aside>
 
-      {/* Floating Mobile Menu Button */}
       <button
         type="button"
-        aria-label="Open admin menu"
+        aria-label="Open admin navigation"
+        aria-expanded={mobileOpen}
+        aria-controls="admin-sidebar"
         onClick={() => setMobileOpen(true)}
-        className="fixed bottom-5 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-[var(--kifaru-primary)] text-white shadow-lg lg:hidden"
+        className="fixed bottom-5 right-5 z-30 flex h-12 items-center gap-2 rounded-full bg-[#314c3b] px-4 text-sm font-medium text-white shadow-[0_8px_24px_-8px_rgba(27,48,35,0.55)] transition hover:bg-[#263f31] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2 motion-reduce:transition-none lg:hidden"
       >
-        <Menu size={22} />
+        <MenuIcon className="size-[18px]" aria-hidden="true" />
+        <span>Menu</span>
       </button>
     </>
   );
