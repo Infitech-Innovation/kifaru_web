@@ -526,7 +526,7 @@ export default function EditPropertyPage() {
 
   if (!propertyQuery.data) {
     return (
-      <section className="mx-auto max-w-7xl space-y-5 pb-10">
+      <section className="admin-page mx-auto max-w-7xl space-y-5 pb-10">
         <Link
           href="/admin/property"
           className="text-sm font-medium text-[var(--kifaru-accent)] hover:underline"
@@ -558,7 +558,7 @@ export default function EditPropertyPage() {
   }
 
   return (
-    <section className="mx-auto max-w-7xl pb-10 text-[var(--kifaru-primary)]">
+    <section className="admin-page mx-auto max-w-7xl pb-10 text-[var(--kifaru-primary)]">
       <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-sm">
         <Link href="/admin/property" className="font-medium text-[var(--kifaru-accent)] hover:underline">
           Properties

@@ -98,7 +98,7 @@ export default function AdminGuestsPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
+    <section className="admin-page mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="mb-1.5 text-xs font-medium text-[#78847a]">
@@ -270,7 +270,7 @@ export default function AdminGuestsPage() {
           if (!open && !deleteUserMutation.isPending) setGuestToDelete(null);
         }}
       >
-        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-lg gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
+        <AlertDialogContent className="admin-content w-[calc(100%-2rem)] max-w-lg gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
           <AlertDialogHeader className="gap-0 p-6 text-left">
             {/* <AlertDialogMedia className="mb-4 size-11 rounded-lg bg-[#fbefec] text-[#9b5042] *:size-5">
               <Trash2 aria-hidden="true" />

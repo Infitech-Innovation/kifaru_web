@@ -229,7 +229,7 @@ export default function AdminCalendarPage() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
+    <section className="admin-page mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="mb-1.5 text-xs font-medium text-[#78847a]">

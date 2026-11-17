@@ -237,7 +237,7 @@ export default function ReviewsPage() {
   const label = "mb-1.5 block text-xs font-semibold text-[#667268]";
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
+    <div className="admin-page mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-1.5 text-xs font-medium text-[#78847a]">

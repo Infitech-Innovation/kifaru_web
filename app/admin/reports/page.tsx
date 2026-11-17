@@ -6,7 +6,7 @@ const reports = [
 
 export default function AdminReportsPage() {
   return (
-    <section className="mx-auto max-w-6xl">
+    <section className="admin-page mx-auto max-w-6xl">
       <div className="mb-6">
         <p className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-[var(--kifaru-accent)]">Admin</p>
         <h1 className="m-0 font-serif text-4xl font-medium text-[var(--kifaru-primary)]">Reports</h1>

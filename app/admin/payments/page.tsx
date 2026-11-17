@@ -211,7 +211,7 @@ function TransactionsPageContent() {
   };
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <main className="admin-page mx-auto min-h-screen w-full max-w-6xl">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-muted-foreground">Payments</p>
@@ -464,7 +464,7 @@ export default function TransactionsPage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto min-h-screen w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <main className="admin-page mx-auto min-h-screen w-full max-w-6xl">
           <div className="text-sm text-muted-foreground">Loading transactions…</div>
         </main>
       }

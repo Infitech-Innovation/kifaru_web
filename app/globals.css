@@ -202,6 +202,45 @@ h2 {
   letter-spacing: var(--letter-spacing-heading);
 }
 
+.admin-content h1 {
+  font-size: clamp(1.375rem, 1.8vw, 1.625rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.admin-content h2 {
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.admin-content h3 {
+  font-size: clamp(0.9375rem, 1.05vw, 1.0625rem);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.admin-content p {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+}
+
+.admin-content :is(button, a, textarea) {
+  font: revert-layer;
+}
+
+.admin-content .sm-text {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.admin-content .admin-page {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+
 h3 {
   font-size: var(--font-size-card);
   font-weight: var(--font-weight-semibold);

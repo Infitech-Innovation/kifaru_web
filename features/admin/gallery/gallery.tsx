@@ -115,7 +115,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
         return (
             <main
                 className={cn(
-                    "relative min-h-screen overflow-hidden",
+                    "admin-page relative min-h-screen overflow-hidden",
                     "text-[#172338]",
                 )}
             >
@@ -153,7 +153,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
 
     if (isError) {
         return (
-            <main className="grid min-h-screen place-items-center bg-[#fffdf4] px-6">
+            <main className="admin-page grid min-h-screen place-items-center bg-[#fffdf4] px-6">
                 <div className="text-center text-[#172338]">
                     <h1 className="font-serif text-3xl">Gallery unavailable</h1>
 
@@ -171,7 +171,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
 
     if (activePhotos.length === 0) {
         return (
-            <main className="grid min-h-screen place-items-center bg-[#fffdf4] px-6">
+            <main className="admin-page grid min-h-screen place-items-center bg-[#fffdf4] px-6">
                 <div className="text-center text-[#172338]">
                     <h1 className="font-serif text-3xl">Gallery unavailable</h1>
 
@@ -190,7 +190,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
     return (
         <main
             className={cn(
-                "relative min-h-screen overflow-hidden",
+                "admin-page relative min-h-screen overflow-hidden",
                 "text-[#172338]",
             )}
         >

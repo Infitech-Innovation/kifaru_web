@@ -155,7 +155,7 @@ function PropertyProfilePageContent() {
 
   if (!property) {
     return (
-      <section className="mx-auto max-w-7xl space-y-5 pb-8">
+      <section className="admin-page mx-auto max-w-7xl space-y-5 pb-8">
         <Link
           href="/admin/property"
           className="text-sm font-medium text-[var(--kifaru-accent)] hover:underline"
@@ -199,7 +199,7 @@ function PropertyProfilePageContent() {
   }
 
   return (
-    <section className="mx-auto max-w-7xl pb-8 text-[var(--kifaru-primary)]">
+    <section className="admin-page mx-auto max-w-7xl pb-8 text-[var(--kifaru-primary)]">
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-3 text-sm">
         <Link
           href="/admin/property"
@@ -524,7 +524,7 @@ function PropertyProfilePageContent() {
           if (!open && !deleteProperty.isPending) setIsDeleteDialogOpen(false);
         }}
       >
-        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
+        <AlertDialogContent className="admin-content w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
           <AlertDialogHeader className="gap-1 p-6 text-left">
             <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#29382f]">
               Delete {loadedProperty.name}?

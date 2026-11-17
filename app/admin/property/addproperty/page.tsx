@@ -350,7 +350,7 @@ export default function AddPropertyPage() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl pb-12">
+    <section className="admin-page mx-auto max-w-7xl pb-12">
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm">
         <Link
           href="/admin/property"

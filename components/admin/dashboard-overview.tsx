@@ -144,16 +144,16 @@ export default function DashboardOverview() {
   return (
     <section
       aria-label="Dashboard overview"
-      className="mx-auto w-full max-w-[1600px] space-y-6 text-[#26352c] sm:space-y-7"
+      className="admin-page mx-auto w-full max-w-[1600px] space-y-6 text-[#26352c] sm:space-y-7"
     >
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
           <p className="mb-1.5 sm-text uppercase text-[#79847a]">
             Admin <span className="mx-1.5 text-[#b8bdb5]">/</span> Overview
           </p>
-          <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.04em] text-[#26352c] sm:text-[30px]">
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.04em] text-[#26352c] sm:text-[30px]">
             Dashboard
-          </h2>
+          </h1>
           <p className="mt-1.5 text-[13px] leading-5 text-[#758077]">
             A snapshot of your property operations.
           </p>

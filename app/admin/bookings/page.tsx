@@ -74,7 +74,7 @@ export default function AdminBookingsPage() {
       {selectedBooking ? (
         <ViewBookingDetails booking={selectedBooking} onBack={() => setSelectedId(null)} context="admin" />
       ) : (
-        <main className="mx-auto max-w-[1040px] px-7 py-10 max-sm:px-4 max-sm:py-7">
+        <main className="admin-page mx-auto w-full max-w-[1040px] pb-10">
           <div className="mb-2 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h1 className="m-0 font-serif text-4xl font-medium text-[var(--kifaru-primary)] max-sm:text-[28px]">

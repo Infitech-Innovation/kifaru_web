@@ -635,7 +635,7 @@ export default function PromoCodesPage({
   }
 
   return (
-    <section className="mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
+    <section className="admin-page mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-1.5 text-xs font-medium text-[#78847a]">
@@ -916,7 +916,7 @@ export default function PromoCodesPage({
         <DialogContent
           aria-labelledby="promo-detail-title"
           showCloseButton={false}
-          className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl gap-0 overflow-y-auto rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]"
+          className="admin-content max-h-[calc(100dvh-2rem)] w-full max-w-2xl gap-0 overflow-y-auto rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]"
         >
             <div className="flex items-start justify-between gap-4 border-b border-[#eff0eb] p-5 sm:p-6">
               <div className="min-w-0">
@@ -1079,7 +1079,7 @@ export default function PromoCodesPage({
           if (!open && !deletePromo.isPending) setPromoToDelete(null);
         }}
       >
-        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
+        <AlertDialogContent className="admin-content w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
           <AlertDialogHeader className="gap-1 p-6 text-left">
             <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#29382f]">
               Delete promo code?

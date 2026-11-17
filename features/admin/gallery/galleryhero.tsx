@@ -28,7 +28,7 @@ export default function GalleryHero({ isLoading = false, photos }: GalleryHeroPr
     return (
         <section
             className={cn(
-                "relative grid min-h-screen w-full overflow-hidden text-[#172338]",
+                "admin-page relative grid min-h-screen w-full overflow-hidden text-[#172338]",
                 "grid-cols-1 lg:grid-cols-[1.02fr_0.98fr]",
                 "px-4 sm:px-6 lg:px-8"
             )}

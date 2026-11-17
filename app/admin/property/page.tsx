@@ -337,7 +337,7 @@ export default function PropertyPage() {
   }
 
   return (
-    <section className="mx-auto max-w-7xl pb-8">
+    <section className="admin-page mx-auto max-w-7xl pb-8">
       <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 pt-1 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1 className="m-0 font-serif text-3xl font-medium tracking-tight text-[var(--kifaru-primary)] sm:text-4xl">
@@ -462,7 +462,7 @@ export default function PropertyPage() {
           if (!open && !deleteProperty.isPending) setPropertyToDelete(null);
         }}
       >
-        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
+        <AlertDialogContent className="admin-content w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
           <AlertDialogHeader className="gap-1 p-6 text-left">
             <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#29382f]">
               Delete {propertyToDelete?.name ?? "property"}?
