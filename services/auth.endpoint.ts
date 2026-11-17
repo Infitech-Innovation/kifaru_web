@@ -111,6 +111,13 @@ export const updateProfile = async (data: FormData) => {
   return res.data;
 };
 
+export const replaceProfile = async (data: FormData): Promise<User> => {
+  const response = await api.put<User>(EDITPROFILE_URL, data, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return response.data;
+};
+
 //get guest list
 export const getAdminUsers = async (
   params?: FetchUsersParams,
@@ -123,9 +130,41 @@ export const getAdminUsers = async (
   return response.data;
 };
 
+export const getAdminUser = async (
+  id: number,
+  signal?: AbortSignal,
+): Promise<User> => {
+  const response = await api.get<User>(`${GETUSERS_URL}${id}/`, { signal });
+  return response.data;
+};
+
+export const createAdminUser = async (
+  payload: Record<string, unknown>,
+): Promise<User> => {
+  const response = await api.post<User>(`${GETUSERS_URL}create/`, payload);
+  return response.data;
+};
+
+export const replaceAdminUser = async (
+  id: number,
+  payload: Omit<User, "id">,
+): Promise<User> => {
+  const response = await api.put<User>(`${GETUSERS_URL}${id}/`, payload);
+  return response.data;
+};
+
+export const updateAdminUser = async (
+  id: number,
+  payload: Partial<User>,
+): Promise<User> => {
+  const response = await api.patch<User>(`${GETUSERS_URL}${id}/`, payload);
+  return response.data;
+};
+
 //delete user
-export const deleteUser = (id: number) =>
-  api.delete(`${DELETEUSER_URL}/${id}/`);
+export const deleteUser = async (id: number): Promise<void> => {
+  await api.delete(`${DELETEUSER_URL}/${id}/`);
+};
 
 //get admin stats
 export const getAdminStats = async (): Promise<DashboardData> => {

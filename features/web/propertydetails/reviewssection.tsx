@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Star } from "lucide-react";
 import type { PropertyReview } from "@/types/review.types";
-import { resolveImageSrc as imageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc as imageSrc } from "@/hooks/resolveImage";
 
 export default function ReviewsSection({ reviews }: { reviews: PropertyReview[] }) {
   if (reviews.length === 0) return null;
@@ -41,7 +41,7 @@ export default function ReviewsSection({ reviews }: { reviews: PropertyReview[] 
                 <div className="relative h-11 w-11 overflow-hidden rounded-full bg-black/10">
                   <Image
                 unoptimized
-                    src={imageSrc(review.avatar)}
+                    src={imageSrc(review.avatar) ?? FALLBACK_IMAGE_SRC}
                     alt={review.reviewer_name}
                     fill
                     sizes="44px"

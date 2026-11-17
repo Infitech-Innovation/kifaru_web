@@ -49,8 +49,8 @@ export const galleryApi = {
     const formData = new FormData();
 
     // Handle standard fields
-    if (data.title) formData.append("title", data.title);
-    if (data.category) formData.append("category", data.category);
+    if (data.title !== undefined) formData.append("title", data.title);
+    if (data.category !== undefined) formData.append("category", data.category);
     if (data.order !== undefined) formData.append("order", String(data.order));
     if (data.is_featured !== undefined)
       formData.append("is_featured", String(data.is_featured));
@@ -66,6 +66,28 @@ export const galleryApi = {
       {
         headers: { "Content-Type": "multipart/form-data" },
       },
+    );
+    return response.data;
+  },
+
+  replace: async (
+    id: number,
+    data: GalleryFormData,
+  ): Promise<GalleryPhoto> => {
+    const formData = new FormData();
+    formData.append("title", data.title);
+    formData.append("category", data.category);
+    formData.append("order", String(data.order));
+    formData.append("is_featured", String(data.is_featured));
+    formData.append("is_active", String(data.is_active));
+    if (data.image instanceof File) {
+      formData.append("image", data.image);
+    }
+
+    const response = await api.put<GalleryPhoto>(
+      `${GALLERY}/${id}/`,
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } },
     );
     return response.data;
   },

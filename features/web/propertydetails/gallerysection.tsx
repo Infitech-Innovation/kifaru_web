@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { PropertyImage } from "@/types/property.types";
-import { resolveImageSrc as imageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc as imageSrc } from "@/hooks/resolveImage";
 
 export default function GallerySection({ gallery }: { gallery: PropertyImage[] }) {
   const [visibleCount, setVisibleCount] = useState(8);
@@ -26,7 +26,7 @@ export default function GallerySection({ gallery }: { gallery: PropertyImage[] }
         <div className="grid auto-rows-[230px] gap-4 md:grid-cols-4">
           {ordered.slice(0, visibleCount).map((photo, index) => (
             <div
-              key={`${imageSrc(photo.image)}-${index}`}
+              key={`${imageSrc(photo.image) ?? FALLBACK_IMAGE_SRC}-${index}`}
               className={[
                 "group relative overflow-hidden rounded-lg bg-black",
                 index === 0 ? "md:col-span-2 md:row-span-2" : "",
@@ -35,7 +35,7 @@ export default function GallerySection({ gallery }: { gallery: PropertyImage[] }
             >
               <Image
                 unoptimized
-                src={imageSrc(photo.image)}
+                src={imageSrc(photo.image) ?? FALLBACK_IMAGE_SRC}
                 alt={`${photo.category} view ${index + 1}`}
                 fill
                 sizes="(min-width: 768px) 25vw, 100vw"

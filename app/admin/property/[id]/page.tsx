@@ -5,6 +5,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   BedDouble,
   Building2,
   Edit3,
@@ -17,7 +27,6 @@ import {
   Users,
 } from "lucide-react";
 
-import { propertyDetails } from "@/data/property-details";
 import { useDeleteProperty, usePropertyDetails } from "@/hooks/useProperty";
 
 const detailTabs = ["Overview", "Pricing", "Gallery", "Contacts"] as const;
@@ -132,28 +141,61 @@ function PropertyProfileSkeleton() {
 function PropertyProfilePageContent() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<DetailTab>("Overview");
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const params = useParams();
-  const propertyId = Array.isArray(params.id) ? params.id[0] : String(params.id);
-  const propertyQuery = usePropertyDetails(propertyId);
+  const routeSlug = Array.isArray(params.id) ? params.id[0] : params.id;
+  const propertySlug = routeSlug ?? "";
+  const propertyQuery = usePropertyDetails(propertySlug);
   const deleteProperty = useDeleteProperty();
-  const property =
-    propertyQuery.data ??
-    (propertyDetails.find((item) => String(item.id) === propertyId) ||
-      propertyDetails[0]);
-  const status = property.background_image ? "active" : "pending";
-  const primaryContact = property.contacts[0];
-  const propertyCode = `KIF-${String(property.id).padStart(3, "0")}`;
-
-  async function handleDeleteProperty() {
-    const confirmed = window.confirm(`Delete ${property.name}? This action cannot be undone.`);
-    if (!confirmed) return;
-
-    await deleteProperty.mutateAsync(property.slug ?? property.id);
-    router.push("/admin/property");
-  }
+  const property = propertyQuery.data;
 
   if (propertyQuery.isLoading) {
     return <PropertyProfileSkeleton />;
+  }
+
+  if (!property) {
+    return (
+      <section className="mx-auto max-w-7xl space-y-5 pb-8">
+        <Link
+          href="/admin/property"
+          className="text-sm font-medium text-[var(--kifaru-accent)] hover:underline"
+        >
+          Back to properties
+        </Link>
+        <div
+          role="alert"
+          className="rounded-lg border border-[#e7dfd1] bg-white p-6 shadow-sm"
+        >
+          <h1 className="text-lg font-semibold text-[var(--kifaru-primary)]">
+            Unable to load property
+          </h1>
+          <p className="mt-2 text-sm text-[var(--kifaru-body)]">
+            {propertyQuery.error?.message ?? `No property was found for "${propertySlug}".`}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              void propertyQuery.refetch();
+            }}
+            className="mt-4 rounded-md border border-[#d8ccb4] px-4 py-2 text-sm font-semibold text-[var(--kifaru-accent)] hover:bg-[var(--kifaru-background)]"
+          >
+            Try again
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const loadedProperty = property;
+  const contacts = loadedProperty.contacts ?? [];
+  const pricingOptions = loadedProperty.pricing_options ?? [];
+  const propertyImages = loadedProperty.property_images ?? [];
+  const primaryContact = contacts[0];
+  const propertySlugDisplay = loadedProperty.slug || "Slug not set";
+
+  async function handleDeleteProperty() {
+    await deleteProperty.mutateAsync(loadedProperty.slug ?? loadedProperty.id);
+    router.push("/admin/property");
   }
 
   return (
@@ -177,7 +219,7 @@ function PropertyProfilePageContent() {
           <div className="min-w-0">
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold tracking-wide text-[var(--kifaru-accent)]">
-                {propertyCode}
+                {propertySlugDisplay}
               </span>
               <span className="h-1 w-1 rounded-full bg-[#d8ccb4]" />
               <span className="text-xs capitalize text-[var(--kifaru-body)]">
@@ -191,17 +233,13 @@ function PropertyProfilePageContent() {
               <span>{property.location}</span>
               <span className="text-[#d8ccb4]">/</span>
               <span>{property.country}</span>
-              <span className="ml-1 inline-flex items-center gap-2 rounded-md bg-[#eef3e8] px-2.5 py-1 text-xs font-semibold text-[var(--kifaru-nature)]">
-                <span className="h-2 w-2 rounded-full bg-[var(--kifaru-nature)]" />
-                {status === "active" ? "Active" : "Pending"}
-              </span>
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Link
-            href={`/admin/property/${property.id}/edit`}
+            href={`/admin/property/${property.slug ?? property.id}/edit`}
             className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d8ccb4] bg-white px-4 text-sm font-semibold text-[var(--kifaru-accent)] transition hover:bg-[var(--kifaru-background)]"
           >
             <Edit3 className="h-4 w-4" />
@@ -209,7 +247,7 @@ function PropertyProfilePageContent() {
           </Link>
           <button
             type="button"
-            onClick={handleDeleteProperty}
+            onClick={() => setIsDeleteDialogOpen(true)}
             disabled={deleteProperty.isPending}
             className="inline-flex h-10 items-center gap-2 rounded-md border border-[#e8c7bf] bg-white px-4 text-sm font-semibold text-[var(--kifaru-danger)] transition hover:bg-[#fff8f6] disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -283,20 +321,11 @@ function PropertyProfilePageContent() {
 
                 <InfoCard title="Property information" description="Listing identity, pricing, and stay details">
                   <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                    <Field label="Property code" value={propertyCode} />
+                    <Field label="Property slug" value={propertySlugDisplay} />
                     <Field label="Property name" value={property.name} />
                     <Field
                       label="Category"
                       value={<span className="capitalize">{property.property_category.replace(/_/g, " ")}</span>}
-                    />
-                    <Field
-                      label="Status"
-                      value={
-                        <span className="inline-flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-[var(--kifaru-nature)]" />
-                          {status === "active" ? "Active" : "Pending"}
-                        </span>
-                      }
                     />
                     <Field label="Nightly rate" value={formatCurrency(property.price)} />
                     <Field label="Minimum nights" value={property.min_nights} />
@@ -345,7 +374,7 @@ function PropertyProfilePageContent() {
                 <p className="mt-1 text-sm text-[var(--kifaru-body)]">Minimum stay: {property.min_nights} nights</p>
               </div>
               <Link
-                href={`/admin/property/${property.id}/edit`}
+                href={`/admin/property/${property.slug ?? property.id}/edit`}
                 className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-md border border-[#d8ccb4] px-4 text-sm font-semibold text-[var(--kifaru-accent)] transition hover:bg-[var(--kifaru-background)] sm:self-center"
               >
                 <Edit3 className="h-4 w-4" />
@@ -354,7 +383,7 @@ function PropertyProfilePageContent() {
             </section>
 
             <InfoCard title="Pricing options" description="Configured accommodation and stay rates">
-              {property.pricing_options.length > 0 ? (
+              {pricingOptions.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[620px] text-left text-sm">
                     <thead>
@@ -367,7 +396,7 @@ function PropertyProfilePageContent() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#f0e8da]">
-                      {property.pricing_options.map((option) => (
+                      {pricingOptions.map((option) => (
                         <tr key={option.id ?? `${option.accommodation_type}-${option.stay_type}`}>
                           <td className="py-4 pr-4 font-semibold text-[var(--kifaru-primary)]">
                             {option.accommodation_type}
@@ -397,11 +426,11 @@ function PropertyProfilePageContent() {
         {activeTab === "Gallery" ? (
           <InfoCard
             title="Property gallery"
-            description={`${property.property_images.length} images attached to this property`}
+            description={`${propertyImages.length} images attached to this property`}
           >
-            {property.property_images.length > 0 ? (
+            {propertyImages.length > 0 ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {property.property_images.map((image) => {
+                {propertyImages.map((image) => {
                   const imageUrl = imageSrc(image.image);
 
                   return (
@@ -439,7 +468,7 @@ function PropertyProfilePageContent() {
                 <p className="mt-3 text-sm font-semibold text-[var(--kifaru-primary)]">No gallery images yet</p>
                 <p className="mt-1 text-sm text-[var(--kifaru-body)]">Add photos to give guests a better view of the property.</p>
                 <Link
-                  href={`/admin/property/${property.id}/edit`}
+                  href={`/admin/property/${property.slug ?? property.id}/edit`}
                   className="mt-4 text-sm font-semibold text-[var(--kifaru-accent)] hover:underline"
                 >
                   Edit property
@@ -451,9 +480,9 @@ function PropertyProfilePageContent() {
 
         {activeTab === "Contacts" ? (
           <InfoCard title="Property contacts" description="People responsible for this property">
-            {property.contacts.length > 0 ? (
+            {contacts.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2">
-                {property.contacts.map((contact) => (
+                {contacts.map((contact) => (
                   <article
                     key={contact.id ?? contact.email}
                     className="rounded-md border border-[#eee4d3] bg-[var(--kifaru-background)] p-5"
@@ -488,6 +517,41 @@ function PropertyProfilePageContent() {
           </InfoCard>
         ) : null}
       </div>
+
+      <AlertDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={(open) => {
+          if (!open && !deleteProperty.isPending) setIsDeleteDialogOpen(false);
+        }}
+      >
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
+          <AlertDialogHeader className="gap-1 p-6 text-left">
+            <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#29382f]">
+              Delete {loadedProperty.name}?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm leading-5 text-[#758077]">
+              This will permanently delete this property and its associated data. This action cannot
+              be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="mx-0 mb-0 flex-col-reverse rounded-none border-t border-[#eff0eb] bg-[#fbfbf9] p-4 sm:flex-row">
+            <AlertDialogCancel
+              disabled={deleteProperty.isPending}
+              className="border-[#e1e4dc] text-[#526056] hover:bg-[#f1f3ee]"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteProperty.isPending}
+              onClick={() => void handleDeleteProperty()}
+              className="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600/30"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {deleteProperty.isPending ? "Deleting..." : "Delete property"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

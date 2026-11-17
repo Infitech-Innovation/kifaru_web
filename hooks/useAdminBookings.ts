@@ -5,7 +5,7 @@ import type { Booking } from "@/types/booking.types";
 export function useAdminBookings() {
   return useQuery<Booking[]>({
     queryKey: ["admin", "bookings"],
-    queryFn: ({ signal }) => bookingApi.getAll(signal),
+    queryFn: ({ signal }) => bookingApi.getAdminAll(signal),
     staleTime: 60_000,
     retry: 1,
   });

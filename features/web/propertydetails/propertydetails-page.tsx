@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useProperties, usePropertyDetails, useReviews } from "@/hooks/useProperty";
 import type { Property, PricingOption } from "@/types/property.types";
 import type { PropertyReview } from "@/types/review.types";
-import { resolveImageSrc as imageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc as imageSrc } from "@/hooks/resolveImage";
 import { formatLabel } from "./utils";
 import PropertyBookingModal from "./bookingmodal";
 import HeroCarousel from "./herosection";
@@ -101,7 +101,7 @@ function PropertyDetailsContent({
             id: property.id,
             maxGuests: property.max_guests,
             title: property.name,
-            image: imageSrc(property.background_image),
+            image: imageSrc(property.background_image) ?? FALLBACK_IMAGE_SRC,
             description: property.tagline || property.description,
           }}
           packageId={selectedPackage?.id}

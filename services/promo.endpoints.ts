@@ -45,6 +45,14 @@ export const promoApi = {
     return data;
   },
 
+  replace: async (
+    id: PromoId,
+    payload: CreatePromoCodePayload,
+  ): Promise<PromoCode> => {
+    const { data } = await api.put<PromoCode>(`/promos/${id}/`, payload);
+    return data;
+  },
+
   delete: async (id: PromoId): Promise<void> => {
     await api.delete(`/promos/${id}/`);
   },

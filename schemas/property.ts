@@ -9,6 +9,15 @@ const optionalText = z.string().trim().optional();
 const numberField = (message: string) =>
   z.coerce.number({ message }).finite(message).min(0, message);
 
+const contactSchema = z.object({
+  id: z.number().optional(),
+  name: requiredText("Contact name is required."),
+  role: requiredText("Contact role is required."),
+  email: z.string().trim().email("Enter a valid contact email."),
+  phone: requiredText("Contact phone is required."),
+  whatsapp: optionalText,
+});
+
 export const propertyFormSchema = z.object({
   name: requiredText("Property name is required."),
   slug: optionalText,
@@ -42,10 +51,7 @@ export const propertyFormSchema = z.object({
     .min(1, "Minimum nights must be at least 1."),
   terrace: numberField("Terrace size must be zero or higher."),
   wifi: optionalText,
-  contact_name: requiredText("Contact name is required."),
-  contact_email: z.string().trim().email("Enter a valid email address."),
-  contact_phone: requiredText("Contact phone is required."),
-  contact_whatsapp: optionalText,
+  contacts: z.array(contactSchema).min(1, "Add at least one property contact."),
   instant_booking: z.boolean(),
   whatsapp_enabled: z.boolean(),
 });
@@ -82,19 +88,18 @@ export function propertyFormToPayload(
     cancellation_days: values.cancellation_days,
     background_image: media?.backgroundImage ?? undefined,
     wifi_password: values.wifi ?? "",
-    property_images: (media?.galleryImages ?? []).map((image, index) => ({
-      image,
-      category: "other",
-      order: index + 1,
+    ...(media?.galleryImages !== undefined
+      ? {
+          property_images: media.galleryImages.map((image, index) => ({
+            image,
+            category: "other",
+            order: index + 1,
+          })),
+        }
+      : {}),
+    contacts: values.contacts.map((contact) => ({
+      ...contact,
+      whatsapp: contact.whatsapp ?? "",
     })),
-    contacts: [
-      {
-        name: values.contact_name,
-        role: "Property contact",
-        email: values.contact_email,
-        phone: values.contact_phone,
-        whatsapp: values.contact_whatsapp ?? "",
-      },
-    ],
   };
 }

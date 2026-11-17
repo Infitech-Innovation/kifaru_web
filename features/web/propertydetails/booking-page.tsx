@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PROPERTY_BOOKING, usePropertyBookings, usePropertyDetails } from "@/hooks/useProperty";
-import { resolveImageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc } from "@/hooks/resolveImage";
 import { bookingApi } from "@/services/booking.endpoints";
 import PropertyBookingModal, { type PropertyBookingModalProps } from "./bookingmodal";
 import { formatLabel } from "./utils";
@@ -101,7 +101,7 @@ export default function PropertyBookingPage({ slug }: {
         onConfirm={confirmBooking}
         isSubmitting={isSubmitting}
         errorMessage={errorMessage}
-        property={{ id: property.id, maxGuests: property.max_guests, title: property.name, image: resolveImageSrc(property.background_image), description: property.tagline || property.description }}
+        property={{ id: property.id, maxGuests: property.max_guests, title: property.name, image: resolveImageSrc(property.background_image) ?? FALLBACK_IMAGE_SRC, description: property.tagline || property.description }}
         packageId={selectedPackage.id}
         initialAccommodation={selectedPackage.accommodation_type}
         initialNights={Math.max(1, selectedPackage.min_nights || 1, property.min_nights || 1)}

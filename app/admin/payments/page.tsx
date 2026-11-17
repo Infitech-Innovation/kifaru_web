@@ -15,13 +15,13 @@ import {
   XCircle,
 } from "lucide-react";
 
-import { fetchPaymentsPage, PAGE_SIZE } from "@/data/payments";
 import type { Payment, PaymentMethod, PaymentStatus } from "@/types/payment.types";
 import type { AdminTransaction } from "@/types/transaction.types";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import TransactionDrawer from "@/features/admin/transaction/TransactionDrawer";
+import { useAdminPayments } from "@/hooks/useAdminPayments";
 
 type StatusFilter = "all" | PaymentStatus;
 type MethodFilter = "all" | PaymentMethod;
@@ -154,9 +154,9 @@ function TransactionsPageContent() {
   const { page, status, method, q } = parseSearch(searchParams);
   const [selected, setSelected] = useState<AdminTransaction | null>(null);
 
-  const pageData = useMemo(() => fetchPaymentsPage(page), [page]);
+  const { data: pageData, isPending, isError, refetch } = useAdminPayments(page);
   const transactions = useMemo(
-    () => pageData.results.map(toAdminTransaction),
+    () => (pageData?.results ?? []).map(toAdminTransaction),
     [pageData],
   );
 
@@ -190,15 +190,13 @@ function TransactionsPageContent() {
       .reduce((sum, p) => sum + Number(p.amount), 0);
     return {
       completed,
-      count: pageData.count,
+      count: pageData?.count ?? 0,
       pending: transactions.filter((p) => p.payment_status === "pending")
         .length,
       failed: transactions.filter((p) => p.payment_status === "failed")
         .length,
     };
-  }, [pageData.count, transactions]);
-
-  const totalPages = Math.max(1, Math.ceil(pageData.count / PAGE_SIZE));
+  }, [pageData?.count, transactions]);
 
   const updateSearch = (patch: Partial<TransactionsSearch>) => {
     router.push(
@@ -252,7 +250,7 @@ function TransactionsPageContent() {
         <SummaryCard
           icon={<Receipt className="size-4" aria-hidden />}
           label="Total transactions"
-          value={String(totals.count)}
+          value={String(totals.count ?? 0)}
         />
         <SummaryCard
           icon={<Clock className="size-4" aria-hidden />}
@@ -304,7 +302,22 @@ function TransactionsPageContent() {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((p) => (
+              {isPending ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-muted-foreground">
+                    Loading transactions…
+                  </td>
+                </tr>
+              ) : isError ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-destructive">
+                    Unable to load transactions.{" "}
+                    <button type="button" className="underline" onClick={() => refetch()}>
+                      Try again
+                    </button>
+                  </td>
+                </tr>
+              ) : filtered.map((p) => (
                 <tr
                   key={p.id}
                   onClick={() => setSelected(p)}
@@ -333,7 +346,7 @@ function TransactionsPageContent() {
                   </td>
                 </tr>
               ))}
-              {filtered.length === 0 && (
+              {!isPending && !isError && filtered.length === 0 && (
                 <tr>
                   <td
                     colSpan={6}
@@ -349,25 +362,25 @@ function TransactionsPageContent() {
 
         <footer className="flex items-center justify-between border-t border-border px-4 py-3 text-sm">
           <span className="text-muted-foreground">
-            Page {page} of {totalPages} · {pageData.count} total
+            Page {page} · {pageData?.count ?? 0} total
           </span>
           <div className="flex gap-2">
             <Link
               href={paymentsHref({ page: page - 1, status, method, q })}
-              aria-disabled={!pageData.previous}
+              aria-disabled={!pageData?.previous}
               className={cn(
                 "inline-flex items-center gap-1 rounded-md border border-input px-3 py-1.5 font-medium transition-colors hover:bg-accent",
-                !pageData.previous && "pointer-events-none opacity-40",
+                !pageData?.previous && "pointer-events-none opacity-40",
               )}
             >
               <ArrowLeft className="size-4" aria-hidden /> Prev
             </Link>
             <Link
               href={paymentsHref({ page: page + 1, status, method, q })}
-              aria-disabled={!pageData.next}
+              aria-disabled={!pageData?.next}
               className={cn(
                 "inline-flex items-center gap-1 rounded-md border border-input px-3 py-1.5 font-medium transition-colors hover:bg-accent",
-                !pageData.next && "pointer-events-none opacity-40",
+                !pageData?.next && "pointer-events-none opacity-40",
               )}
             >
               Next <ArrowRight className="size-4" aria-hidden />

@@ -19,6 +19,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useDeleteProperty, useProperties } from "@/hooks/useProperty";
 import { cn } from "@/lib/utils";
 import type { Property } from "@/types/property.types";
@@ -145,7 +155,7 @@ function PropertyCard({
     <article className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-colors duration-200 hover:border-slate-300">
       <div className="grid min-h-[240px] lg:grid-cols-[300px_minmax(0,1fr)]">
         <Link
-          href={`/admin/property/${property.id}`}
+          href={`/admin/property/${property.slug ?? property.id}`}
           className="relative block min-h-[220px] overflow-hidden bg-slate-100"
           aria-label={`View ${property.name}`}
         >
@@ -180,7 +190,7 @@ function PropertyCard({
               </div>
 
               <Link
-                href={`/admin/property/${property.id}`}
+                href={`/admin/property/${property.slug ?? property.id}`}
                 className="font-serif text-2xl font-semibold text-[var(--kifaru-primary)] transition hover:text-[var(--kifaru-accent)]"
               >
                 {property.name}
@@ -229,14 +239,14 @@ function PropertyCard({
 
             <div className="flex flex-wrap items-center gap-2">
               <Link
-                href={`/admin/property/${property.id}`}
+                href={`/admin/property/${property.slug ?? property.id}`}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50"
               >
                 <Eye className="h-3.5 w-3.5" />
                 View
               </Link>
               <Link
-                href={`/admin/property/${property.id}/edit`}
+                href={`/admin/property/${property.slug ?? property.id}/edit`}
                 className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50"
               >
                 <Edit className="h-3.5 w-3.5" />
@@ -271,6 +281,7 @@ export default function PropertyPage() {
 
   const propertiesQuery = useProperties();
   const deleteProperty = useDeleteProperty();
+  const [propertyToDelete, setPropertyToDelete] = useState<Property | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<PropertyCategoryFilter>("all");
   const properties = useMemo(
@@ -314,10 +325,15 @@ export default function PropertyPage() {
   }, [categoryFilter, properties, searchQuery]);
 
   function handleDeleteProperty(property: Property) {
-    const confirmed = window.confirm(`Delete ${property.name}? This action cannot be undone.`);
-    if (!confirmed) return;
+    setPropertyToDelete(property);
+  }
 
-    deleteProperty.mutate(property.slug ?? property.id);
+  function confirmDeleteProperty() {
+    if (!propertyToDelete) return;
+
+    deleteProperty.mutate(propertyToDelete.slug ?? propertyToDelete.id, {
+      onSuccess: () => setPropertyToDelete(null),
+    });
   }
 
   return (
@@ -439,6 +455,41 @@ export default function PropertyPage() {
           <p className="mt-2 text-sm text-slate-500">Try a different keyword or category filter.</p>
         </div>
       )}
+
+      <AlertDialog
+        open={Boolean(propertyToDelete)}
+        onOpenChange={(open) => {
+          if (!open && !deleteProperty.isPending) setPropertyToDelete(null);
+        }}
+      >
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
+          <AlertDialogHeader className="gap-1 p-6 text-left">
+            <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#29382f]">
+              Delete {propertyToDelete?.name ?? "property"}?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm leading-5 text-[#758077]">
+              This will permanently delete this property and its associated data. This action cannot
+              be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="mx-0 mb-0 flex-col-reverse rounded-none border-t border-[#eff0eb] bg-[#fbfbf9] p-4 sm:flex-row">
+            <AlertDialogCancel
+              disabled={deleteProperty.isPending}
+              className="border-[#e1e4dc] text-[#526056] hover:bg-[#f1f3ee]"
+            >
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteProperty.isPending}
+              onClick={confirmDeleteProperty}
+              className="bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-600/30"
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              {deleteProperty.isPending ? "Deleting..." : "Delete property"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

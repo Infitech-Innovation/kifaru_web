@@ -26,7 +26,11 @@ function canCancelBooking(booking: Booking) {
 }
 
 function needsPayment(booking: Booking) {
-  return booking.payment_status !== "completed" && booking.status !== "cancelled";
+  return (
+    (booking.payment_status === "pending" ||
+      booking.payment_status === "failed") &&
+    booking.status !== "cancelled"
+  );
 }
 
 function relativeLabel(booking: Booking) {
@@ -119,7 +123,9 @@ const buttonBase = "rounded-lg px-3.5 py-2 text-[12.5px] font-semibold whitespac
 
 export function BookingCard({ booking, onOpen }: BookingCardProps) {
   const status = STATUS_META[booking.status];
-  const payment = PAYMENT_META[booking.payment_status] || null;
+  const payment = booking.payment_status
+    ? PAYMENT_META[booking.payment_status]
+    : null;
   const showPayment = needsPayment(booking);
   const showCancel = canCancelBooking(booking);
 
@@ -146,8 +152,15 @@ export function BookingCard({ booking, onOpen }: BookingCardProps) {
             <span className="text-xs text-[var(--kifaru-body)]">· {booking.total_days} nights</span>
           </div>
           <div className="text-[12.5px] text-[var(--kifaru-body)]">
-            {booking.number_of_adults} adult{booking.number_of_adults === 1 ? "" : "s"}
-            {booking.number_of_children > 0 ? `, ${booking.number_of_children} child${booking.number_of_children === 1 ? "" : "ren"}` : ""}
+            {booking.number_of_adults !== undefined
+              ? `${booking.number_of_adults} adult${booking.number_of_adults === 1 ? "" : "s"}`
+              : booking.number_of_guests !== undefined
+                ? `${booking.number_of_guests} guests`
+                : "Guest count unavailable"}
+            {booking.number_of_children !== undefined &&
+            booking.number_of_children > 0
+              ? `, ${booking.number_of_children} child${booking.number_of_children === 1 ? "" : "ren"}`
+              : ""}
           </div>
         </div>
 
@@ -155,7 +168,7 @@ export function BookingCard({ booking, onOpen }: BookingCardProps) {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--kifaru-background)] px-2.5 py-1 text-[11.5px] text-[var(--kifaru-primary)]">
             <i className={"h-1.5 w-1.5 rounded-full " + statusDotClass(booking.status)} /> {status.label}
           </span>
-          {payment && (
+          {payment && booking.payment_status && (
             <span className={"inline-flex rounded-full border bg-transparent px-2.5 py-1 text-[11.5px] " + paymentBadgeClass(booking.payment_status)}>
               {payment.label}
             </span>

@@ -21,7 +21,11 @@ function paymentReference(booking: Booking) {
 }
 
 function isPayable(booking: Booking) {
-  return booking.payment_status !== "completed" && booking.status !== "cancelled";
+  return (
+    (booking.payment_status === "pending" ||
+      booking.payment_status === "failed") &&
+    booking.status !== "cancelled"
+  );
 }
 
 function isReceiptable(booking: Booking) {
@@ -29,6 +33,8 @@ function isReceiptable(booking: Booking) {
 }
 
 function PaymentRow({ booking, compact = false }: { booking: Booking; compact?: boolean }) {
+  const paymentStatus = booking.payment_status;
+
   return (
     <article className="grid grid-cols-[minmax(0,1.4fr)_minmax(130px,0.5fr)_minmax(120px,0.4fr)_auto] items-center gap-3.5 rounded-lg border border-black/10 bg-white/70 p-4 shadow-sm max-lg:grid-cols-1">
       <div>
@@ -38,9 +44,15 @@ function PaymentRow({ booking, compact = false }: { booking: Booking; compact?: 
         </p>
         <span className="font-mono text-[11.5px] text-[var(--kifaru-body)]">{paymentReference(booking)}</span>
       </div>
-      <span className={"w-fit rounded-full border px-2.5 py-1 text-[11.5px] whitespace-nowrap " + PAYMENT_STATUS_CLASS[booking.payment_status]}>
-        {PAYMENT_META[booking.payment_status].label}
-      </span>
+      {paymentStatus ? (
+        <span className={"w-fit rounded-full border px-2.5 py-1 text-[11.5px] whitespace-nowrap " + PAYMENT_STATUS_CLASS[paymentStatus]}>
+          {PAYMENT_META[paymentStatus].label}
+        </span>
+      ) : (
+        <span className="w-fit rounded-full border px-2.5 py-1 text-[11.5px] whitespace-nowrap">
+          Payment status unavailable
+        </span>
+      )}
       <span className="text-right font-mono text-sm font-bold whitespace-nowrap text-[var(--kifaru-primary)] max-lg:text-left">{formatKES(booking.total_amount)}</span>
       <div className="flex justify-end gap-2 max-lg:justify-start max-lg:flex-wrap">
         {isPayable(booking) && <button className="rounded-lg border-0 bg-[var(--kifaru-primary)] px-3 py-2 text-[12.5px] font-bold whitespace-nowrap text-white max-sm:w-full">Pay in full</button>}

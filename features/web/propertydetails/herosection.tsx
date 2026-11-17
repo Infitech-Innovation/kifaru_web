@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { MapPin } from "lucide-react";
 import type { Property } from "@/types/property.types";
-import { resolveImageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc } from "@/hooks/resolveImage";
 import Image from "next/image";
 
 interface HeroCarouselProps {
@@ -116,7 +116,7 @@ export default function HeroCarousel({ property, onBook }: HeroCarouselProps) {
             fill
             unoptimized
             sizes="100vw"
-            src={resolveImageSrc(s.image)}
+            src={resolveImageSrc(s.image) ?? FALLBACK_IMAGE_SRC}
             alt={property.name}
             className="w-full h-full object-cover"
           />

@@ -11,18 +11,26 @@ import {
   BedDouble,
   Building2,
   Check,
+  GripVertical,
   ImagePlus,
+  Mail,
   MapPin,
+  MessageCircle,
+  Phone,
+  Plus,
   Save,
   Settings2,
   ShieldCheck,
+  Sparkles,
+  Star,
   Upload,
   UserRound,
   Users,
   Wifi,
+  X,
   type LucideIcon,
 } from "lucide-react";
-import { Controller, useForm, type SubmitHandler } from "react-hook-form";
+import { Controller, useFieldArray, useForm, type SubmitHandler } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +39,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateProperty } from "@/hooks/useProperty";
+import type { Amenities, AmenityItem } from "@/types/amenity.types";
+import type { Feature, Highlight, PricingOption, PropertyImage } from "@/types/property.types";
+import {
+  ACCOMMODATION_TYPES,
+  FEATURE_TYPES,
+  GUEST_TYPES,
+  IMAGE_CATEGORIES,
+  STAY_TYPES,
+} from "@/types/category.types";
 import {
   propertyCategoryOptions,
   propertyFormToPayload,
@@ -144,23 +161,26 @@ export default function AddPropertyPage() {
       min_nights: 2,
       terrace: 0,
       wifi: "",
-      contact_name: "",
-      contact_email: "",
-      contact_phone: "",
-      contact_whatsapp: "",
+      contacts: [{ name: "", role: "Property contact", email: "", phone: "", whatsapp: "" }],
       instant_booking: true,
       whatsapp_enabled: false,
     },
   });
+  const {
+    fields: contactFields,
+    append: appendContact,
+    remove: removeContact,
+  } = useFieldArray({ control, name: "contacts" });
+  const [amenities, setAmenities] = useState<Amenities>({});
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [features, setFeatures] = useState<Feature[]>([]);
+  const [highlights, setHighlights] = useState<Highlight[]>([]);
+  const [pricingOptions, setPricingOptions] = useState<PricingOption[]>([]);
   const [backgroundImage, setBackgroundImage] = useState<File | null>(null);
-  const [galleryImages, setGalleryImages] = useState<File[]>([]);
+  const [propertyImages, setPropertyImages] = useState<PropertyImage[]>([]);
   const backgroundPreviewUrl = useMemo(
     () => (backgroundImage ? URL.createObjectURL(backgroundImage) : null),
     [backgroundImage],
-  );
-  const galleryPreviewUrls = useMemo(
-    () => galleryImages.map((file) => URL.createObjectURL(file)),
-    [galleryImages],
   );
 
   useEffect(() => {
@@ -169,20 +189,164 @@ export default function AddPropertyPage() {
     };
   }, [backgroundPreviewUrl]);
 
-  useEffect(() => {
-    return () => {
-      galleryPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [galleryPreviewUrls]);
-
   const onSubmit: SubmitHandler<PropertyFormValues> = async (values) => {
     await createProperty.mutateAsync(
-      propertyFormToPayload(values, {
-        backgroundImage,
-        galleryImages,
-      }),
+      {
+        ...propertyFormToPayload(values, {
+          backgroundImage,
+        }),
+        amenities,
+        features,
+        highlights,
+        pricing_options: pricingOptions,
+        property_images: propertyImages,
+      },
     );
     router.push("/admin/property");
+  };
+
+  const addAmenityCategory = () => {
+    const category = newCategoryName.trim();
+    if (!category || Object.prototype.hasOwnProperty.call(amenities, category)) return;
+
+    setAmenities((current) => ({ ...current, [category]: [] }));
+    setNewCategoryName("");
+  };
+
+  const removeAmenityCategory = (category: string) => {
+    setAmenities((current) => {
+      const updated = { ...current };
+      delete updated[category];
+      return updated;
+    });
+  };
+
+  const addAmenityItem = (category: string) => {
+    setAmenities((current) => ({
+      ...current,
+      [category]: [...(current[category] ?? []), { icon: "", title: "" }],
+    }));
+  };
+
+  const removeAmenityItem = (category: string, index: number) => {
+    setAmenities((current) => ({
+      ...current,
+      [category]: (current[category] ?? []).filter((_, itemIndex) => itemIndex !== index),
+    }));
+  };
+
+  const updateAmenityItem = (
+    category: string,
+    index: number,
+    field: keyof AmenityItem,
+    value: string,
+  ) => {
+    setAmenities((current) => ({
+      ...current,
+      [category]: (current[category] ?? []).map((item, itemIndex) =>
+        itemIndex === index ? { ...item, [field]: value } : item,
+      ),
+    }));
+  };
+
+  const addFeature = () => {
+    setFeatures((current) => [
+      ...current,
+      { feature_type: "outdoor", name: "", description: "", icon: "" },
+    ]);
+  };
+
+  const removeFeature = (index: number) => {
+    setFeatures((current) => current.filter((_, featureIndex) => featureIndex !== index));
+  };
+
+  const updateFeature = <K extends keyof Feature>(
+    index: number,
+    field: K,
+    value: Feature[K],
+  ) => {
+    setFeatures((current) =>
+      current.map((feature, featureIndex) =>
+        featureIndex === index ? { ...feature, [field]: value } : feature,
+      ),
+    );
+  };
+
+  const addHighlight = () => {
+    setHighlights((current) => [...current, { image: null, title: "" }]);
+  };
+
+  const removeHighlight = (index: number) => {
+    setHighlights((current) => current.filter((_, highlightIndex) => highlightIndex !== index));
+  };
+
+  const updateHighlight = <K extends keyof Highlight>(
+    index: number,
+    field: K,
+    value: Highlight[K],
+  ) => {
+    setHighlights((current) =>
+      current.map((highlight, highlightIndex) =>
+        highlightIndex === index ? { ...highlight, [field]: value } : highlight,
+      ),
+    );
+  };
+
+  const addPropertyImage = () => {
+    setPropertyImages((current) => {
+      const order = current.length ? Math.max(...current.map((image) => image.order)) + 1 : 1;
+      return [...current, { image: null, category: "bedroom", order }];
+    });
+  };
+
+  const removePropertyImage = (index: number) => {
+    setPropertyImages((current) => current.filter((_, imageIndex) => imageIndex !== index));
+  };
+
+  const updatePropertyImage = <K extends keyof PropertyImage>(
+    index: number,
+    field: K,
+    value: PropertyImage[K],
+  ) => {
+    setPropertyImages((current) =>
+      current.map((image, imageIndex) =>
+        imageIndex === index ? { ...image, [field]: value } : image,
+      ),
+    );
+  };
+
+  const addPricingOption = () => {
+    setPricingOptions((current) => [
+      ...current,
+      {
+        accommodation_type: "master_bedroom",
+        guest_type: "international",
+        stay_type: "short_term",
+        number_of_guests: 2,
+        min_nights: 1,
+        max_nights: 30,
+        price_per_night: "",
+        weekly_price: "",
+        includes_breakfast: false,
+        includes_fullboard: false,
+      },
+    ]);
+  };
+
+  const removePricingOption = (index: number) => {
+    setPricingOptions((current) => current.filter((_, optionIndex) => optionIndex !== index));
+  };
+
+  const updatePricingOption = <K extends keyof PricingOption>(
+    index: number,
+    field: K,
+    value: PricingOption[K],
+  ) => {
+    setPricingOptions((current) =>
+      current.map((option, optionIndex) =>
+        optionIndex === index ? { ...option, [field]: value } : option,
+      ),
+    );
   };
 
   return (
@@ -241,15 +405,6 @@ export default function AddPropertyPage() {
                     />
                   </Field>
                 </div>
-                <Field label="URL slug" htmlFor="property-slug" hint="Optional. Used in the property URL." error={errors.slug?.message}>
-                  <Input
-                    id="property-slug"
-                    className={inputClass}
-                    placeholder="ocean-kifaru-villa"
-                    aria-invalid={Boolean(errors.slug)}
-                    {...register("slug")}
-                  />
-                </Field>
                 <Field label="Category" error={errors.category?.message}>
                   <Controller
                     control={control}
@@ -268,15 +423,6 @@ export default function AddPropertyPage() {
                         </SelectContent>
                       </Select>
                     )}
-                  />
-                </Field>
-                <Field label="Tagline" htmlFor="tagline" hint="A short line shown with the listing." error={errors.tagline?.message}>
-                  <Input
-                    id="tagline"
-                    className={inputClass}
-                    placeholder="A quiet coastal retreat"
-                    aria-invalid={Boolean(errors.tagline)}
-                    {...register("tagline")}
                   />
                 </Field>
                 <Field label="Listing status" error={errors.status?.message}>
@@ -299,6 +445,18 @@ export default function AddPropertyPage() {
                     )}
                   />
                 </Field>
+                <div className="sm:col-span-2">
+                  <Field label="Tagline" htmlFor="tagline" hint="A short line shown with the listing." error={errors.tagline?.message}>
+                    <Input
+                      id="tagline"
+                      className={inputClass}
+                      placeholder="A quiet coastal retreat"
+                      aria-invalid={Boolean(errors.tagline)}
+                      {...register("tagline")}
+                    />
+                  </Field>
+                </div>
+
                 <div className="sm:col-span-2">
                   <Field label="Description" htmlFor="description" error={errors.description?.message}>
                     <Textarea
@@ -380,11 +538,283 @@ export default function AddPropertyPage() {
             </FormSection>
 
             <FormSection
+              title="Amenities"
+              description="Add the amenities available at this property."
+              icon={Sparkles}
+            >
+              <div className="space-y-5">
+                {Object.entries(amenities).map(([category, items], categoryIndex) => (
+                  <div key={category} className="rounded-md border border-slate-200 bg-slate-50/50 p-4">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <h3 className="text-sm font-semibold capitalize text-slate-900">{category}</h3>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove ${category} category`}
+                        onClick={() => removeAmenityCategory(category)}
+                        className="text-slate-500 hover:text-red-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="space-y-3">
+                      {items.map((item, index) => {
+                        const fieldId = `amenity-${categoryIndex}-${index}`;
+
+                        return (
+                          <div key={`${category}-${index}`} className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
+                            <Field label="Icon" htmlFor={`${fieldId}-icon`}>
+                              <Input
+                                id={`${fieldId}-icon`}
+                                className={inputClass}
+                                placeholder="e.g. kitchen"
+                                value={item.icon}
+                                onChange={(event) =>
+                                  updateAmenityItem(category, index, "icon", event.target.value)
+                                }
+                              />
+                            </Field>
+                            <Field label="Title" htmlFor={`${fieldId}-title`}>
+                              <Input
+                                id={`${fieldId}-title`}
+                                className={inputClass}
+                                placeholder="e.g. Equipped kitchen"
+                                value={item.title}
+                                onChange={(event) =>
+                                  updateAmenityItem(category, index, "title", event.target.value)
+                                }
+                              />
+                            </Field>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`Remove amenity ${item.title || index + 1}`}
+                              onClick={() => removeAmenityItem(category, index)}
+                              className="mb-0.5 text-slate-500 hover:text-red-600"
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => addAmenityItem(category)}
+                      className="mt-4 w-full border-dashed border-slate-300 bg-white"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add item
+                    </Button>
+                  </div>
+                ))}
+
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    aria-label="New amenity category name"
+                    className={inputClass}
+                    placeholder="New category name"
+                    value={newCategoryName}
+                    onChange={(event) => setNewCategoryName(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        addAmenityCategory();
+                      }
+                    }}
+                  />
+                  <Button type="button" onClick={addAmenityCategory} className="shrink-0">
+                    <Plus className="h-4 w-4" />
+                    Add category
+                  </Button>
+                </div>
+              </div>
+            </FormSection>
+
+            <FormSection
+              title="Property features"
+              description="Highlight unique features and selling points of this property."
+              icon={Sparkles}
+            >
+              <div className="space-y-4">
+                {features.map((feature, index) => (
+                  <div
+                    key={index}
+                    className="rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:p-5"
+                  >
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <h3 className="text-sm font-semibold text-slate-900">Feature {index + 1}</h3>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove feature ${index + 1}`}
+                        onClick={() => removeFeature(index)}
+                        className="text-slate-500 hover:text-red-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div className="grid gap-4 md:grid-cols-3">
+                        <Field label="Feature type" htmlFor={`feature-type-${index}`}>
+                          <Select
+                            value={feature.feature_type}
+                            onValueChange={(value) => {
+                              const selectedType = FEATURE_TYPES.find((type) => type.value === value);
+                              if (selectedType) {
+                                updateFeature(index, "feature_type", selectedType.value);
+                              }
+                            }}
+                          >
+                            <SelectTrigger
+                              id={`feature-type-${index}`}
+                              className={selectTriggerClass}
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {FEATURE_TYPES.map((type) => (
+                                <SelectItem key={type.value} value={type.value}>
+                                  {type.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                        <Field label="Name" htmlFor={`feature-name-${index}`}>
+                          <Input
+                            id={`feature-name-${index}`}
+                            className={inputClass}
+                            placeholder="e.g. Infinity Pool"
+                            value={feature.name}
+                            onChange={(event) =>
+                              updateFeature(index, "name", event.target.value)
+                            }
+                          />
+                        </Field>
+                        <Field label="Icon (optional)" htmlFor={`feature-icon-${index}`}>
+                          <div className="relative">
+                            <Sparkles className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                            <Input
+                              id={`feature-icon-${index}`}
+                              className={`${inputClass} pl-10`}
+                              placeholder="Icon name or URL"
+                              value={feature.icon}
+                              onChange={(event) =>
+                                updateFeature(index, "icon", event.target.value)
+                              }
+                            />
+                          </div>
+                        </Field>
+                      </div>
+
+                      <Field label="Description" htmlFor={`feature-description-${index}`}>
+                        <Textarea
+                          id={`feature-description-${index}`}
+                          className={`${textareaClass} min-h-20 resize-none`}
+                          placeholder="Describe this feature..."
+                          value={feature.description}
+                          onChange={(event) =>
+                            updateFeature(index, "description", event.target.value)
+                          }
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                ))}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={addFeature}
+                  className="w-full border-dashed border-slate-300 bg-white"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add feature
+                </Button>
+              </div>
+            </FormSection>
+
+            <FormSection
+              title="Property highlights"
+              description="Add key selling points and optional images for your property."
+              icon={Star}
+            >
+              <div className="space-y-4">
+                {highlights.map((highlight, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-col gap-4 rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:flex-row sm:items-end"
+                  >
+                    <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 sm:flex">
+                      <Star className="h-4 w-4" />
+                    </span>
+                    <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2">
+                      <Field label="Highlight" htmlFor={`highlight-${index}`}>
+                        <Input
+                          id={`highlight-${index}`}
+                          className={inputClass}
+                          placeholder="e.g. Ocean views from every room"
+                          value={highlight.title}
+                          onChange={(event) =>
+                            updateHighlight(index, "title", event.target.value)
+                          }
+                        />
+                      </Field>
+                      <Field
+                        label="Image (optional)"
+                        htmlFor={`highlight-image-${index}`}
+                        hint={highlight.image instanceof File ? highlight.image.name : "No image selected"}
+                      >
+                        <Input
+                          id={`highlight-image-${index}`}
+                          type="file"
+                          accept="image/*"
+                          className="h-auto min-h-11 cursor-pointer rounded-md border-dashed border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold"
+                          onChange={(event) =>
+                            updateHighlight(index, "image", event.target.files?.[0] ?? null)
+                          }
+                        />
+                      </Field>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove highlight ${index + 1}`}
+                      onClick={() => removeHighlight(index)}
+                      className="self-end text-slate-500 hover:text-red-600 sm:self-center"
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={addHighlight}
+                  className="w-full border-dashed border-slate-300 bg-white"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add highlight
+                </Button>
+              </div>
+            </FormSection>
+
+            <FormSection
               title="Property photos"
               description="Choose a cover image and add photos for the property gallery."
               icon={ImagePlus}
             >
-              <div className="grid gap-6 lg:grid-cols-2">
+              <div className="grid gap-6">
                 <Field label="Cover image" htmlFor="background-image" hint="Select the main image used for the listing.">
                   <Input
                     id="background-image"
@@ -419,49 +849,346 @@ export default function AddPropertyPage() {
                   )}
                 </Field>
 
-                <Field
-                  label="Gallery images"
-                  htmlFor="property-images"
-                  hint={galleryImages.length ? `${galleryImages.length} selected` : "You can select multiple images."}
-                >
-                  <Input
-                    id="property-images"
-                    name="property_images"
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="h-auto min-h-11 cursor-pointer rounded-md border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold"
-                    onChange={(event) => setGalleryImages(Array.from(event.target.files ?? []))}
-                  />
-                  {galleryImages.length ? (
-                    <div className="grid grid-cols-2 gap-3">
-                      {galleryImages.map((file, index) => (
-                        <div
-                          key={`${file.name}-${file.lastModified}`}
-                          className="overflow-hidden rounded-md border border-slate-200 bg-white"
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-sm font-semibold text-slate-800">Gallery images</h3>
+                    <p className="text-xs text-slate-500">
+                      {propertyImages.length} {propertyImages.length === 1 ? "image" : "images"}
+                    </p>
+                  </div>
+
+                  {propertyImages.map((image, index) => (
+                    <div
+                      key={index}
+                      className="group relative rounded-md border border-slate-200 bg-slate-50/70 p-4"
+                    >
+                      <GripVertical className="absolute left-2 top-5 h-4 w-4 text-slate-400" />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove gallery image ${index + 1}`}
+                        onClick={() => removePropertyImage(index)}
+                        className="absolute right-2 top-2 text-slate-500 hover:text-red-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+
+                      <div className="space-y-4 pl-5 pr-8">
+                        <Field
+                          label="Image"
+                          htmlFor={`property-image-${index}`}
+                          hint={image.image instanceof File ? image.image.name : "No image selected"}
                         >
-                          <div className="relative aspect-[4/3] bg-slate-100">
-                            <Image
-                              src={galleryPreviewUrls[index]}
-                              alt={`Gallery preview ${index + 1}: ${file.name}`}
-                              fill
-                              sizes="(min-width: 1024px) 20vw, 50vw"
-                              className="object-cover"
-                              unoptimized
+                          <Input
+                            id={`property-image-${index}`}
+                            type="file"
+                            accept="image/*"
+                            className="h-auto min-h-11 cursor-pointer rounded-md border-dashed border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold"
+                            onChange={(event) =>
+                              updatePropertyImage(index, "image", event.target.files?.[0] ?? null)
+                            }
+                          />
+                        </Field>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field label="Category" htmlFor={`property-image-category-${index}`}>
+                            <Select
+                              value={image.category}
+                              onValueChange={(value) => {
+                                const category = IMAGE_CATEGORIES.find((item) => item.value === value);
+                                if (category) {
+                                  updatePropertyImage(index, "category", category.value);
+                                }
+                              }}
+                            >
+                              <SelectTrigger
+                                id={`property-image-category-${index}`}
+                                className={selectTriggerClass}
+                              >
+                                <SelectValue placeholder="Select category" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {IMAGE_CATEGORIES.map((category) => (
+                                  <SelectItem key={category.value} value={category.value}>
+                                    {category.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </Field>
+                          <Field label="Order" htmlFor={`property-image-order-${index}`}>
+                            <Input
+                              id={`property-image-order-${index}`}
+                              type="number"
+                              min={1}
+                              className={inputClass}
+                              value={image.order}
+                              onChange={(event) =>
+                                updatePropertyImage(
+                                  index,
+                                  "order",
+                                  Math.max(1, Number.parseInt(event.target.value, 10) || 1),
+                                )
+                              }
+                            />
+                          </Field>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={addPropertyImage}
+                    className="w-full border-dashed border-slate-300 bg-white"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add image
+                  </Button>
+                </div>
+              </div>
+            </FormSection>
+
+            <FormSection
+              title="Pricing options"
+              description="Configure rates for different accommodation types, guest categories, and stay lengths."
+              icon={Banknote}
+            >
+              <div className="space-y-5">
+                {pricingOptions.map((option, index) => (
+                  <div
+                    key={index}
+                    className="rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:p-5"
+                  >
+                    <div className="mb-5 flex items-center justify-between gap-3">
+                      <span className="rounded-md bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
+                        Option {index + 1}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Remove pricing option ${index + 1}`}
+                        onClick={() => removePricingOption(index)}
+                        className="text-slate-500 hover:text-red-600"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="space-y-5">
+                      <div className="grid gap-4 md:grid-cols-3">
+                        <Field label="Accommodation type" htmlFor={`pricing-accommodation-${index}`}>
+                          <Select
+                            value={option.accommodation_type}
+                            onValueChange={(value) => {
+                              const accommodationType = ACCOMMODATION_TYPES.find(
+                                (type) => type.value === value,
+                              );
+                              if (accommodationType) {
+                                updatePricingOption(
+                                  index,
+                                  "accommodation_type",
+                                  accommodationType.value,
+                                );
+                              }
+                            }}
+                          >
+                            <SelectTrigger
+                              id={`pricing-accommodation-${index}`}
+                              className={selectTriggerClass}
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {ACCOMMODATION_TYPES.map((type) => (
+                                <SelectItem key={type.value} value={type.value}>
+                                  {type.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                        <Field label="Guest type" htmlFor={`pricing-guest-${index}`}>
+                          <Select
+                            value={option.guest_type}
+                            onValueChange={(value) => {
+                              const guestType = GUEST_TYPES.find((type) => type.value === value);
+                              if (guestType) updatePricingOption(index, "guest_type", guestType.value);
+                            }}
+                          >
+                            <SelectTrigger
+                              id={`pricing-guest-${index}`}
+                              className={selectTriggerClass}
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {GUEST_TYPES.map((type) => (
+                                <SelectItem key={type.value} value={type.value}>
+                                  {type.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                        <Field label="Stay type" htmlFor={`pricing-stay-${index}`}>
+                          <Select
+                            value={option.stay_type}
+                            onValueChange={(value) => {
+                              const stayType = STAY_TYPES.find((type) => type.value === value);
+                              if (stayType) updatePricingOption(index, "stay_type", stayType.value);
+                            }}
+                          >
+                            <SelectTrigger
+                              id={`pricing-stay-${index}`}
+                              className={selectTriggerClass}
+                            >
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {STAY_TYPES.map((type) => (
+                                <SelectItem key={type.value} value={type.value}>
+                                  {type.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </Field>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                        <Field label="Guests" htmlFor={`pricing-guests-${index}`}>
+                          <Input
+                            id={`pricing-guests-${index}`}
+                            type="number"
+                            min={1}
+                            className={inputClass}
+                            value={option.number_of_guests}
+                            onChange={(event) =>
+                              updatePricingOption(
+                                index,
+                                "number_of_guests",
+                                Math.max(1, Number.parseInt(event.target.value, 10) || 1),
+                              )
+                            }
+                          />
+                        </Field>
+                        <Field label="Minimum nights" htmlFor={`pricing-min-nights-${index}`}>
+                          <Input
+                            id={`pricing-min-nights-${index}`}
+                            type="number"
+                            min={1}
+                            className={inputClass}
+                            value={option.min_nights}
+                            onChange={(event) =>
+                              updatePricingOption(
+                                index,
+                                "min_nights",
+                                Math.max(1, Number.parseInt(event.target.value, 10) || 1),
+                              )
+                            }
+                          />
+                        </Field>
+                        <Field label="Maximum nights" htmlFor={`pricing-max-nights-${index}`}>
+                          <Input
+                            id={`pricing-max-nights-${index}`}
+                            type="number"
+                            min={1}
+                            className={inputClass}
+                            value={option.max_nights}
+                            onChange={(event) =>
+                              updatePricingOption(
+                                index,
+                                "max_nights",
+                                Math.max(1, Number.parseInt(event.target.value, 10) || 1),
+                              )
+                            }
+                          />
+                        </Field>
+                        <Field label="Nightly price (EUR)" htmlFor={`pricing-nightly-${index}`}>
+                          <div className="relative">
+                            <Banknote className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                            <Input
+                              id={`pricing-nightly-${index}`}
+                              type="number"
+                              min={0}
+                              step="any"
+                              className={`${inputClass} pl-10`}
+                              placeholder="0.00"
+                              value={option.price_per_night ?? ""}
+                              onChange={(event) =>
+                                updatePricingOption(index, "price_per_night", event.target.value)
+                              }
                             />
                           </div>
-                          <p className="truncate px-2.5 py-2 text-[11px] text-slate-600">{file.name}</p>
+                        </Field>
+                      </div>
+
+                      <div className="grid gap-4 md:grid-cols-3">
+                        <Field label="Weekly price (EUR)" htmlFor={`pricing-weekly-${index}`}>
+                          <div className="relative">
+                            <Banknote className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                            <Input
+                              id={`pricing-weekly-${index}`}
+                              type="number"
+                              min={0}
+                              step="any"
+                              className={`${inputClass} pl-10`}
+                              placeholder="0.00"
+                              value={option.weekly_price ?? ""}
+                              onChange={(event) =>
+                                updatePricingOption(index, "weekly_price", event.target.value)
+                              }
+                            />
+                          </div>
+                        </Field>
+                        <div className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3">
+                          <Label
+                            htmlFor={`pricing-breakfast-${index}`}
+                            className="text-sm text-slate-700"
+                          >
+                            Includes breakfast
+                          </Label>
+                          <Switch
+                            id={`pricing-breakfast-${index}`}
+                            checked={option.includes_breakfast}
+                            onCheckedChange={(checked) =>
+                              updatePricingOption(index, "includes_breakfast", checked)
+                            }
+                          />
                         </div>
-                      ))}
+                        <div className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3">
+                          <Label
+                            htmlFor={`pricing-fullboard-${index}`}
+                            className="text-sm text-slate-700"
+                          >
+                            Full board
+                          </Label>
+                          <Switch
+                            id={`pricing-fullboard-${index}`}
+                            checked={option.includes_fullboard}
+                            onCheckedChange={(checked) =>
+                              updatePricingOption(index, "includes_fullboard", checked)
+                            }
+                          />
+                        </div>
+                      </div>
                     </div>
-                  ) : (
-                    <div className="flex min-h-32 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50/70 px-4 text-center">
-                      <ImagePlus className="mb-2 h-5 w-5 text-slate-400" />
-                      <p className="text-xs font-medium text-slate-600">Gallery is empty</p>
-                      <p className="mt-1 text-[11px] text-slate-400">Selected images will appear here</p>
-                    </div>
-                  )}
-                </Field>
+                  </div>
+                ))}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={addPricingOption}
+                  className="w-full border-dashed border-slate-300 bg-white"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add pricing option
+                </Button>
               </div>
             </FormSection>
 
@@ -470,46 +1197,134 @@ export default function AddPropertyPage() {
               description="Contact details for reservations and guest questions."
               icon={UserRound}
             >
-              <div className={fieldGridClass}>
-                <Field label="Contact name" htmlFor="contact-name" error={errors.contact_name?.message}>
-                  <Input
-                    id="contact-name"
-                    className={inputClass}
-                    placeholder="Kifaru Guest Desk"
-                    aria-invalid={Boolean(errors.contact_name)}
-                    {...register("contact_name")}
-                  />
-                </Field>
-                <Field label="Contact email" htmlFor="contact-email" error={errors.contact_email?.message}>
-                  <Input
-                    id="contact-email"
-                    type="email"
-                    className={inputClass}
-                    placeholder="hello@kifaru.com"
-                    aria-invalid={Boolean(errors.contact_email)}
-                    {...register("contact_email")}
-                  />
-                </Field>
-                <Field label="Phone number" htmlFor="contact-phone" error={errors.contact_phone?.message}>
-                  <Input
-                    id="contact-phone"
-                    type="tel"
-                    className={inputClass}
-                    placeholder="+254 700 000 000"
-                    aria-invalid={Boolean(errors.contact_phone)}
-                    {...register("contact_phone")}
-                  />
-                </Field>
-                <Field label="WhatsApp number" htmlFor="contact-whatsapp" error={errors.contact_whatsapp?.message}>
-                  <Input
-                    id="contact-whatsapp"
-                    type="tel"
-                    className={inputClass}
-                    placeholder="+254 700 000 000"
-                    aria-invalid={Boolean(errors.contact_whatsapp)}
-                    {...register("contact_whatsapp")}
-                  />
-                </Field>
+              <div className="space-y-4">
+                {contactFields.map((contact, index) => {
+                  const contactErrors = errors.contacts?.[index];
+
+                  return (
+                    <div
+                      key={contact.id}
+                      className="group relative rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:p-5"
+                    >
+                      <div className="mb-4 flex items-center justify-between gap-3">
+                        <h3 className="text-sm font-semibold text-slate-900">
+                          Contact {index + 1}
+                        </h3>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Remove contact ${index + 1}`}
+                          onClick={() => removeContact(index)}
+                          className="text-slate-500 hover:text-red-600"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <Field
+                            label="Full name"
+                            htmlFor={`contact-name-${index}`}
+                            error={contactErrors?.name?.message}
+                          >
+                            <div className="relative">
+                              <UserRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                              <Input
+                                id={`contact-name-${index}`}
+                                className={`${inputClass} pl-10`}
+                                placeholder="e.g. Kifaru Guest Desk"
+                                aria-invalid={Boolean(contactErrors?.name)}
+                                {...register(`contacts.${index}.name`)}
+                              />
+                            </div>
+                          </Field>
+                          <Field
+                            label="Role"
+                            htmlFor={`contact-role-${index}`}
+                            error={contactErrors?.role?.message}
+                          >
+                            <Input
+                              id={`contact-role-${index}`}
+                              className={inputClass}
+                              placeholder="e.g. Property Manager"
+                              aria-invalid={Boolean(contactErrors?.role)}
+                              {...register(`contacts.${index}.role`)}
+                            />
+                          </Field>
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-3">
+                          <Field
+                            label="Email"
+                            htmlFor={`contact-email-${index}`}
+                            error={contactErrors?.email?.message}
+                          >
+                            <div className="relative">
+                              <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                              <Input
+                                id={`contact-email-${index}`}
+                                type="email"
+                                className={`${inputClass} pl-10`}
+                                placeholder="hello@example.com"
+                                aria-invalid={Boolean(contactErrors?.email)}
+                                {...register(`contacts.${index}.email`)}
+                              />
+                            </div>
+                          </Field>
+                          <Field
+                            label="Phone"
+                            htmlFor={`contact-phone-${index}`}
+                            error={contactErrors?.phone?.message}
+                          >
+                            <div className="relative">
+                              <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                              <Input
+                                id={`contact-phone-${index}`}
+                                type="tel"
+                                className={`${inputClass} pl-10`}
+                                placeholder="+254 700 000 000"
+                                aria-invalid={Boolean(contactErrors?.phone)}
+                                {...register(`contacts.${index}.phone`)}
+                              />
+                            </div>
+                          </Field>
+                          <Field
+                            label="WhatsApp"
+                            htmlFor={`contact-whatsapp-${index}`}
+                            error={contactErrors?.whatsapp?.message}
+                          >
+                            <div className="relative">
+                              <MessageCircle className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                              <Input
+                                id={`contact-whatsapp-${index}`}
+                                type="tel"
+                                className={`${inputClass} pl-10`}
+                                placeholder="+254 700 000 000"
+                                aria-invalid={Boolean(contactErrors?.whatsapp)}
+                                {...register(`contacts.${index}.whatsapp`)}
+                              />
+                            </div>
+                          </Field>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                <FieldError message={errors.contacts?.message ?? errors.contacts?.root?.message} />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() =>
+                    appendContact({ name: "", role: "", email: "", phone: "", whatsapp: "" })
+                  }
+                  className="w-full border-dashed border-slate-300 bg-white"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add contact
+                </Button>
               </div>
             </FormSection>
           </div>

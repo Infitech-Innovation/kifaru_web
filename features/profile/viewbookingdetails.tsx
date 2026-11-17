@@ -61,7 +61,11 @@ function canCancelBooking(booking: Booking) {
 }
 
 function needsPayment(booking: Booking) {
-  return booking.payment_status !== "completed" && booking.status !== "cancelled";
+  return (
+    (booking.payment_status === "pending" ||
+      booking.payment_status === "failed") &&
+    booking.status !== "cancelled"
+  );
 }
 
 function isFullyPaid(booking: Booking) {
@@ -103,7 +107,9 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest" 
   const [notes, setNotes] = useState("");
   const isAdmin = context === "admin";
   const status = STATUS_META[booking.status];
-  const payment = PAYMENT_META[booking.payment_status] || null;
+  const payment = booking.payment_status
+    ? PAYMENT_META[booking.payment_status]
+    : null;
   const showPayment = needsPayment(booking);
   const showCancel = canCancelBooking(booking);
   const showReceipt = isFullyPaid(booking) && !showCancel;
@@ -137,7 +143,7 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest" 
                 <h2 className="m-0 font-serif text-2xl font-medium text-[var(--kifaru-primary)]">{booking.property_name}</h2>
                 {isAdmin ? (
                   <p className="mt-2 text-sm text-[var(--kifaru-body)]">
-                    {booking.full_name} - <span className="font-mono">{booking.booking_reference}</span>
+                    {booking.full_name || "Guest details unavailable"} - <span className="font-mono">{booking.booking_reference}</span>
                   </p>
                 ) : null}
               </div>
@@ -145,7 +151,7 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest" 
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--kifaru-background)] px-2.5 py-1 text-[11.5px] text-[var(--kifaru-primary)]">
                   <i className={"h-1.5 w-1.5 rounded-full " + statusDotClass(booking.status)} /> {status.label}
                 </span>
-                {payment && (
+                {payment && booking.payment_status && (
                   <span className={"rounded-full border bg-transparent px-2.5 py-1 text-[11.5px] " + paymentBadgeClass(booking.payment_status)}>
                     {payment.label}
                   </span>
@@ -189,13 +195,20 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest" 
         <div className="flex flex-col gap-5">
           <section className={`${panelClass} ${!isAdmin ? "flex-1" : ""}`}>
             <p className="mb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">Guest</p>
-            <h3 className="mb-5 font-serif text-xl font-medium text-[var(--kifaru-primary)]">{booking.full_name}</h3>
+            <h3 className="mb-5 font-serif text-xl font-medium text-[var(--kifaru-primary)]">{booking.full_name || "Guest details unavailable"}</h3>
             <div className="flex flex-col">
-              <DetailRow label="Email"><span className="text-[var(--kifaru-accent)]">{booking.email}</span></DetailRow>
-              <DetailRow label="Phone"><span className="text-[var(--kifaru-accent)]">{booking.phone}</span></DetailRow>
+              <DetailRow label="Email"><span className="text-[var(--kifaru-accent)]">{booking.email || "—"}</span></DetailRow>
+              <DetailRow label="Phone"><span className="text-[var(--kifaru-accent)]">{booking.phone || "—"}</span></DetailRow>
               <DetailRow label="Guests">
-                {booking.number_of_adults} adult{booking.number_of_adults === 1 ? "" : "s"}
-                {booking.number_of_children > 0 ? `, ${booking.number_of_children} child${booking.number_of_children === 1 ? "" : "ren"}` : ""}
+                {booking.number_of_adults !== undefined
+                  ? `${booking.number_of_adults} adult${booking.number_of_adults === 1 ? "" : "s"}`
+                  : booking.number_of_guests !== undefined
+                    ? `${booking.number_of_guests} guests`
+                    : "Guest count unavailable"}
+                {booking.number_of_children !== undefined &&
+                booking.number_of_children > 0
+                  ? `, ${booking.number_of_children} child${booking.number_of_children === 1 ? "" : "ren"}`
+                  : ""}
               </DetailRow>
               <DetailRow label="Type">{GUEST_TYPE_LABEL[booking.guest_type] || booking.guest_type}</DetailRow>
               {extras.length > 0 && <DetailRow label="Extras">{extras.join(" - ")}</DetailRow>}

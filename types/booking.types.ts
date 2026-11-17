@@ -68,6 +68,10 @@ export interface Booking {
   full_name?: string;
   email?: string;
   phone?: string;
+  id_passport_number?: string;
+  dog_included?: boolean;
+  jacuzzi_reservation?: boolean;
+  special_requests?: string;
   created_at: string;
 }
 

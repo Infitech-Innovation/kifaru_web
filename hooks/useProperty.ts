@@ -102,6 +102,29 @@ export function useDeleteProperty() {
   });
 }
 
+export function useDeletePropertyContact() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      propertySlug,
+      contactId,
+    }: {
+      propertySlug: string | number;
+      contactId: number;
+    }) => propertyApi.deleteContact(propertySlug, contactId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PROPERTY_QUERY_KEY, exact: true });
+      toast.success("Property contact deleted successfully!");
+    },
+    onError: (error: Error) => {
+      toast.error("Failed to delete property contact", {
+        description: error.message || "Please try again later.",
+      });
+    },
+  });
+}
+
 // Query hook to fetch all booked dates
 export const usePropertyBookings = (propertyId: number | string) => {
   return useQuery({

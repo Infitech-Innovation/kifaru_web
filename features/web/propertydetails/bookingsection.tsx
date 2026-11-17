@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarCheck, Mail, MessageCircle, Phone } from "lucide-react";
 import type { Property } from "@/types/property.types";
-import { resolveImageSrc as imageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc as imageSrc } from "@/hooks/resolveImage";
 
 export default function BookingSection({ property }: { property: Property }) {
   const contact = property.contacts?.[0];
@@ -14,7 +14,7 @@ export default function BookingSection({ property }: { property: Property }) {
     <section className="relative overflow-hidden px-4 py-20 md:py-28">
       <Image
                 unoptimized
-        src={imageSrc(property.background_image)}
+        src={imageSrc(property.background_image) ?? FALLBACK_IMAGE_SRC}
         alt={property.name}
         fill
         sizes="100vw"

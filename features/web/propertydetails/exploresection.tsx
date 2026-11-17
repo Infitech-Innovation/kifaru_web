@@ -3,7 +3,7 @@
 import { MapPin, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
 import type { Property } from "@/types/property.types";
-import { resolveImageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc } from "@/hooks/resolveImage";
 import { useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -94,7 +94,7 @@ const ExploreMore = ({ properties, currentPropertyId }: ExploreMoreProps) => {
                     fill
                     unoptimized
                     sizes="(min-width: 1024px) 300px, (min-width: 768px) 280px, (min-width: 640px) 270px, 260px"
-                    src={resolveImageSrc(p.background_image)}
+                    src={resolveImageSrc(p.background_image) ?? FALLBACK_IMAGE_SRC}
                     alt={p.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"

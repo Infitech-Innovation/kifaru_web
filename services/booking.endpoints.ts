@@ -14,12 +14,12 @@ import type {
 } from "@/types/payment.types";
 import { api } from "@/lib/axios";
 const BOOKINGS = "/bookings";
+const ADMIN_BOOKINGS = "/admin/bookings";
 const MY_BOOKINGS = "/bookings/my-bookings";
 const CALCULATE_PRICE = "/bookings/calculate-price";
 
 export const bookingApi = {
-
-   // PRICE CALCULATION (GET)
+  // PRICE CALCULATION (GET)
   calculatePrice: async (
     params: BookingPriceQuery,
     signal?: AbortSignal,
@@ -31,7 +31,7 @@ export const bookingApi = {
     return response.data;
   },
 
-   // BOOKINGS CRUD
+  // BOOKINGS CRUD
   create: async (data: BookingPayload): Promise<BookingResponse> => {
     const response = await api.post<BookingResponse>(`${BOOKINGS}/`, data);
     return response.data;
@@ -45,8 +45,32 @@ export const bookingApi = {
     return response.data.results;
   },
 
-  getById: async (id: number): Promise<BookingPayload> => {
-    const response = await api.get<BookingPayload>(`${BOOKINGS}/${id}/`);
+  getAdminAll: async (signal?: AbortSignal): Promise<Booking[]> => {
+    const response = await api.get<BookingPaginatedResponse<Booking>>(
+      `${ADMIN_BOOKINGS}/`,
+      { signal },
+    );
+    return response.data.results;
+  },
+
+  getById: async (id: number): Promise<Booking> => {
+    const response = await api.get<Booking>(`${BOOKINGS}/${id}/`);
+    return response.data;
+  },
+
+  replace: async (
+    id: number,
+    payload: BookingPayload,
+  ): Promise<Booking> => {
+    const response = await api.put<Booking>(`${BOOKINGS}/${id}/`, payload);
+    return response.data;
+  },
+
+  update: async (
+    id: number,
+    payload: Partial<BookingPayload>,
+  ): Promise<Booking> => {
+    const response = await api.patch<Booking>(`${BOOKINGS}/${id}/`, payload);
     return response.data;
   },
 
@@ -68,7 +92,7 @@ export const bookingApi = {
 
 // Payment Api
 export const paymentApi = {
-  //initialize payment
+  // This route is retained for the existing checkout flow; it is not in the supplied API route list.
   initialize: async (
     payload: InitializePaymentPayload,
   ): Promise<InitializePaymentResponse> => {
@@ -76,10 +100,38 @@ export const paymentApi = {
     return data;
   },
 
-  // get payment details
-  getAll: async (): Promise<PaginatedPayments<Payment>> => {
-    const response =
-      await api.get<PaginatedPayments<Payment>>("/admin/payments/");
+  // Admin payment list and payment operations
+  getAll: async (
+    page = 1,
+    signal?: AbortSignal,
+  ): Promise<PaginatedPayments<Payment>> => {
+    const response = await api.get<PaginatedPayments<Payment>>(
+      "/admin/payments/",
+      { params: { page }, signal },
+    );
+    return response.data;
+  },
+
+  getById: async (id: number): Promise<Payment> => {
+    const response = await api.get<Payment>(`/payments/${id}/`);
+    return response.data;
+  },
+
+  update: async (
+    id: number,
+    payload: Partial<Omit<Payment, "id">>,
+  ): Promise<Payment> => {
+    const response = await api.patch<Payment>(`/payments/${id}/`, payload);
+    return response.data;
+  },
+
+  getForBooking: async (bookingId: number): Promise<Payment> => {
+    const response = await api.get<Payment>(`/payments/booking/${bookingId}/`);
+    return response.data;
+  },
+
+  record: async (payload: Record<string, unknown>): Promise<Payment> => {
+    const response = await api.post<Payment>("/payments/record/", payload);
     return response.data;
   },
 };

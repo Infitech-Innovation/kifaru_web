@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useInView } from "@/hooks/useInView";
-import { resolveImageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc } from "@/hooks/resolveImage";
 import type { Highlight } from "@/types/property.types";
 
 export default function PropertyHighlights({ highlights = [] }: { highlights?: Highlight[] }) {
@@ -17,7 +17,7 @@ export default function PropertyHighlights({ highlights = [] }: { highlights?: H
         <div className="text-center mb-14"><span className="text-sm font-medium tracking-widest uppercase text-gray-500">Discover</span><h2 className="mt-3 text-2xl sm:text-3xl font-bold text-gray-900">Property Highlights</h2></div>
         <div className={`flex flex-wrap justify-center gap-6 transition-all duration-700 motion-reduce:transition-none ${isInView ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           {visible.map((highlight, i) => <div key={`${highlight.title}-${i}`} className="relative w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)] overflow-hidden rounded-lg group aspect-[4/5]">
-            <Image src={resolveImageSrc(highlight.image)} alt={highlight.title} fill unoptimized sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+            <Image src={resolveImageSrc(highlight.image) ?? FALLBACK_IMAGE_SRC} alt={highlight.title} fill unoptimized sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
             <div className="absolute inset-0 flex items-end p-6 z-10 bg-gradient-to-t from-black/40 to-transparent"><h3 className="text-white text-xl font-semibold drop-shadow">{highlight.title}</h3></div>
           </div>)}
         </div>

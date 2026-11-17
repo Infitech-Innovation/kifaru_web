@@ -1,20 +1,73 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BOOKINGS, TABS, type BookingTabKey } from "@/data/bookings";
+import {
+  TABS,
+  type AccommodationDisplayType,
+  type Booking as DisplayBooking,
+  type BookingTabKey,
+} from "@/data/bookings";
 import { BookingCard } from "@/features/profile/viewbooking";
 import ViewBookingDetails from "@/features/profile/viewbookingdetails";
+import { useAdminBookings } from "@/hooks/useAdminBookings";
+import type { Booking } from "@/types/booking.types";
+import type { PaymentStatus } from "@/types/payment.types";
+
+function toDisplayBooking(booking: Booking): DisplayBooking {
+  const paymentStatus: PaymentStatus | null =
+    booking.payment_status === "completed" ||
+    booking.payment_status === "pending" ||
+    booking.payment_status === "failed"
+      ? booking.payment_status
+      : null;
+
+  const accommodationType: AccommodationDisplayType =
+    booking.accommodation_type === "master_bedroom" ? "suite" : "apartment";
+
+  return {
+    id: booking.id,
+    booking_reference: booking.booking_reference,
+    property_name: booking.property_name,
+    property_location: booking.property_location,
+    accommodation_type: accommodationType,
+    check_in: booking.check_in,
+    check_out: booking.check_out,
+    total_days: booking.total_days,
+    total_amount: booking.total_amount,
+    status: booking.status,
+    payment_status: paymentStatus,
+    guest_type: booking.guest_type,
+    stay_type: booking.stay_type,
+    number_of_guests: booking.number_of_guests,
+    number_of_adults: booking.number_of_adults,
+    number_of_children: booking.number_of_children,
+    full_name: booking.full_name,
+    email: booking.email,
+    phone: booking.phone,
+    id_passport_number: booking.id_passport_number,
+    dog_included: booking.dog_included,
+    jacuzzi_reservation: booking.jacuzzi_reservation,
+    special_requests: booking.special_requests,
+    created_at: booking.created_at,
+  };
+}
 
 export default function AdminBookingsPage() {
   const [tab, setTab] = useState<BookingTabKey>("all");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const { data: response, isPending, isError, refetch } = useAdminBookings();
+  const bookings = useMemo(
+    () => (response ?? []).map(toDisplayBooking),
+    [response],
+  );
 
   const filtered = useMemo(() => {
-    if (tab === "all") return BOOKINGS;
-    return BOOKINGS.filter((booking) => booking.status === tab);
-  }, [tab]);
+    if (tab === "all") return bookings;
+    return bookings.filter((booking) => booking.status === tab);
+  }, [bookings, tab]);
 
-  const selectedBooking = BOOKINGS.find((booking) => booking.id === selectedId) || null;
+  const selectedBooking =
+    bookings.find((booking) => booking.id === selectedId) || null;
 
   return (
     <div className="min-h-screen bg-[var(--kifaru-surface)] text-[var(--kifaru-primary)]">
@@ -27,11 +80,6 @@ export default function AdminBookingsPage() {
               <h1 className="m-0 font-serif text-4xl font-medium text-[var(--kifaru-primary)] max-sm:text-[28px]">
                 Bookings
               </h1>
-            </div>
-            <div>
-              <p className="mb-2 font-serif text-3xl font-medium text-[var(--kifaru-accent)]">
-                Friday, 19 July
-              </p>
             </div>
           </div>
 
@@ -70,7 +118,18 @@ export default function AdminBookingsPage() {
           </div>
 
           <div className="flex flex-col gap-3.5">
-            {filtered.length === 0 ? (
+            {isPending ? (
+              <div className="rounded-lg border border-dashed border-black/10 p-14 text-center text-[var(--kifaru-body)]">
+                Loading bookings…
+              </div>
+            ) : isError ? (
+              <div className="rounded-lg border border-dashed border-black/10 p-14 text-center text-[var(--kifaru-body)]">
+                Unable to load bookings.{" "}
+                <button type="button" className="underline" onClick={() => refetch()}>
+                  Try again
+                </button>
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="rounded-lg border border-dashed border-black/10 p-14 text-center text-[var(--kifaru-body)]">
                 No bookings in this category yet.
               </div>

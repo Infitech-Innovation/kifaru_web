@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { resolveImageSrc } from "@/hooks/resolveImage";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc } from "@/hooks/resolveImage";
 import { useInView } from "@/hooks/useInView";
 import type { Property } from "@/types/property.types";
 
@@ -17,7 +17,7 @@ export default function AboutSection({ property }: { property: Property }) {
           <div className="space-y-4 text-muted-foreground text-lg leading-relaxed"><p>{property.description}</p><p>{property.location_description}</p></div>
         </div>
         <div className={`relative h-[400px] md:h-[500px] lg:h-[600px] transition-all duration-1000 ease-out motion-reduce:transition-none ${isInView ? "opacity-100 translate-x-0" : "opacity-0 translate-x-10"}`}>
-          <Image src={resolveImageSrc(property.background_image || property.highlights?.[0]?.image)} alt={property.name} fill unoptimized sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover rounded-3xl shadow-2xl" />
+          <Image src={resolveImageSrc(property.background_image || property.highlights?.[0]?.image) ?? FALLBACK_IMAGE_SRC} alt={property.name} fill unoptimized sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover rounded-3xl shadow-2xl" />
         </div>
       </div>
     </section>
