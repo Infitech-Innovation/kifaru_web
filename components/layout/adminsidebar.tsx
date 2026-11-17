@@ -20,6 +20,7 @@ import {
   ThumbsUp,
   TicketPercent,
   Users,
+  UserRound,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -45,6 +46,7 @@ const navigationSections: { label: string; items: typeof menu }[] = [
   { label: "Stay management", items: menu.slice(1, 6) },
   { label: "Guest operations", items: menu.slice(6, 9) },
   { label: "Insights", items: menu.slice(9) },
+  { label: "Account", items: [{ to: "/admin/profile", label: "My profile", icon: UserRound }] },
 ];
 
 function isActive(pathname: string, to: string) {

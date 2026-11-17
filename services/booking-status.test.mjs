@@ -59,7 +59,7 @@ test("admin calendar bookings fetch every API page and preserve cancellation sig
     "@/lib/axios": { api: { get: async (url, config) => {
       calls.push({ url, signal: config.signal, params: config.params?.toString() });
       return { data: calls.length === 1
-        ? { results: [existing], next: "https://api.example.com/api/admin/bookings/?page=2" }
+        ? { results: [existing], next: "https://api.example.com/api/bookings/?page=2" }
         : { results: [{ ...existing, id: 43 }], next: null } };
     } } },
   });
@@ -67,8 +67,8 @@ test("admin calendar bookings fetch every API page and preserve cancellation sig
   assert.equal(bookings.length, 2);
   assert.equal(bookings[1].id, 43);
   assert.deepEqual(calls, [
-    { url: "/admin/bookings/", signal, params: undefined },
-    { url: "/admin/bookings/", signal, params: "page=2" },
+    { url: "/bookings/", signal, params: undefined },
+    { url: "/bookings/", signal, params: "page=2" },
   ]);
 });
 
@@ -79,7 +79,7 @@ test("failed or repeated API pages cannot produce a partial calendar", async () 
       "@/lib/axios": { api: { get: async () => {
         count++;
         if (!repeat && count === 2) throw new Error("Second page failed");
-        return { data: { results: [existing], next: "/api/admin/bookings/?page=2" } };
+        return { data: { results: [existing], next: "/api/bookings/?page=2" } };
       } } },
     });
     await assert.rejects(bookingApi.getAdminAll(), repeat ? /repeated page/ : /Second page failed/);

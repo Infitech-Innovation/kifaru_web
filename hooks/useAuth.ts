@@ -8,6 +8,7 @@ import type {
 import type { AxiosError } from "axios";
 import { deleteUser, forgetPassword, getAdminStats, getAdminUsers, getProfile, loginUser, registerUser, resetPassword, updateProfile } from "@/services/auth.endpoint";
 import { ForgetPassInput, MessageResponse, ResetPassInputs } from "@/types";
+import { useAuthStore } from "@/store/useAuthStore";
 
 //query keys
 export const USERS_QUERY_KEY = ["admin-users"];
@@ -32,7 +33,8 @@ export const useLogin = () => {
 export const useGetProfile = () => {
   return useQuery({
     queryKey: USERPROFILE_QUERY_KEY,
-    queryFn: () => getProfile(),
+    queryFn: ({ signal }) => getProfile(signal),
+    retry: 1,
   });
 };
 
@@ -58,6 +60,7 @@ export function useUpdateProfile() {
     mutationFn: updateProfile,
     onSuccess: (updatedUser) => {
       queryClient.setQueryData(USERPROFILE_QUERY_KEY, updatedUser);
+      useAuthStore.getState().setUser(updatedUser);
     },
   });
 }

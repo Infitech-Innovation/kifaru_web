@@ -1,77 +1,51 @@
 "use client";
 
-import ProfileNavbar, { type ProfileNavKey } from "@/components/layout/profilenavbar";
-import { BOOKINGS, TABS, type BookingTabKey } from "@/data/bookings";
+import ProfileNavbar from "@/components/layout/profilenavbar";
+import { TABS, type BookingTabKey } from "@/data/bookings";
 import { BookingCard } from "@/features/profile/viewbooking";
 import ViewBookingDetails from "@/features/profile/viewbookingdetails";
+import { toDisplayBooking } from "@/features/profile/booking-display";
+import { usePersonalBookings } from "@/hooks/usePersonalBookings";
 import { useMemo, useState } from "react";
+import "@/features/profile/profile.css";
 
 export default function BookingPage() {
   const [tab, setTab] = useState<BookingTabKey>("all");
-  const [nav, setNav] = useState<ProfileNavKey>("booking");
   const [selectedId, setSelectedId] = useState<number | null>(null);
-
-  const filtered = useMemo(() => {
-    if (tab === "all") return BOOKINGS;
-    return BOOKINGS.filter((booking) => booking.status === tab);
-  }, [tab]);
-
-  const selectedBooking = BOOKINGS.find((booking) => booking.id === selectedId) || null;
+  const query = usePersonalBookings();
+  const bookings = useMemo(() => (query.data ?? []).map(toDisplayBooking), [query.data]);
+  const filtered = useMemo(() => tab === "all" ? bookings : bookings.filter((booking) => booking.status === tab), [bookings, tab]);
+  const selectedBooking = !query.isError && bookings.find((booking) => booking.id === selectedId);
 
   return (
     <div className="min-h-screen bg-[var(--kifaru-surface)] text-[var(--kifaru-primary)]">
-      <ProfileNavbar active={nav} onNavigate={setNav} />
+      <ProfileNavbar active="booking" />
+      <div className="account-profile profile-bookings">
+        {selectedBooking ? (
+          <ViewBookingDetails booking={selectedBooking} onBack={() => setSelectedId(null)} />
+        ) : (
+          <main className="mx-auto max-w-[1040px] space-y-5 px-4 py-8 sm:px-7">
+            <header className="flex flex-wrap items-end justify-between gap-3">
+              <div><h1>Your stays</h1><p className="mt-2 text-[13px] text-[var(--kifaru-body)]">Your personal bookings and stay details.</p></div>
+              <button type="button" onClick={() => void query.refetch()} disabled={query.isFetching} className="rounded-lg border border-black/15 bg-white px-3 py-2 text-xs font-medium disabled:opacity-50">{query.isFetching ? "Refreshing..." : "Refresh bookings"}</button>
+            </header>
 
-      {selectedBooking ? (
-        <ViewBookingDetails booking={selectedBooking} onBack={() => setSelectedId(null)} />
-      ) : (
-        <main className="mx-auto max-w-[1040px] px-7 py-10 max-sm:px-4 max-sm:py-7">
-          <div className="mb-2 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="m-0 font-serif text-4xl font-medium text-[var(--kifaru-primary)] max-sm:text-[28px]">Your stays</h1>
+            <div role="tablist" aria-label="Booking status" className="flex flex-wrap gap-1.5">
+              {TABS.map((item) => <button key={item.key} type="button" role="tab" id={`booking-tab-${item.key}`} aria-controls="booking-list" aria-selected={tab === item.key} className={`rounded-full border px-3.5 py-2 text-[13px] transition-colors ${tab === item.key ? "border-[var(--kifaru-accent)] bg-[var(--kifaru-chip)]" : "border-black/10 text-[var(--kifaru-body)] hover:text-[var(--kifaru-primary)]"}`} onClick={() => setTab(item.key)}>{item.label}</button>)}
             </div>
-            <div>
-              <p className="mb-2 font-serif text-3xl font-medium text-[var(--kifaru-accent)]">Friday, 19 July</p>
-            </div>
-          </div>
 
-          <svg className="my-7 h-9 w-full opacity-60" viewBox="0 0 1000 40" preserveAspectRatio="none">
-            <path d="M0 20 Q 60 5, 120 20 T 240 20 T 360 20 T 480 20 T 600 20 T 720 20 T 840 20 T 960 20 T 1080 20"
-              fill="none" stroke="var(--kifaru-accent)" strokeWidth="1" opacity="0.7" />
-            <path d="M0 28 Q 60 15, 120 28 T 240 28 T 360 28 T 480 28 T 600 28 T 720 28 T 840 28 T 960 28 T 1080 28"
-              fill="none" stroke="var(--kifaru-nature)" strokeWidth="1" opacity="0.35" />
-          </svg>
-
-          <div className="mb-5 flex flex-wrap gap-1.5">
-            {TABS.map((item) => (
-              <button
-                key={item.key}
-                className={
-                  "rounded-full border px-3.5 py-2 text-[13px] transition-colors " +
-                  (tab === item.key
-                    ? "border-[var(--kifaru-accent)] bg-[var(--kifaru-chip)] text-[var(--kifaru-primary)]"
-                    : "border-black/10 bg-transparent text-[var(--kifaru-body)] hover:text-[var(--kifaru-primary)]")
-                }
-                onClick={() => setTab(item.key)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-col gap-3.5">
-            {filtered.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-black/10 p-14 text-center text-[var(--kifaru-body)]">
-                No bookings in this category yet.
-              </div>
-            ) : (
-              filtered.map((booking) => (
-                <BookingCard key={booking.id} booking={booking} onOpen={setSelectedId} />
-              ))
-            )}
-          </div>
-        </main>
-      )}
+            <section id="booking-list" role="tabpanel" aria-labelledby={`booking-tab-${tab}`} className="flex flex-col gap-3.5">
+              {query.isError ? (
+                <div role="alert" className="rounded-lg border border-black/10 bg-white p-10 text-center text-[13px] text-[var(--kifaru-body)]"><p>Unable to load your bookings. Please try again.</p><button type="button" disabled={query.isFetching} className="mt-3 text-xs font-medium underline disabled:opacity-50" onClick={() => void query.refetch()}>Retry bookings</button></div>
+              ) : query.isPending ? (
+                <div role="status" className="rounded-lg border border-black/10 bg-white p-10 text-center text-[13px] text-[var(--kifaru-body)]">Loading your bookings...</div>
+              ) : filtered.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-black/15 p-10 text-center text-[13px] text-[var(--kifaru-body)]">{bookings.length === 0 ? "You haven't made any bookings yet." : "No bookings in this category yet."}</div>
+              ) : filtered.map((booking) => <BookingCard key={booking.id} booking={booking} onOpen={setSelectedId} />)}
+            </section>
+          </main>
+        )}
+      </div>
     </div>
   );
 }

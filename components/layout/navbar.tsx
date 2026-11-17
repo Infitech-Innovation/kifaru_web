@@ -102,7 +102,7 @@ export default function Navbar() {
   const isAuthenticated = useAuthStore((state) => Boolean(state.user && state.access && state.refresh));
   const userName = getUserDisplayName(user);
   const userInitials = getUserInitials(userName);
-  const profileHref = user?.role === "admin" ? "/admin" : "/profile/booking";
+  const profileHref = user?.role === "admin" ? "/admin/profile" : "/profile/booking";
 
   const linkClass = (href: string) => {
     const isActive = pathname === href || (href === "/property" && pathname.startsWith("/property/"));

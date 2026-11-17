@@ -29,8 +29,8 @@ const DELETEUSER_URL = "/user/admin/users";
 const GETADMINSTATS_URL = "/user/admin/stats/";
 
 // get profile
-export const getProfile = async (): Promise<User> => {
-  const { data } = await api.get(PROFILE_URL);
+export const getProfile = async (signal?: AbortSignal): Promise<User> => {
+  const { data } = await api.get<User>(PROFILE_URL, { signal });
   return data;
 };
 
@@ -103,8 +103,8 @@ export const resetPassword = async (
 };
 
 // edit user
-export const updateProfile = async (data: FormData) => {
-  const res = await api.patch(EDITPROFILE_URL, data, {
+export const updateProfile = async (data: FormData): Promise<User> => {
+  const res = await api.patch<User>(EDITPROFILE_URL, data, {
     headers: { "Content-Type": "multipart/form-data" },
   });
 

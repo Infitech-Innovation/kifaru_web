@@ -2,30 +2,24 @@
 
 import { useParams, useRouter } from "next/navigation";
 import ProfileNavbar from "@/components/layout/profilenavbar";
-import { BOOKINGS } from "@/data/bookings";
 import ViewBookingDetails from "@/features/profile/viewbookingdetails";
+import { toDisplayBooking } from "@/features/profile/booking-display";
+import { usePersonalBookings } from "@/hooks/usePersonalBookings";
+import "@/features/profile/profile.css";
 
 export default function BookingDetailsPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const bookingId = Number(params.id);
-  const booking = BOOKINGS.find((item) => item.id === bookingId);
+  const query = usePersonalBookings();
+  const booking = !query.isError && query.data?.find((item) => item.id === Number(params.id));
 
-  if (!booking) {
-    return (
-      <div className="min-h-screen bg-[var(--kifaru-surface)] text-[var(--kifaru-primary)]">
-        <ProfileNavbar active="booking" />
-        <main className="mx-auto max-w-[1040px] px-7 py-10 max-sm:px-4">
-          <div className="rounded-lg border border-black/10 bg-white/70 p-8 text-center text-[var(--kifaru-body)]">Booking not found.</div>
-        </main>
-      </div>
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-[var(--kifaru-surface)] text-[var(--kifaru-primary)]">
-      <ProfileNavbar active="booking" />
-      <ViewBookingDetails booking={booking} onBack={() => router.back()} />
+  return <div className="min-h-screen bg-[var(--kifaru-surface)] text-[var(--kifaru-primary)]">
+    <ProfileNavbar active="booking" />
+    <div className="account-profile profile-bookings">
+      {query.isError ? <main className="mx-auto max-w-[1040px] space-y-3 px-4 py-8"><p role="alert">Unable to load your booking.</p><button type="button" disabled={query.isFetching} onClick={() => void query.refetch()} className="text-xs underline">Retry</button></main>
+        : query.isPending ? <main role="status" className="mx-auto max-w-[1040px] px-4 py-8">Loading your booking...</main>
+        : booking ? <ViewBookingDetails booking={toDisplayBooking(booking)} onBack={() => router.push("/profile/booking")} />
+        : <main className="mx-auto max-w-[1040px] space-y-3 px-4 py-8"><p>Booking not found in your personal bookings.</p><button type="button" onClick={() => router.push("/profile/booking")} className="text-xs underline">Back to your bookings</button></main>}
     </div>
-  );
+  </div>;
 }

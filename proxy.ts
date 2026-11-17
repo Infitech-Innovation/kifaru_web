@@ -42,13 +42,6 @@ export function proxy(request: NextRequest) {
         return NextResponse.redirect(new URL("/", request.url));
     }
 
-    // User routes
-    if (pathname.startsWith("/profile")) {
-        if (auth.user.role === "admin") {
-            return NextResponse.redirect(new URL("/admin", request.url));
-        }
-    }
-
     // 5. All checks passed
     return NextResponse.next();
 }

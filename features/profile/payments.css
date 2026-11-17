@@ -1,0 +1,36 @@
+.profile-payments {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.profile-payments h1 {
+  font-size: clamp(1.375rem, 1.8vw, 1.625rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+.profile-payments h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+
+.profile-payments h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+/* Keep global type rules from overriding the payment hierarchy. */
+.profile-payments p {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+}
+
+.profile-payments button {
+  font: revert-layer;
+}

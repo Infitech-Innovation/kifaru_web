@@ -17,7 +17,6 @@ import type {
 } from "@/types/payment.types";
 import { api } from "@/lib/axios";
 const BOOKINGS = "/bookings";
-const ADMIN_BOOKINGS = "/admin/bookings";
 const MY_BOOKINGS = "/bookings/my-bookings";
 const CALCULATE_PRICE = "/bookings/calculate-price";
 
@@ -57,7 +56,7 @@ export const bookingApi = {
       if (visited.has(pageKey)) throw new Error("The bookings API returned a repeated page.");
       visited.add(pageKey);
       const { data } = await api.get<BookingPaginatedResponse<Booking>>(
-        `${ADMIN_BOOKINGS}/`, { signal, params },
+        `${BOOKINGS}/`, { signal, params },
       );
       bookings.push(...data.results);
       if (!data.next) return bookings;
@@ -123,11 +122,20 @@ export const bookingApi = {
     await api.post(`${BOOKINGS}/${id}/cancel/`);
   },
 
-  myBookings: async (): Promise<Booking[]> => {
-    const response = await api.get<BookingPaginatedResponse<Booking>>(
-      `${MY_BOOKINGS}/`,
-    );
-    return response.data.results;
+  myBookings: async (signal?: AbortSignal): Promise<Booking[]> => {
+    const bookings: Booking[] = [];
+    let params: URLSearchParams | undefined;
+    const visited = new Set<string>();
+    while (true) {
+      const pageKey = params?.toString() ?? "";
+      if (visited.has(pageKey)) throw new Error("The bookings API returned a repeated page.");
+      visited.add(pageKey);
+      const { data } = await api.get<BookingPaginatedResponse<Booking> | Booking[]>(`${MY_BOOKINGS}/`, { signal, params });
+      if (Array.isArray(data)) return [...bookings, ...data];
+      bookings.push(...data.results);
+      if (!data.next) return bookings;
+      params = new URL(data.next, "https://pagination.local").searchParams;
+    }
   },
 };
 
