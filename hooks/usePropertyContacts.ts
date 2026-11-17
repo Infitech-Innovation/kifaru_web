@@ -1,0 +1,17 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { propertyApi } from "@/services/property.endpoints";
+import { PROPERTY_QUERY_KEY } from "@/hooks/useProperty";
+import type { Contact } from "@/types/property.types";
+
+export function useCreatePropertyContact() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ slug, payload }: { slug: string; payload: Omit<Contact, "id"> }) => propertyApi.createContact(slug, payload),
+    retry: false,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: PROPERTY_QUERY_KEY });
+    },
+  });
+}

@@ -1,5 +1,8 @@
 import type {
   Booking,
+  AdminBookingStatus,
+  BookingDetails,
+  BookingStatusUpdatePayload,
   BookingPaginatedResponse,
   BookingPayload,
   BookingPriceQuery,
@@ -46,11 +49,21 @@ export const bookingApi = {
   },
 
   getAdminAll: async (signal?: AbortSignal): Promise<Booking[]> => {
-    const response = await api.get<BookingPaginatedResponse<Booking>>(
-      `${ADMIN_BOOKINGS}/`,
-      { signal },
-    );
-    return response.data.results;
+    const bookings: Booking[] = [];
+    const visited = new Set<string>();
+    let params: URLSearchParams | undefined;
+    while (true) {
+      const pageKey = params?.toString() ?? "";
+      if (visited.has(pageKey)) throw new Error("The bookings API returned a repeated page.");
+      visited.add(pageKey);
+      const { data } = await api.get<BookingPaginatedResponse<Booking>>(
+        `${ADMIN_BOOKINGS}/`, { signal, params },
+      );
+      bookings.push(...data.results);
+      if (!data.next) return bookings;
+      // Follow pagination parameters while keeping requests on our configured API.
+      params = new URL(data.next, "https://pagination.local").searchParams;
+    }
   },
 
   getById: async (id: number): Promise<Booking> => {
@@ -72,6 +85,34 @@ export const bookingApi = {
   ): Promise<Booking> => {
     const response = await api.patch<Booking>(`${BOOKINGS}/${id}/`, payload);
     return response.data;
+  },
+
+  updateStatus: async (id: number, status: AdminBookingStatus): Promise<Booking> => {
+    if (status !== "confirmed" && status !== "cancelled") {
+      throw new Error("Choose Approve stay or Cancelled.");
+    }
+    // PUT requires the existing writable fields, which the admin list may omit.
+    const { data: booking } = await api.get<BookingDetails>(`${BOOKINGS}/${id}/`);
+    const payload: BookingStatusUpdatePayload = {
+      property: booking.property,
+      full_name: booking.full_name,
+      email: booking.email,
+      phone: booking.phone,
+      id_passport_number: booking.id_passport_number,
+      accommodation_type: booking.accommodation_type,
+      guest_type: booking.guest_type,
+      check_in: booking.check_in,
+      check_out: booking.check_out,
+      number_of_guests: booking.number_of_guests,
+      number_of_adults: booking.number_of_adults,
+      number_of_children: booking.number_of_children,
+      dog_included: booking.dog_included,
+      jacuzzi_reservation: booking.jacuzzi_reservation,
+      special_requests: booking.special_requests,
+      status,
+    };
+    const { data } = await api.put<Booking>(`${BOOKINGS}/${id}/`, payload);
+    return data;
   },
 
   delete: async (id: number): Promise<void> => {

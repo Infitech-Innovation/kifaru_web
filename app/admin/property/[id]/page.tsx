@@ -22,14 +22,20 @@ import {
   Image as ImageIcon,
   Mail,
   Phone,
+  Plus,
+  Sparkles,
   Star,
   Trash2,
   Users,
 } from "lucide-react";
 
 import { useDeleteProperty, usePropertyDetails } from "@/hooks/useProperty";
+import PropertyPricingDialog from "@/features/admin/property/property-pricing-dialog";
+import PropertyContactDialog from "@/features/admin/property/property-contact-dialog";
+import PropertyFeatureDialog from "@/features/admin/property/property-feature-dialog";
+import { FEATURE_TYPES } from "@/types/category.types";
 
-const detailTabs = ["Overview", "Pricing", "Gallery", "Contacts"] as const;
+const detailTabs = ["Overview", "Pricing", "Features", "Gallery", "Contacts"] as const;
 type DetailTab = (typeof detailTabs)[number];
 
 const imageSrc = (image: File | string | null) =>
@@ -42,19 +48,24 @@ function formatCurrency(value: string | null) {
 function InfoCard({
   title,
   description,
+  action,
   children,
 }: {
   title: string;
   description?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="rounded-lg border border-[#e7dfd1] bg-white p-5 shadow-sm sm:p-7">
-      <div className="mb-6">
-        <h2 className="text-lg font-bold text-[var(--kifaru-primary)]">{title}</h2>
-        {description ? (
-          <p className="mt-2 text-sm leading-6 text-[var(--kifaru-body)]">{description}</p>
-        ) : null}
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-[var(--kifaru-primary)]">{title}</h2>
+          {description ? (
+            <p className="mt-2 text-sm leading-6 text-[var(--kifaru-body)]">{description}</p>
+          ) : null}
+        </div>
+        {action}
       </div>
       {children}
     </section>
@@ -99,9 +110,9 @@ function PropertyProfileSkeleton() {
           <div className="h-10 w-40 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
         </div>
         <div className="flex gap-6 border-b border-[#e7dfd1] pb-3">
-          {Array.from({ length: 4 }, (_, index) => (
+          {detailTabs.map((tab) => (
             <div
-              key={index}
+              key={tab}
               className="h-5 w-16 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none"
             />
           ))}
@@ -142,6 +153,9 @@ function PropertyProfilePageContent() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<DetailTab>("Overview");
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isPricingDialogOpen, setIsPricingDialogOpen] = useState(false);
+  const [isContactDialogOpen, setIsContactDialogOpen] = useState(false);
+  const [isFeatureDialogOpen, setIsFeatureDialogOpen] = useState(false);
   const params = useParams();
   const routeSlug = Array.isArray(params.id) ? params.id[0] : params.id;
   const propertySlug = routeSlug ?? "";
@@ -189,6 +203,7 @@ function PropertyProfilePageContent() {
   const loadedProperty = property;
   const contacts = loadedProperty.contacts ?? [];
   const pricingOptions = loadedProperty.pricing_options ?? [];
+  const features = loadedProperty.features ?? [];
   const propertyImages = loadedProperty.property_images ?? [];
   const primaryContact = contacts[0];
   const propertySlugDisplay = loadedProperty.slug || "Slug not set";
@@ -382,7 +397,12 @@ function PropertyProfilePageContent() {
               </Link>
             </section>
 
-            <InfoCard title="Pricing options" description="Configured accommodation and stay rates">
+            <InfoCard title="Pricing options" description="Configured accommodation and stay rates" action={
+              <button type="button" onClick={() => setIsPricingDialogOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--kifaru-primary)] px-3 text-sm font-semibold text-white transition hover:opacity-90">
+                <Plus size={16} aria-hidden="true" /> Add pricing
+              </button>
+            }>
+              {isPricingDialogOpen && <PropertyPricingDialog propertySlug={property.slug || propertySlug} propertyName={property.name} onClose={() => setIsPricingDialogOpen(false)} />}
               {pricingOptions.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[620px] text-left text-sm">
@@ -421,6 +441,39 @@ function PropertyProfilePageContent() {
               )}
             </InfoCard>
           </div>
+        ) : null}
+
+        {activeTab === "Features" ? (
+          <InfoCard title="Property features" description="Highlights, facilities, and services available at this property" action={
+            <button type="button" onClick={() => setIsFeatureDialogOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--kifaru-primary)] px-3 text-sm font-semibold text-white transition hover:opacity-90">
+              <Plus size={16} aria-hidden="true" /> Add feature
+            </button>
+          }>
+            {isFeatureDialogOpen && <PropertyFeatureDialog propertySlug={property.slug || propertySlug} propertyName={property.name} onClose={() => setIsFeatureDialogOpen(false)} />}
+            {features.length > 0 ? (
+              <ul className="grid gap-4 md:grid-cols-2">
+                {features.map((feature, index) => (
+                  <li key={feature.id ?? `${feature.feature_type}-${feature.name}-${index}`} className="min-w-0 rounded-lg border border-[#eee4d3] bg-[var(--kifaru-background)] p-5">
+                    <div className="flex items-start gap-3">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white text-[var(--kifaru-accent)]"><Sparkles size={20} aria-hidden="true" /></span>
+                      <div className="min-w-0 flex-1">
+                        <span className="inline-flex rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-[var(--kifaru-body)]">{FEATURE_TYPES.find((type) => type.value === feature.feature_type)?.label ?? feature.feature_type}</span>
+                        <h3 className="mt-2 break-words font-semibold text-[var(--kifaru-primary)]">{feature.name}</h3>
+                        <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-[var(--kifaru-body)]">{feature.description || "No description provided."}</p>
+                        {feature.icon && <p className="mt-3 break-all text-xs text-[var(--kifaru-body)]">Icon: {feature.icon}</p>}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="rounded-lg border border-dashed border-[#e7dfd1] bg-[var(--kifaru-background)] px-5 py-10 text-center">
+                <Sparkles size={24} className="mx-auto mb-3 text-[var(--kifaru-accent)]" aria-hidden="true" />
+                <p className="text-sm font-semibold">No features added yet</p>
+                <p className="mt-1 text-sm text-[var(--kifaru-body)]">Add the facilities and experiences that make this property special.</p>
+              </div>
+            )}
+          </InfoCard>
         ) : null}
 
         {activeTab === "Gallery" ? (
@@ -479,7 +532,12 @@ function PropertyProfilePageContent() {
         ) : null}
 
         {activeTab === "Contacts" ? (
-          <InfoCard title="Property contacts" description="People responsible for this property">
+          <InfoCard title="Property contacts" description="People responsible for this property" action={
+            <button type="button" onClick={() => setIsContactDialogOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--kifaru-primary)] px-3 text-sm font-semibold text-white transition hover:opacity-90">
+              <Plus size={16} aria-hidden="true" /> Add contact
+            </button>
+          }>
+            {isContactDialogOpen && <PropertyContactDialog propertySlug={property.slug || propertySlug} propertyName={property.name} onClose={() => setIsContactDialogOpen(false)} />}
             {contacts.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2">
                 {contacts.map((contact) => (

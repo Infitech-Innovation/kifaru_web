@@ -62,8 +62,8 @@ export interface ValidPromoResponse {
   code: string;
   discount_type: string;
   discount_value: number;
-  discount_amount?: number;
-  final_amount?: number;
+  discount_amount?: number | string;
+  final_amount?: number | string;
   message: string;
 }
 

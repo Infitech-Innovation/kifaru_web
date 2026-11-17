@@ -309,8 +309,8 @@ function TransactionsPageContent() {
       </section>
 
       <section className="overflow-hidden rounded-md border border-[#e7e9e2] bg-white shadow-[0_8px_24px_rgba(34,48,37,0.04)]">
-        <header className="flex flex-col gap-4 border-b border-[#eff0eb] p-5 sm:p-6 xl:flex-row xl:items-end xl:justify-between">
-          <div className="shrink-0">
+        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#eff0eb] p-5 sm:p-6">
+          <div className="min-w-0 flex-[1_1_260px]">
             <p className="text-xs font-medium text-[#849087]">
               Payment records
             </p>
@@ -322,21 +322,24 @@ function TransactionsPageContent() {
             </p>
           </div>
 
-          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center xl:justify-end">
-            <div className="relative min-w-0 sm:w-64">
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#879087]"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={q}
-                onChange={(event) => updateSearch({ q: event.target.value })}
-                placeholder="Search reference, receipt, phone…"
-                aria-label="Search transactions"
-                className="h-10 w-full rounded-xl border border-[#e2e6df] bg-[#fcfcfa] pl-9 pr-3 text-sm text-[#35443a] outline-none transition placeholder:text-[#9aa198] focus:border-[#9aaa99] focus:bg-white focus:ring-3 focus:ring-[#52725d]/10"
-              />
-            </div>
+          <div className="flex min-w-0 flex-[2_1_560px] flex-wrap items-end gap-3">
+            <label className="flex min-w-0 flex-[1_1_220px] flex-col gap-1">
+              <span className="px-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#849087]">Search</span>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#879087]"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={q}
+                  onChange={(event) => updateSearch({ q: event.target.value })}
+                  placeholder="Search reference, receipt, phone…"
+                  aria-label="Search transactions"
+                  className="h-10 w-full rounded-xl border border-[#e2e6df] bg-[#fcfcfa] pl-9 pr-3 text-sm text-[#35443a] outline-none transition placeholder:text-[#9aa198] focus:border-[#9aaa99] focus:bg-white focus:ring-3 focus:ring-[#52725d]/10"
+                />
+              </div>
+            </label>
             <FilterGroup
               label="Status"
               value={status}
@@ -594,7 +597,7 @@ function FilterGroup({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="flex min-w-[132px] flex-col gap-1">
+    <div className="flex w-[100px] shrink-0 flex-col gap-1">
       <span className="px-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#849087]">
         {label}
       </span>
@@ -606,7 +609,7 @@ function FilterGroup({
       >
         <SelectTrigger
           aria-label={`Filter by ${label.toLowerCase()}`}
-          className="h-10 w-full min-w-[132px] rounded-xl border-[#e2e6df] bg-[#fcfcfa] px-3 text-sm text-[#46544a] data-[size=default]:h-10"
+          className="h-10 w-full min-w-0 gap-1 rounded-xl border-[#e2e6df] bg-[#fcfcfa] px-2 text-xs text-[#46544a] data-[size=default]:h-10"
         >
           <SelectValue>
             {options.find((option) => option.value === value)?.label ?? value}

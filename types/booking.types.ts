@@ -46,6 +46,11 @@ export interface BookingPriceResponse {
 }
 
 export type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed";
+export type AdminBookingStatus = Extract<BookingStatus, "confirmed" | "cancelled">;
+export type BookingStatusUpdatePayload = Omit<BookingPayload, "promo_code"> & {
+  guest_type: string;
+  status: AdminBookingStatus;
+};
 
 export interface Booking {
   id: number;
@@ -78,6 +83,8 @@ export interface Booking {
 export interface BookingResponse extends BookingPayload {
   id: number;
 }
+
+export type BookingDetails = Booking & BookingPayload;
 
 //booking response
 export type BookingPaginatedResponse<T> = PaginatedResponse<T>;

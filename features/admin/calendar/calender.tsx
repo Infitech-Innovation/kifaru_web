@@ -10,7 +10,11 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BOOKINGS, STATUS_META, type Booking } from "@/data/bookings";
+import { STATUS_META } from "@/data/bookings";
+import { useAdminBookings } from "@/hooks/useAdminBookings";
+import type { Booking } from "@/types/booking.types";
+
+const EMPTY_BOOKINGS: Booking[] = [];
 
 const dayFormatter = new Intl.DateTimeFormat("en-US", { weekday: "short" });
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
@@ -134,11 +138,15 @@ function overlapsMonth(booking: Booking, month: Date) {
 }
 
 function formatGuestCount(booking: Booking) {
-  const count = booking.number_of_guests;
+  const count = booking.number_of_guests ?? (booking.number_of_adults !== undefined
+    ? booking.number_of_adults + (booking.number_of_children ?? 0) : undefined);
+  if (count === undefined) return "Guest count unavailable";
   return `${count} guest${count === 1 ? "" : "s"}`;
 }
 
 export default function AdminCalendarPage() {
+  const { data, isPending, isError, isFetching, refetch } = useAdminBookings({ refetchInterval: 30_000 });
+  const bookings = data ?? EMPTY_BOOKINGS;
   const [now, setNow] = useState(() => new Date());
   const [visibleMonth, setVisibleMonth] = useState(() =>
     startOfMonth(new Date()),
@@ -171,11 +179,11 @@ export default function AdminCalendarPage() {
   const monthDays = useMemo(() => getMonthDays(visibleMonth), [visibleMonth]);
   const allMonthBookings = useMemo(
     () =>
-      BOOKINGS.filter((booking) => overlapsMonth(booking, visibleMonth)).sort(
+      bookings.filter((booking) => booking.status !== "cancelled" && overlapsMonth(booking, visibleMonth)).sort(
         (a, b) =>
           parseDate(a.check_in).getTime() - parseDate(b.check_in).getTime(),
       ),
-    [visibleMonth],
+    [bookings, visibleMonth],
   );
   const monthBookings = useMemo(
     () =>
@@ -188,7 +196,7 @@ export default function AdminCalendarPage() {
   const bookedByDate = useMemo(() => {
     const map = new Map<string, Booking[]>();
 
-    for (const booking of BOOKINGS) {
+    for (const booking of bookings) {
       if (booking.status === "cancelled") continue;
       if (filter !== "all" && booking.status !== filter) continue;
 
@@ -198,13 +206,13 @@ export default function AdminCalendarPage() {
     }
 
     return map;
-  }, [filter]);
+  }, [bookings, filter]);
 
   const selectedDateBookings = bookedByDate.get(dateKey(selectedDate)) ?? [];
   const activeMonthBookedNights = monthDays.filter((date) => {
     if (!isSameMonth(date, visibleMonth)) return false;
     const key = dateKey(date);
-    return BOOKINGS.some(
+    return bookings.some(
       (booking) =>
         booking.status !== "cancelled" && eachBookedNight(booking).includes(key),
     );
@@ -226,6 +234,18 @@ export default function AdminCalendarPage() {
     setNow(currentDate);
     setVisibleMonth(startOfMonth(currentDate));
     setSelectedDate(currentDate);
+  }
+
+  if (isPending || isError) {
+    return (
+      <section className="admin-page mx-auto w-full max-w-[1440px] space-y-5 pb-10 text-[#29382f]">
+        <h1 className="text-[28px] font-semibold tracking-tight">Booking calendar</h1>
+        <div role={isError ? "alert" : "status"} className="rounded-lg border border-[#e9e7df] bg-white p-10 text-center text-sm text-[#758077]">
+          <p>{isError ? "Unable to load live bookings. Please try again." : "Loading live bookings..."}</p>
+          {isError && <button type="button" disabled={isFetching} onClick={() => void refetch()} className="mt-4 rounded-md border border-[#e9e7df] px-4 py-2 font-semibold text-[#526b59] disabled:opacity-50">{isFetching ? "Retrying..." : "Retry"}</button>}
+        </div>
+      </section>
+    );
   }
 
   return (
@@ -273,6 +293,11 @@ export default function AdminCalendarPage() {
           </button>
         </div>
       </header>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#758077]">
+        <p role="status">{isFetching ? "Refreshing bookings..." : "Live bookings · refreshes every 30 seconds"}</p>
+        <button type="button" disabled={isFetching} onClick={() => void refetch()} className="rounded-md border border-[#e9e7df] bg-white px-3 py-2 font-semibold text-[#526b59] transition hover:bg-[#f3f5f1] disabled:opacity-50">Refresh bookings</button>
+      </div>
 
       <section aria-label="Monthly booking summary" className="grid gap-3 sm:grid-cols-3">
         <article className="flex items-center gap-3.5 rounded-lg border border-[#e9e7df] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">

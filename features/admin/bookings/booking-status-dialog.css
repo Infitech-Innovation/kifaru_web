@@ -1,0 +1,17 @@
+/* Dialogs render outside .admin-content; contain the global type rules here. */
+.booking-status-dialog [data-slot="dialog-title"] {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.booking-status-dialog p {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+}
+
+.booking-status-dialog button {
+  font: revert-layer;
+}

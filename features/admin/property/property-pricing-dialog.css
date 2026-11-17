@@ -1,0 +1,16 @@
+.property-pricing-dialog [data-slot="dialog-title"] {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.property-pricing-dialog p {
+  font-size: revert-layer;
+  font-weight: revert-layer;
+  line-height: revert-layer;
+}
+
+.property-pricing-dialog button {
+  font: revert-layer;
+}

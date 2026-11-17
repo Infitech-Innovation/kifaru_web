@@ -9,7 +9,7 @@ const optionalText = z.string().trim().optional();
 const numberField = (message: string) =>
   z.coerce.number({ message }).finite(message).min(0, message);
 
-const contactSchema = z.object({
+export const contactSchema = z.object({
   id: z.number().optional(),
   name: requiredText("Contact name is required."),
   role: requiredText("Contact role is required."),

@@ -31,33 +31,44 @@ type BookingReviewProps = {
   accommodationLabel?: string;
 };
 
+function parseAmount(value: unknown): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") return Number(value);
+  return NaN;
+}
+
 export default function BookingReview({ booking, onBack, onConfirm, isPending, isCalculating, canConfirm, errorMessage, onRetryPrice, accommodationLabel }: BookingReviewProps) {
   const [promoCode, setPromoCode] = useState("");
   const promo = useValidatePromoCode();
   const { mutate: validatePromo } = promo;
   const code = promoCode.trim();
-  const bookingAmount = booking.pricing ? Number(booking.pricing.total_amount) : null;
+  const parsedBookingAmount = parseAmount(booking.pricing?.total_amount);
+  const bookingAmount = Number.isFinite(parsedBookingAmount) && parsedBookingAmount >= 0 ? parsedBookingAmount : null;
   const responseIsCurrent = bookingAmount !== null && promo.variables?.code === code && promo.variables.booking_amount === bookingAmount;
-  const checkingPromo = !!code && canConfirm && !isCalculating && (!responseIsCurrent || promo.isPending);
+  const checkingPromo = !!code && bookingAmount !== null && canConfirm && !isCalculating && (!responseIsCurrent || promo.isPending);
   useEffect(() => {
-    if (!code || bookingAmount === null || !Number.isFinite(bookingAmount) || !canConfirm || isPending || isCalculating || responseIsCurrent) return;
+    if (!code || bookingAmount === null || !canConfirm || isPending || isCalculating || responseIsCurrent) return;
     const timer = setTimeout(() => validatePromo({ code, booking_amount: bookingAmount }), 500);
     return () => clearTimeout(timer);
   }, [code, bookingAmount, canConfirm, isPending, isCalculating, responseIsCurrent, validatePromo]);
   const result = responseIsCurrent && !promo.isPending && !isCalculating ? promo.data : undefined;
-  const appliedPromo = result?.valid && typeof result.discount_amount === "number" && typeof result.final_amount === "number"
-    && Number.isFinite(result.discount_amount) && Number.isFinite(result.final_amount)
-    && result.discount_amount >= 0 && result.final_amount >= 0 && bookingAmount !== null
-    && Math.abs(bookingAmount - result.discount_amount - result.final_amount) < 0.01 ? result : undefined;
+  const discountAmount = parseAmount(result?.valid ? result.discount_amount : undefined);
+  const finalAmount = parseAmount(result?.valid ? result.final_amount : undefined);
+  const appliedPromo = result?.valid && Number.isFinite(discountAmount) && Number.isFinite(finalAmount)
+    && discountAmount >= 0 && finalAmount >= 0 && bookingAmount !== null
+    && Math.abs(bookingAmount - discountAmount - finalAmount) < 0.01
+    ? { ...result, discount_amount: discountAmount, final_amount: finalAmount } : undefined;
   const promoError = responseIsCurrent && promo.isError ? promo.error.response?.data?.error || promo.error.response?.data?.detail || promo.error.response?.data?.message || "We couldn't validate this promo code. Please try again."
-    : result && !result.valid ? result.error
+    : result && !result.valid ? result.error || "This promo code is not valid."
     : result?.valid && !appliedPromo ? "We couldn't calculate the promo discount. Please try again."
     : undefined;
+  const canRetryPromo = responseIsCurrent && !checkingPromo && (promo.isError || (!!result?.valid && !appliedPromo));
+  const confirmDisabled = isPending || isCalculating || bookingAmount === null || !canConfirm || (!!code && !appliedPromo);
   const money = (amount: number | string) => new Intl.NumberFormat("en-IE", { style: "currency", currency: booking.pricing?.currency || "EUR", minimumFractionDigits: 2 }).format(Number(amount));
   const nights = booking.pricing?.total_nights ?? booking.nights;
   const guests = booking.number_of_adults + booking.number_of_children;
   const accommodation = accommodationLabel ?? ACCOMMODATION_TYPES.find(type => type.value === booking.accommodation_type)?.label ?? booking.accommodation_type.replaceAll("_", " ");
-  const total = isCalculating ? "Calculating..." : appliedPromo ? money(appliedPromo.final_amount!) : booking.pricing ? money(booking.pricing.total_amount) : "Unavailable";
+  const total = isCalculating ? "Calculating..." : appliedPromo ? money(appliedPromo.final_amount) : bookingAmount !== null ? money(bookingAmount) : "Unavailable";
   const initials = booking.guest.fullName.trim().split(/\s+/).slice(0, 2).map(name => name[0]).join("");
 
   return (
@@ -116,7 +127,7 @@ export default function BookingReview({ booking, onBack, onConfirm, isPending, i
             <div><dt>Duration</dt><dd>{nights} {nights === 1 ? "night" : "nights"}</dd></div>
             <div><dt>Guests</dt><dd>{guests} {guests === 1 ? "guest" : "guests"}</dd></div>
           </dl>
-          {appliedPromo && bookingAmount !== null && <dl className="preview-promo-breakdown"><div><dt>Original total</dt><dd>{money(bookingAmount)}</dd></div><div><dt>Discount amount</dt><dd>-{money(appliedPromo.discount_amount!)}</dd></div></dl>}
+          {appliedPromo && bookingAmount !== null && <dl className="preview-promo-breakdown"><div><dt>Original total</dt><dd>{money(bookingAmount)}</dd></div><div><dt>Discount amount</dt><dd>-{money(appliedPromo.discount_amount)}</dd></div></dl>}
           <div className="preview-total"><span>{appliedPromo ? "Final discounted total" : "Total stay amount"}</span><strong>{total}</strong><p>For your entire stay</p></div>
           <div className="preview-promo">
             <label htmlFor="booking-promo-code">Promo code <span className="preview-optional">Optional</span></label>
@@ -126,11 +137,11 @@ export default function BookingReview({ booking, onBack, onConfirm, isPending, i
             {checkingPromo && <p id="booking-promo-feedback" className="preview-promo-checking" role="status"><Loader2 size={14} className="animate-spin" aria-hidden="true" />Checking promo code...</p>}
             {promoError && <p id="booking-promo-feedback" className="preview-promo-error" role="alert">{promoError}</p>}
             {appliedPromo && <div id="booking-promo-feedback" className="preview-promo-success" role="status"><p>{appliedPromo.message}</p><button type="button" disabled={isPending} onClick={() => { setPromoCode(""); promo.reset(); }}>Remove code</button></div>}
-            {responseIsCurrent && promo.isError && <button type="button" className="preview-retry" onClick={() => promo.reset()}>Retry promo code</button>}
+            {canRetryPromo && <button type="button" className="preview-retry" disabled={isPending} onClick={() => promo.reset()}>Retry promo code</button>}
           </div>
           {!!errorMessage && <div className="preview-error" role="alert"><AlertCircle size={18} aria-hidden="true" /><div><strong>We couldn&apos;t confirm your booking</strong><p>{errorMessage || "Please try again. If the problem continues, review your booking details."}</p></div></div>}
           {onRetryPrice && <button type="button" className="preview-retry" onClick={onRetryPrice}>Retry price</button>}
-          <Button className="preview-confirm" onClick={() => onConfirm(appliedPromo?.code)} disabled={isPending || checkingPromo || !canConfirm}>
+          <Button className="preview-confirm" onClick={() => { if (!confirmDisabled) onConfirm(appliedPromo?.code); }} disabled={confirmDisabled}>
             {isPending ? <><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Confirming booking...</> : <>Confirm booking <ArrowRight size={17} aria-hidden="true" /></>}
           </Button>
           <p className="preview-terms">By confirming, you agree to the property house rules and cancellation policy.</p>

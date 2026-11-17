@@ -22,6 +22,7 @@ type ViewBookingDetailsProps = {
   booking: Booking;
   onBack: () => void;
   context?: "guest" | "admin";
+  onUpdateStatus?: () => void;
 };
 
 function formatKES(amount: string | number) {
@@ -103,7 +104,7 @@ function DetailRow({ label, children, block = false }: { label: string; children
 const panelClass = "rounded-lg border border-black/10 bg-white/70 p-6 shadow-sm";
 const actionClass = "mt-2.5 block w-full rounded-lg border border-black/10 bg-transparent px-4 py-3 text-left text-[13.5px] text-[var(--kifaru-primary)] transition-colors hover:bg-white";
 
-export default function ViewBookingDetails({ booking, onBack, context = "guest" }: ViewBookingDetailsProps) {
+export default function ViewBookingDetails({ booking, onBack, context = "guest", onUpdateStatus }: ViewBookingDetailsProps) {
   const [notes, setNotes] = useState("");
   const isAdmin = context === "admin";
   const status = STATUS_META[booking.status];
@@ -228,7 +229,7 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest" 
                 {!showPayment && !showCancel && "Use the guest details and notes to coordinate stay follow-up."}
               </p>
               <button className={actionClass}>Contact guest</button>
-              <button className={actionClass}>Update booking status</button>
+              {onUpdateStatus && <button type="button" className={actionClass} onClick={onUpdateStatus}>Update booking status</button>}
               <button className={actionClass}>Assign follow-up</button>
               {showReceipt && <button className={actionClass}>Download receipt</button>}
             </section>

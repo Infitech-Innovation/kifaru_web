@@ -9,6 +9,7 @@ import {
 } from "@/data/bookings";
 import { BookingCard } from "@/features/profile/viewbooking";
 import ViewBookingDetails from "@/features/profile/viewbookingdetails";
+import BookingStatusDialog from "@/features/admin/bookings/booking-status-dialog";
 import { useAdminBookings } from "@/hooks/useAdminBookings";
 import type { Booking } from "@/types/booking.types";
 import type { PaymentStatus } from "@/types/payment.types";
@@ -55,6 +56,7 @@ function toDisplayBooking(booking: Booking): DisplayBooking {
 export default function AdminBookingsPage() {
   const [tab, setTab] = useState<BookingTabKey>("all");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const { data: response, isPending, isError, refetch } = useAdminBookings();
   const bookings = useMemo(
     () => (response ?? []).map(toDisplayBooking),
@@ -72,7 +74,10 @@ export default function AdminBookingsPage() {
   return (
     <div className="min-h-screen bg-[var(--kifaru-surface)] text-[var(--kifaru-primary)]">
       {selectedBooking ? (
-        <ViewBookingDetails booking={selectedBooking} onBack={() => setSelectedId(null)} context="admin" />
+        <>
+          <ViewBookingDetails booking={selectedBooking} onBack={() => { setStatusDialogOpen(false); setSelectedId(null); }} context="admin" onUpdateStatus={() => setStatusDialogOpen(true)} />
+          {statusDialogOpen && <BookingStatusDialog key={selectedBooking.id} booking={selectedBooking} onClose={() => setStatusDialogOpen(false)} />}
+        </>
       ) : (
         <main className="admin-page mx-auto w-full max-w-[1040px] pb-10">
           <div className="mb-2 flex flex-wrap items-end justify-between gap-4">
