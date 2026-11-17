@@ -42,9 +42,9 @@ function TestimonialCard({ quote, author, location, property, image }: Testimoni
         <div className="flex flex-col gap-4">
           <Quote className="h-9 w-9 text-accent" strokeWidth={1.6} aria-hidden="true" />
           {property && (
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{property}</p>
+            <p className="text-2xl font-semibold tracking-[0.2em] text-accent">{property}</p>
           )}
-          <blockquote className="font-serif text-2xl leading-snug text-foreground md:text-3xl">
+          <blockquote className="font-serif text-md leading-snug text-foreground md:text-xl">
             &ldquo;{quote}&rdquo;
           </blockquote>
         </div>
@@ -163,6 +163,16 @@ export default function TestimonialsSection() {
           </div>
         ) : testimonials.length > 0 ? (
           <ReviewSlider key={testimonials.map((testimonial) => testimonial.id).join("-")} testimonials={testimonials} />
+        ) : !isError ? (
+          <div className="mx-auto max-w-3xl rounded-lg border border-border bg-card px-6 py-12 text-center shadow-sm">
+            <Quote className="mx-auto h-8 w-8 text-accent" aria-hidden="true" />
+            <p className="mt-4 font-serif text-xl font-semibold text-foreground">
+              Guest stories are on their way
+            </p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              There are no guest reviews to share just yet. Check back soon.
+            </p>
+          </div>
         ) : (
           <div role="alert" className="text-center text-muted-foreground">
             <p>We could not load guest reviews. Please try again.</p>

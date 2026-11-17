@@ -38,9 +38,9 @@ function Facebook({ size = 16 }: { size?: number }) {
   );
 }
 const george = "/images/Victor.webp";
-const oliver = "/images/georges.webp";
-const debbie = "/images/aboutbg.webp";
-const alexander = "/images/contactbg-2.webp";
+const oliver = "/images/olivier.webp";
+const debbie = "/images/debbie.webp";
+const alexander = "/images/Alexander2.webp";
 
 const teamMembers = [
   {

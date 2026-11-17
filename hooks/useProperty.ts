@@ -150,7 +150,7 @@ export const useReviews = () => {
   // 2. Fetch a single review
   const useGetReview = (id: number) =>
     useQuery({
-      queryKey: [REVIEWS_QUERY, id],
+      queryKey: [...REVIEWS_QUERY, id],
       queryFn: () => reviewApi.getById(id),
       enabled: !!id,
     });
@@ -160,7 +160,7 @@ export const useReviews = () => {
     useMutation({
       mutationFn: reviewApi.create,
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: [REVIEWS_QUERY],exact: true, });
+        queryClient.invalidateQueries({ queryKey: REVIEWS_QUERY });
       },
     });
 
@@ -175,9 +175,9 @@ export const useReviews = () => {
         payload: Partial<ReviewPayload>;
       }) => reviewApi.update(id, payload),
       onSuccess: (updatedReview) => {
-        queryClient.invalidateQueries({ queryKey: [REVIEWS_QUERY],exact: true, });
+        queryClient.invalidateQueries({ queryKey: REVIEWS_QUERY });
         queryClient.setQueryData(
-          [REVIEWS_QUERY, updatedReview.id],
+          [...REVIEWS_QUERY, updatedReview.id],
           updatedReview,
         );
       },
@@ -188,7 +188,7 @@ export const useReviews = () => {
     useMutation({
       mutationFn: reviewApi.delete,
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: [REVIEWS_QUERY],exact: true, });
+        queryClient.invalidateQueries({ queryKey: REVIEWS_QUERY });
       },
       onError: (error) => {
         console.error("Delete failed:", error);

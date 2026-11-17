@@ -2,12 +2,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import avatar1 from "@/public/images/Victor.webp";
-import avatar2 from "@/public/images/Victor.webp"
-import avatar3 from "@/public/images/Victor.webp"
-import avatar4 from "@/public/images/Victor.webp"
-import avatar5 from "@/public/images/Victor.webp"
-import Image, { StaticImageData } from "next/image";
+import Image from "next/image";
 import {
   Building2,
   CalendarDays,
@@ -20,93 +15,15 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
+import { useProperties, useReviews } from "@/hooks/useProperty";
+import type { PropertyReview, ReviewPayload } from "@/types/review.types";
 
-type Review = {
-  id: number;
-  property: number;
-  property_name: string;
-  reviewer_name: string;
-  rating: number;
-  comment: string;
-  avatar: string | StaticImageData;
-  country: string;
-  created_at: string;
-};
+type Review = PropertyReview;
 
-type ReviewForm = Pick<
-  Review,
-  "property_name" | "reviewer_name" | "rating" | "comment" | "avatar" | "country"
->;
-
-const SEED: Review[] = [
-  {
-    id: 1,
-    property: 1,
-    property_name: "Cedar Loft",
-    reviewer_name: "Mara Ellison",
-    rating: 4.9,
-    comment:
-      "Spotless, quiet, and the light in the morning is unreal. Checked in late and everything was ready. Would absolutely book again.",
-    avatar: avatar1,
-    country: "United States",
-    created_at: "2026-03-14T11:50:00Z",
-  },
-  {
-    id: 2,
-    property: 2,
-    property_name: "The Nook",
-    reviewer_name: "Tomás Rivera",
-    rating: 3.8,
-    comment:
-      "Cozy and central, though street noise carries on weekends. Host responded within minutes each time.",
-    avatar: avatar2,
-    country: "Austria",
-    created_at: "2026-03-12T08:20:00Z",
-  },
-  {
-    id: 3,
-    property: 3,
-    property_name: "Willow House",
-    reviewer_name: "Ines Kaur",
-    rating: 5.0,
-    comment:
-      "Best stay of the year. The garden room at dusk is worth the trip alone. Impeccably clean.",
-    avatar: avatar3,
-    country: "India",
-    created_at: "2026-03-09T15:02:00Z",
-  },
-  {
-    id: 4,
-    property: 4,
-    property_name: "Harbor Studio",
-    reviewer_name: "Ben Okafor",
-    rating: 2.5,
-    comment:
-      "Great location but the water pressure was poor and the listing photos oversell the space.",
-    avatar: avatar4,
-    country: "Nigeria",
-    created_at: "2026-03-05T19:41:00Z",
-  },
-  {
-    id: 5,
-    property: 1,
-    property_name: "Cedar Loft",
-    reviewer_name: "Sofia Lindqvist",
-    rating: 4.2,
-    comment:
-      "Warm, minimal, and very well stocked. The check-in lockbox was a little finicky in the rain.",
-    avatar: avatar5,
-    country: "Sweden",
-    created_at: "2026-03-01T10:15:00Z",
-  },
-];
-
-const COUNTRY_FLAGS: Record<string, string> = {
-  "United States": "🇺🇸",
-  Austria: "🇦🇹",
-  India: "🇮🇳",
-  Nigeria: "🇳🇬",
-  Sweden: "🇸🇪",
+type ReviewForm = Omit<ReviewPayload, "avatar" | "property"> & {
+  property: number | "";
+  avatar: string;
 };
 
 const fmtDate = (iso: string) =>
@@ -123,7 +40,7 @@ const fmtDateTime = (iso: string) =>
   });
 
 const emptyForm: ReviewForm = {
-  property_name: "",
+  property: "",
   reviewer_name: "",
   rating: 4,
   comment: "",
@@ -131,20 +48,23 @@ const emptyForm: ReviewForm = {
   country: "",
 };
 
-const avatarUrlValue = (avatar: ReviewForm["avatar"]) =>
-  typeof avatar === "string" && !avatar.startsWith("/") ? avatar : "";
-
-
 export default function ReviewsPage() {
-  const [reviews, setReviews] = useState<Review[]>(SEED);
-  const [selectedId, setSelectedId] = useState<number | null>(SEED[0]?.id ?? null);
+  const { useGetReviews, useCreateReview, useUpdateReview, useDeleteReview } = useReviews();
+  const reviewsQuery = useGetReviews();
+  const propertiesQuery = useProperties();
+  const createReview = useCreateReview();
+  const updateReview = useUpdateReview();
+  const deleteReview = useDeleteReview();
+  const reviews = useMemo(() => reviewsQuery.data?.results ?? [], [reviewsQuery.data?.results]);
+  const properties = propertiesQuery.data?.results ?? [];
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [mode, setMode] = useState<"idle" | "create" | "edit">("idle");
   const [form, setForm] = useState(emptyForm);
   const [confirmDelete, setConfirmDelete] = useState<Review | null>(null);
   const [search, setSearch] = useState("");
   const [ratingFilter, setRatingFilter] = useState("all");
 
-  const selected = reviews.find((r) => r.id === selectedId) ?? null;
+  const selected = reviews.find((review) => review.id === selectedId) ?? null;
 
   const filtered = useMemo(
     () =>
@@ -162,11 +82,11 @@ export default function ReviewsPage() {
           (ratingFilter === "below3" && r.rating < 3);
         return matches && ratingOk;
       }),
-    [reviews, search, ratingFilter]
+    [reviews, search, ratingFilter],
   );
 
   const startCreate = () => {
-    setForm(emptyForm);
+    setForm({ ...emptyForm, property: properties[0]?.id ?? "" });
     setMode("create");
     setSelectedId(null);
     setConfirmDelete(null);
@@ -174,11 +94,11 @@ export default function ReviewsPage() {
 
   const startEdit = (r: Review) => {
     setForm({
-      property_name: r.property_name,
+      property: r.property,
       reviewer_name: r.reviewer_name,
       rating: r.rating,
       comment: r.comment,
-      avatar: r.avatar,
+      avatar: r.avatar ?? "",
       country: r.country,
     });
     setMode("edit");
@@ -188,34 +108,45 @@ export default function ReviewsPage() {
 
   const cancel = () => setMode("idle");
 
-  const save = () => {
-    if (mode === "create") {
-      const id = Math.max(0, ...reviews.map((r) => r.id)) + 1;
-      setReviews([
-        {
-          id,
-          property: id,
-          ...form,
-          created_at: new Date().toISOString(),
-        },
-        ...reviews,
-      ]);
-      setSelectedId(id);
-    } else if (mode === "edit" && selected) {
-      setReviews(
-        reviews.map((r) => (r.id === selected.id ? { ...r, ...form } : r))
-      );
+  const save = async () => {
+    if (form.property === "") return;
+
+    const payload: ReviewPayload = {
+      ...form,
+      property: form.property,
+      avatar: form.avatar,
+    };
+
+    try {
+      if (mode === "create") {
+        const createdReview = await createReview.mutateAsync(payload);
+        setSelectedId(createdReview.id);
+      } else if (mode === "edit" && selected) {
+        await updateReview.mutateAsync({ id: selected.id, payload });
+      } else {
+        return;
+      }
+
+      setMode("idle");
+    } catch (error) {
+      toast.error("Unable to save review", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
     }
-    setMode("idle");
   };
 
-  const doDelete = () => {
+  const doDelete = async () => {
     if (!confirmDelete) return;
-    const remaining = reviews.filter((r) => r.id !== confirmDelete.id);
-    setReviews(remaining);
-    if (selectedId === confirmDelete.id) setSelectedId(remaining[0]?.id ?? null);
-    setConfirmDelete(null);
-    setMode("idle");
+    try {
+      await deleteReview.mutateAsync(confirmDelete.id);
+      if (selectedId === confirmDelete.id) setSelectedId(null);
+      setConfirmDelete(null);
+      setMode("idle");
+    } catch (error) {
+      toast.error("Unable to delete review", {
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+    }
   };
 
   const requestDelete = (review: Review) => {
@@ -231,7 +162,8 @@ export default function ReviewsPage() {
   const averageRating = reviews.length
     ? reviews.reduce((total, review) => total + review.rating, 0) / reviews.length
     : 0;
-  const propertyCount = new Set(reviews.map((review) => review.property_name)).size;
+  const propertyCount = new Set(reviews.map((review) => review.property)).size;
+  const isSaving = createReview.isPending || updateReview.isPending;
   const field =
     "w-full rounded-lg border border-[#e5e7df] bg-white px-3.5 py-2.5 text-sm text-[#39483d] outline-none transition placeholder:text-[#a0a59d] focus:border-[#9aaa99] focus:ring-3 focus:ring-[#52725d]/10";
   const label = "mb-1.5 block text-xs font-semibold text-[#667268]";
@@ -319,9 +251,10 @@ export default function ReviewsPage() {
             <button
               type="button"
               onClick={doDelete}
-              className="h-9 rounded-lg bg-red-600 px-3.5 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+              disabled={deleteReview.isPending}
+              className="h-9 rounded-lg bg-red-600 px-3.5 text-xs font-semibold text-white transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Delete review
+              {deleteReview.isPending ? "Deleting…" : "Delete review"}
             </button>
           </div>
         </div>
@@ -366,7 +299,23 @@ export default function ReviewsPage() {
           </div>
 
           <div className="space-y-3 p-3 sm:p-4">
-            {filtered.length === 0 ? (
+            {reviewsQuery.isLoading ? (
+              <p role="status" className="px-5 py-12 text-center text-sm text-[#879087]">
+                Loading reviews…
+              </p>
+            ) : reviewsQuery.isError ? (
+              <div role="alert" className="px-5 py-12 text-center">
+                <p className="text-sm font-semibold text-[#39483d]">Unable to load reviews</p>
+                <p className="mt-1 text-xs text-[#879087]">{reviewsQuery.error.message}</p>
+                <button
+                  type="button"
+                  onClick={() => void reviewsQuery.refetch()}
+                  className="mt-3 text-xs font-semibold text-[#526b59] underline-offset-2 hover:underline"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="flex flex-col items-center px-5 py-12 text-center">
                 <span className="grid size-11 place-items-center rounded-full bg-[#f1f3ee] text-[#718071]">
                   <MessageSquareText className="size-5" aria-hidden="true" />
@@ -430,7 +379,7 @@ export default function ReviewsPage() {
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-[#344239]">{review.reviewer_name}</p>
                           <p className="mt-0.5 truncate text-xs text-[#879087]">
-                            {COUNTRY_FLAGS[review.country] ?? ""} {review.country}
+                            {review.country || "Guest"}
                           </p>
                         </div>
                       </div>
@@ -489,7 +438,7 @@ export default function ReviewsPage() {
                     <div className="min-w-0">
                       <h3 className="truncate text-base font-semibold tracking-[-0.02em] text-[#344239]">{selected.reviewer_name}</h3>
                       <p className="mt-1 truncate text-sm text-[#879087]">
-                        {COUNTRY_FLAGS[selected.country] ?? ""} {selected.country}
+                        {selected.country || "Guest"}
                       </p>
                     </div>
                   </div>
@@ -624,13 +573,39 @@ export default function ReviewsPage() {
                   </div>
                   <div>
                     <label className={label} htmlFor="review-property">Property</label>
-                    <input
+                    <select
                       id="review-property"
                       className={field}
-                      placeholder="Property name"
-                      value={form.property_name}
-                      onChange={(event) => setForm({ ...form, property_name: event.target.value })}
-                    />
+                      value={form.property}
+                      disabled={propertiesQuery.isLoading || propertiesQuery.isError}
+                      onChange={(event) =>
+                        setForm({
+                          ...form,
+                          property: event.target.value ? Number(event.target.value) : "",
+                        })
+                      }
+                    >
+                      <option value="" disabled>
+                        {propertiesQuery.isLoading ? "Loading properties…" : "Select a property"}
+                      </option>
+                      {selected &&
+                        !properties.some((property) => property.id === selected.property) && (
+                          <option value={selected.property}>{selected.property_name}</option>
+                        )}
+                      {properties.map((property) => (
+                        <option key={property.id} value={property.id}>{property.name}</option>
+                      ))}
+                    </select>
+                    {propertiesQuery.isError ? (
+                      <p role="alert" className="mt-1 text-xs text-red-600">
+                        Unable to load properties for this review.
+                      </p>
+                    ) : null}
+                    {!propertiesQuery.isLoading && !propertiesQuery.isError && properties.length === 0 ? (
+                      <p className="mt-1 text-xs text-[#879087]">
+                        Create a property before adding a review.
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <div>
@@ -639,7 +614,7 @@ export default function ReviewsPage() {
                     id="review-avatar"
                     className={field}
                     placeholder="https://example.com/avatar.jpg"
-                    value={avatarUrlValue(form.avatar)}
+                    value={form.avatar}
                     onChange={(event) => setForm({ ...form, avatar: event.target.value })}
                   />
                 </div>
@@ -694,11 +669,15 @@ export default function ReviewsPage() {
                 <button
                   type="button"
                   onClick={save}
-                  disabled={!form.reviewer_name.trim() || !form.property_name.trim()}
+                  disabled={
+                    !form.reviewer_name.trim() ||
+                    form.property === "" ||
+                    isSaving
+                  }
                   className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-[#385b43] px-4 text-xs font-semibold text-white transition hover:bg-[#2f4d38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385b43] disabled:cursor-not-allowed disabled:opacity-45"
                 >
-                  {mode === "create" ? <Plus className="size-3.5" aria-hidden="true" /> : <Pencil className="size-3.5" aria-hidden="true" />}
-                  {mode === "create" ? "Create review" : "Save changes"}
+                  {isSaving ? null : mode === "create" ? <Plus className="size-3.5" aria-hidden="true" /> : <Pencil className="size-3.5" aria-hidden="true" />}
+                  {isSaving ? "Saving…" : mode === "create" ? "Create review" : "Save changes"}
                 </button>
               </div>
             </>
