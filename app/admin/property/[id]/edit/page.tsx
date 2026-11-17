@@ -25,6 +25,7 @@ import {
 import { Controller, useFieldArray, useForm, type SubmitHandler } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { PropertyGalleryImagePicker } from "@/components/admin/property-gallery-image-picker";
 import {
   useDeletePropertyContact,
   usePropertyDetails,
@@ -256,33 +257,18 @@ export default function EditPropertyPage() {
   const pricingOptions = pricingOptionsOverride ?? property.pricing_options ?? [];
   const [backgroundImage, setBackgroundImage] = useState<File | null>(null);
   const [propertyImages, setPropertyImages] = useState<PropertyImage[]>([]);
+  const [currentGalleryImageFiles, setCurrentGalleryImageFiles] = useState<Record<number, File>>({});
   const currentBackgroundImage =
     typeof property.background_image === "string" ? property.background_image : null;
   const backgroundPreviewUrl = useMemo(
     () => (backgroundImage ? URL.createObjectURL(backgroundImage) : null),
     [backgroundImage],
   );
-  const galleryPreviewUrls = useMemo(
-    () =>
-      propertyImages.map((image) =>
-        image.image instanceof File ? URL.createObjectURL(image.image) : null,
-      ),
-    [propertyImages],
-  );
-
   useEffect(() => {
     return () => {
       if (backgroundPreviewUrl) URL.revokeObjectURL(backgroundPreviewUrl);
     };
   }, [backgroundPreviewUrl]);
-
-  useEffect(() => {
-    return () => {
-      galleryPreviewUrls.forEach((url) => {
-        if (url) URL.revokeObjectURL(url);
-      });
-    };
-  }, [galleryPreviewUrls]);
 
   useEffect(() => {
     if (!propertyQuery.data) return;
@@ -505,6 +491,11 @@ export default function EditPropertyPage() {
     const newPropertyImages = propertyImages.filter(
       (image) => image.image instanceof File,
     );
+    const changedCurrentImages = property.property_images.flatMap((image, index) => {
+      const file = currentGalleryImageFiles[index];
+      return file ? [{ image: file, category: image.category, order: image.order }] : [];
+    });
+    const imagesToUpload = [...newPropertyImages, ...changedCurrentImages];
 
     await updateProperty.mutateAsync({
       slug: propertyId,
@@ -514,7 +505,7 @@ export default function EditPropertyPage() {
         features,
         highlights,
         pricing_options: pricingOptions,
-        ...(newPropertyImages.length > 0 ? { property_images: newPropertyImages } : {}),
+        ...(imagesToUpload.length > 0 ? { property_images: imagesToUpload } : {}),
       },
     });
     router.push(`/admin/property/${propertyId}`);
@@ -1034,34 +1025,32 @@ export default function EditPropertyPage() {
                   <h3 className="text-sm font-semibold text-slate-800">
                     Current gallery images ({property.property_images.length})
                   </h3>
-                  {property.property_images.map((image) => (
+                  <p className="text-xs text-slate-500">
+                    Changing an image uploads it as a new gallery photo; the current photo is kept.
+                  </p>
+                  {property.property_images.map((image, index) => (
                     <div
                       key={image.id ?? image.order}
-                      className="grid gap-4 rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:grid-cols-[180px_1fr] sm:items-center"
+                      className="grid min-w-0 gap-4 rounded-md border border-slate-200 bg-slate-50/50 p-3 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)] sm:items-center sm:p-4"
                     >
-                      {typeof image.image === "string" ? (
-                        <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-white">
-                          <Image
-                            src={image.image}
-                            alt={`${property.name} ${image.category} preview`}
-                            fill
-                            sizes="180px"
-                            className="object-cover"
-                          />
-                        </div>
-                      ) : (
-                        <div className="flex aspect-[4/3] items-center justify-center rounded-md bg-white text-xs text-slate-500">
-                          No preview
-                        </div>
-                      )}
-                      <div>
+                      <PropertyGalleryImagePicker
+                        id={`current-property-image-${image.id ?? image.order}`}
+                        image={currentGalleryImageFiles[index] ?? image.image}
+                        onChange={(file) => {
+                          setCurrentGalleryImageFiles((current) => {
+                            const updated = { ...current };
+                            if (file) updated[index] = file;
+                            else delete updated[index];
+                            return updated;
+                          });
+                        }}
+                        compact
+                      />
+                      <div className="min-w-0">
                         <p className="text-sm font-semibold capitalize text-slate-900">
                           {image.category.replace(/_/g, " ")}
                         </p>
                         <p className="mt-1 text-xs text-slate-500">Order {image.order}</p>
-                        <p className="mt-1 truncate text-xs text-slate-500">
-                          {formatImageValue(image.image)}
-                        </p>
                       </div>
                     </div>
                   ))}
@@ -1070,10 +1059,13 @@ export default function EditPropertyPage() {
 
               <div className="space-y-4">
                 <h3 className="text-sm font-semibold text-slate-800">Add gallery images</h3>
+                <p className="text-xs text-slate-500">
+                  New uploads are added to the gallery; existing images remain unchanged.
+                </p>
                 {propertyImages.map((image, index) => (
                   <div
                     key={index}
-                    className="group relative rounded-md border border-slate-200 bg-slate-50/70 p-4"
+                    className="group relative min-w-0 rounded-md border border-slate-200 bg-slate-50/70 p-3 sm:p-4"
                   >
                     <Button
                       type="button"
@@ -1085,34 +1077,18 @@ export default function EditPropertyPage() {
                     >
                       <X className="h-4 w-4" />
                     </Button>
-                    <div className="space-y-4 pr-8">
+                    <div className="min-w-0 space-y-4 pr-8">
                       <Field
                         label="Image"
                         htmlFor={`property-image-${index}`}
                         hint={image.image instanceof File ? image.image.name : "No image selected"}
                       >
-                        <Input
+                        <PropertyGalleryImagePicker
                           id={`property-image-${index}`}
-                          type="file"
-                          accept="image/*"
-                          className="h-auto min-h-11 cursor-pointer rounded-md border-dashed border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold"
-                          onChange={(event) =>
-                            updatePropertyImage(index, "image", event.target.files?.[0] ?? null)
-                          }
+                          image={image.image}
+                          onChange={(file) => updatePropertyImage(index, "image", file)}
                         />
                       </Field>
-                      {galleryPreviewUrls[index] ? (
-                        <div className="relative aspect-[16/9] overflow-hidden rounded-md border border-slate-200 bg-white">
-                          <Image
-                            src={galleryPreviewUrls[index] ?? ""}
-                            alt={`New gallery image ${index + 1} preview`}
-                            fill
-                            sizes="(min-width: 1024px) 40vw, 100vw"
-                            className="object-cover"
-                            unoptimized
-                          />
-                        </div>
-                      ) : null}
                       <div className="grid gap-4 sm:grid-cols-2">
                         <Field label="Category" htmlFor={`property-image-category-${index}`}>
                           <Select
