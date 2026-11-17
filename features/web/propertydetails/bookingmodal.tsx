@@ -400,7 +400,9 @@ export default function PropertyBookingModal({
                                         </div>
                                     </div>
                                 ))}
-                                <fieldset className="mt-1 border-t border-slate-100 pt-3">
+                            </div>
+
+                            {/* <fieldset className="mt-1 border-t border-slate-100 pt-3">
                                     <legend className="text-sm text-slate-700">Pets</legend>
                                     <div className="flex flex-wrap items-center justify-between gap-3">
                                         <p className="text-xs font-light text-slate-400">Bringing an animal?</p>
@@ -420,8 +422,7 @@ export default function PropertyBookingModal({
                                             ))}
                                         </div>
                                     </div>
-                                </fieldset>
-                            </div>
+                                </fieldset> */}
 
                             {/* Booking info */}
                             <p className="mb-2 text-sm font-normal text-[#172338]">Your details</p>

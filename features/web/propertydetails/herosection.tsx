@@ -88,7 +88,13 @@ export default function HeroCarousel({ property, onBook }: HeroCarouselProps) {
       return;
     }
 
-    // Otherwise, use internal navigation
+    // Prefer the property packages; use the booking modal when none are available.
+    const packagesSection = document.getElementById("packages");
+    if (packagesSection) {
+      packagesSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
     onBook();
   };
 
@@ -139,7 +145,7 @@ export default function HeroCarousel({ property, onBook }: HeroCarouselProps) {
           </h1>
 
           {slide.tagline && (
-            <p className="text-base sm:text-lg md:text-xl text-white/80 mb-10 max-w-2xl mx-auto">
+            <p className="mx-auto mt-3 mb-10 max-w-2xl text-center text-base text-white/80 sm:text-lg md:text-xl">
               {slide.tagline}
             </p>
           )}
@@ -147,7 +153,7 @@ export default function HeroCarousel({ property, onBook }: HeroCarouselProps) {
           <button
             onClick={!isCloseTheGap ? handleBookingClick : undefined}
             disabled={isCloseTheGap}
-            className={`inline-flex items-center justify-center rounded-full px-8 py-3 text-lg font-semibold transition
+            className={`inline-flex items-center justify-center rounded-full mt-6 px-8 py-3 text-lg font-semibold transition
     ${
       isCloseTheGap
         ? "bg-accent text-white cursor-not-allowed"
