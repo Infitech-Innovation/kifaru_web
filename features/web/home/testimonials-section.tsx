@@ -16,41 +16,44 @@ const mapReviewsToTestimonials = (reviews: PropertyReview[]) =>
     author: review.reviewer_name,
     location: review.country || "Guest",
     property: review.property_name,
-    image: review.avatar || "/images/testimonial-float.webp",
+    image: review.avatar || "",
   }));
 
 type Testimonial = ReturnType<typeof mapReviewsToTestimonials>[number];
 
 function TestimonialCard({ quote, author, location, property, image }: Testimonial) {
   const [imageFailed, setImageFailed] = useState(false);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
+  const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(author)}&background=random&size=128`;
+  const avatar = image && !imageFailed ? image : fallbackAvatar;
 
   return (
-    <article className="mx-auto grid h-full max-w-5xl gap-8 rounded-lg border border-border bg-card p-5 shadow-sm md:grid-cols-[280px_1fr] md:p-8 lg:p-10">
-      <div className="relative min-h-[300px] overflow-hidden rounded-md bg-muted md:min-h-[360px]">
-        <Image
-          src={imageFailed ? "/images/testimonial-float.webp" : image}
-          alt={author}
-          fill
-          unoptimized
-          sizes="(min-width: 768px) 280px, 100vw"
-          onError={() => setImageFailed(true)}
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
-      </div>
-      <div className="flex flex-col justify-between py-1">
-        <div className="flex flex-col gap-4">
-          <Quote className="h-9 w-9 text-accent" strokeWidth={1.6} aria-hidden="true" />
-          {property && (
-            <p className="text-2xl font-semibold tracking-[0.2em] text-accent">{property}</p>
-          )}
-          <blockquote className="font-serif text-md leading-snug text-foreground md:text-xl">
-            &ldquo;{quote}&rdquo;
-          </blockquote>
+    <article className="group relative isolate mx-auto h-full w-full max-w-5xl rounded-2xl border border-border/50 bg-card px-5 py-10 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl motion-reduce:transform-none sm:px-8 md:min-h-60 md:px-16">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-br from-amber-500/30 via-orange-400/20 to-transparent opacity-30 blur-3xl" />
+      <div className="relative z-10 md:pr-64">
+        <Quote className="mb-5 h-8 w-8 text-black/60 sm:h-10 sm:w-10" strokeWidth={1.5} aria-hidden="true" />
+        {property && <span className="mb-3 inline-block text-base font-medium text-accent">{property}</span>}
+        <blockquote className="mb-8 text-base leading-relaxed text-foreground/90 sm:text-lg md:text-xl">
+          &ldquo;{quote}&rdquo;
+        </blockquote>
+        <div className="flex items-center gap-4 border-t border-border/40 pt-4">
+          <div className="relative shrink-0">
+            <div className="relative grid h-12 w-12 place-items-center overflow-hidden rounded-full bg-muted text-lg font-semibold text-foreground ring-2 ring-accent/40 transition-all duration-700 group-hover:ring-accent/80 sm:h-14 sm:w-14">
+              {fallbackFailed ? author.trim().charAt(0).toUpperCase() : (
+                <Image src={avatar} alt={author} fill unoptimized sizes="56px" className="object-cover" onError={() => image && !imageFailed ? setImageFailed(true) : setFallbackFailed(true)} />
+              )}
+            </div>
+            <div aria-hidden="true" className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-md sm:h-5 sm:w-5"><span className="text-[10px] font-bold sm:text-xs">✓</span></div>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-serif font-semibold leading-tight text-foreground">{author}</p>
+            <p className="truncate text-sm text-muted-foreground">{location}</p>
+          </div>
         </div>
-        <div className="mt-10 flex flex-col gap-1 border-t border-border pt-6">
-          <p className="font-serif text-xl font-semibold text-foreground">{author}</p>
-          <p className="text-sm text-muted-foreground">{location}</p>
+      </div>
+      <div className="mt-6 hidden sm:block md:absolute md:-top-16 md:right-6 md:mt-0">
+        <div className="relative h-48 w-40 overflow-hidden rounded-lg border border-border shadow-sm md:h-72 md:w-52">
+          <Image src="/images/testimonial-float.webp" alt="Kifaru property highlight" fill sizes="(min-width: 768px) 208px, 160px" className="object-cover" />
         </div>
       </div>
     </article>
@@ -97,7 +100,7 @@ function ReviewSlider({ testimonials }: { testimonials: Testimonial[] }) {
           {slides.map((testimonial, slideIndex) => (
             <div
               key={`${testimonial.id}-${slideIndex}`}
-              className="w-full min-w-full shrink-0 px-2"
+              className="w-full min-w-full shrink-0 px-2 pb-2 md:pt-16"
               aria-hidden={slideIndex !== index}
             >
               <TestimonialCard key={`${testimonial.id}-${testimonial.image}`} {...testimonial} />
@@ -144,20 +147,16 @@ export default function TestimonialsSection() {
         </div>
         {isLoading ? (
           <div role="status" aria-label="Loading guest reviews" aria-busy="true">
-            <div aria-hidden="true" className="mx-auto grid max-w-5xl gap-8 rounded-lg border border-border bg-card p-5 motion-safe:animate-pulse md:grid-cols-[280px_1fr] md:p-8 lg:p-10">
-              <div className="min-h-[300px] rounded-md bg-border/60 md:min-h-[360px]" />
-              <div className="flex flex-col justify-between gap-10 py-1">
-                <div className="flex flex-col gap-4">
-                  <div className="h-9 w-9 rounded bg-border/60" />
+            <div className="mx-auto max-w-5xl md:pt-16">
+              <div aria-hidden="true" className="relative rounded-2xl border border-border/50 bg-card px-5 py-10 shadow-sm motion-safe:animate-pulse sm:px-8 md:min-h-60 md:px-16">
+                <div className="space-y-4 md:pr-64">
+                  <div className="h-10 w-10 rounded bg-border/60" />
                   <div className="h-4 w-32 rounded bg-border/60" />
                   <div className="h-6 w-full rounded bg-border/60" />
-                  <div className="h-6 w-5/6 rounded bg-border/60" />
-                  <div className="h-6 w-2/3 rounded bg-border/60" />
+                  <div className="h-6 w-4/5 rounded bg-border/60" />
+                  <div className="flex items-center gap-4 border-t border-border pt-4"><div className="h-12 w-12 rounded-full bg-border/60" /><div className="space-y-2"><div className="h-4 w-32 rounded bg-border/60" /><div className="h-3 w-20 rounded bg-border/60" /></div></div>
                 </div>
-                <div className="flex flex-col gap-3 border-t border-border pt-6">
-                  <div className="h-6 w-40 rounded bg-border/60" />
-                  <div className="h-4 w-24 rounded bg-border/60" />
-                </div>
+                <div className="mt-6 hidden h-48 w-40 rounded-lg bg-border/60 sm:block md:absolute md:-top-16 md:right-6 md:mt-0 md:h-72 md:w-52" />
               </div>
             </div>
           </div>
