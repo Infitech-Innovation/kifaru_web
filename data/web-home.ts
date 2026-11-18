@@ -154,26 +154,22 @@ export type Testimonial = {
 //   },
 // ];
 
-// export const galleryItems: GalleryItem[] = [
-//   {
-//     id: 1,
-//     title: "Ocean Mornings",
-//     image: "/images/contactbg-1.webp",
-//     wide: true,
-//   },
-//   { id: 2, title: "Coastal Energy", image: "/amenities/coastal.webp" },
-//   { id: 3, title: "Poolside Pause", image: "/amenities/pool.webp" },
-//   {
-//     id: 4,
-//     title: "Cultural Access",
-//     image: "/amenities/ma-cultural.webp",
-//     wide: true,
-//   },
-//   { id: 5, title: "Outdoor Living", image: "/amenities/out.webp" },
-//   { id: 6, title: "Water Adventure", image: "/images/jet_skiing.webp" },
-//   { id: 7, title: "Private Comfort", image: "/amenities/unique.webp", wide: true },
-//   { id: 8, title: "Restorative Care", image: "/amenities/massage.webp" },
-// ];
+export const galleryItems: GalleryItem[] = [
+  {
+    id: 1,
+    title: "Ocean Kifaru North-Sea",
+    image: "/gallery/netherlands.png",
+    wide: true,
+  },
+  { id: 2, title: "Kifaru Brussels", image: "/gallery/brussels.jpeg" },
+  { id: 3, title: "Ocean Kifaru Indian -Ocean", image: "/gallery/msabweni.jpeg" },
+  {
+    id: 4,
+    title: "Kifaru Marble Inn Mombasa",
+    image: "/gallery/marble.webp",
+    wide: true,
+  }
+];
 
 export const teamMembers: TeamMember[] = [
   {

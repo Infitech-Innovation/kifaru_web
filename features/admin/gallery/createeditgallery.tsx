@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import Image from "next/image";
 import { ChevronDown, ChevronLeft, ImagePlus, Star, X } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { getMediaUrl } from "@/lib/media";
@@ -103,7 +103,7 @@ export function GalleryForm({
         register,
         handleSubmit,
         setValue,
-        watch,
+        control,
         reset,
         clearErrors,
         formState: { errors },
@@ -114,20 +114,20 @@ export function GalleryForm({
         reValidateMode: "onChange",
     });
 
-    const [preview, setPreview] = useState<string | null>(
-        editImage?.image ? getMediaUrl(editImage.image) : null,
-    );
+    const [previewOverride, setPreviewOverride] = useState<{ initial: GalleryFormData; url: string | null } | null>(null);
+    const preview = previewOverride?.initial === initialFormData
+        ? previewOverride.url
+        : editImage?.image ? getMediaUrl(editImage.image) : null;
     const [isDragging, setIsDragging] = useState(false);
 
     const isDialogMode = open !== undefined || onClose !== undefined || onSubmitProp !== undefined;
-    const isFeatured = watch("is_featured");
-    const isActive = watch("is_active");
-    const currentOrder = watch("order");
+    const isFeatured = useWatch({ control, name: "is_featured" });
+    const isActive = useWatch({ control, name: "is_active" });
+    const currentOrder = useWatch({ control, name: "order" });
 
     useEffect(() => {
         reset(initialFormData);
-        setPreview(editImage?.image ? getMediaUrl(editImage.image) : null);
-    }, [editImage?.image, initialFormData, reset]);
+    }, [initialFormData, reset]);
 
     const handleFileChange = (file: File | null) => {
         if (!file) return;
@@ -136,7 +136,7 @@ export function GalleryForm({
         clearErrors("image");
 
         const reader = new FileReader();
-        reader.onloadend = () => setPreview(reader.result as string);
+        reader.onloadend = () => setPreviewOverride({ initial: initialFormData, url: reader.result as string });
         reader.readAsDataURL(file);
     };
 
@@ -204,7 +204,7 @@ export function GalleryForm({
                             className="absolute right-3 top-3 rounded-full bg-white/95 text-[#172338] hover:bg-white"
                             onClick={(event) => {
                                 event.stopPropagation();
-                                setPreview(null);
+                                setPreviewOverride({ initial: initialFormData, url: null });
                                 setValue("image", null, { shouldDirty: true, shouldValidate: true });
                                 clearErrors("image");
                             }}

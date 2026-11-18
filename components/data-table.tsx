@@ -18,7 +18,6 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ChevronDown,
-  ChevronUp,
   Search,
   ArrowUpDown,
 } from 'lucide-react';
@@ -62,6 +61,8 @@ export function DataTable<TData, TValue>({
   const [globalFilter, setGlobalFilter] = React.useState('');
   const [rowSelection, setRowSelection] = React.useState({});
 
+  // TanStack Table manages a mutable table instance; keep this component uncompiled.
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,

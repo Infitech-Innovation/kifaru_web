@@ -16,7 +16,6 @@ import type { PaymentMethod, PaymentStatus } from "@/types/payment.types";
 import type { TransactionMethodFilter, TransactionStatusFilter } from "@/types/transaction.types";
 
 const statusOptions: PaymentStatus[] = ["completed", "pending", "failed"];
-const methodOptions: PaymentMethod[] = ["card", "mpesa"];
 
 const statusMeta: Record<PaymentStatus, { label: string; icon: LucideIcon; activeClass: string }> = {
   completed: {

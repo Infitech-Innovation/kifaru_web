@@ -15,13 +15,18 @@ import {
 } from "react-hook-form";
 import { signupSchema, type SignupFormValues } from "@/schemas/signup";
 import { useRegister } from "@/hooks/useAuth";
-import { useGalleryList } from "@/hooks/useGallery";
 import { galleryItems } from "@/data/web-home";
 
 const inputClass =
   "w-full rounded-md border border-black/10 bg-[var(--kifaru-surface)] px-4 py-2.5 text-sm text-[var(--kifaru-primary)] outline-none transition placeholder:text-[var(--kifaru-body)] focus:border-[var(--kifaru-accent)] focus:bg-white focus:ring-4 focus:ring-[var(--kifaru-accent)]/15";
 
 const iconInputClass = `${inputClass} pl-11`;
+
+const signupCarouselImages = galleryItems.map((photo) => ({
+  id: photo.id,
+  src: photo.image,
+  title: photo.title,
+}));
 
 const signupResolver: Resolver<SignupFormValues> = async (values) => {
   const result = signupSchema.safeParse(values);
@@ -111,17 +116,6 @@ function PasswordChecklist({ password }: { password: string }) {
 }
 
 function SignupImageCarousel() {
-  const { data } = useGalleryList();
-  const signupCarouselImages = useMemo(() => {
-    const gallery = (data?.results ?? [])
-      .filter((photo) => photo.is_active)
-      .sort((a, b) => a.order - b.order)
-      .slice(0, 4);
-
-    return gallery.length > 0
-      ? gallery.map((photo) => ({ id: photo.id, src: photo.image, title: photo.title }))
-      : galleryItems.slice(0, 4).map((photo) => ({ id: photo.id, src: photo.image, title: photo.title }));
-  }, [data]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { align: "start", loop: true },

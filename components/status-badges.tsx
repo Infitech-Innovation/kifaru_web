@@ -3,8 +3,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-type StatusType = 'active' | 'trial' | 'suspended' | 'expired' | 'paid' | 'pending' | 'failed' | 'refunded' | 'connected' | 'disconnected' | 'approved' | 'rejected' | 'info_requested' | 'valid' | 'invalid' | 'open' | 'resolved' | 'closed';
-
 const statusStyles: Record<string, string> = {
   active: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
   trial: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
