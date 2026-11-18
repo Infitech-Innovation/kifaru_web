@@ -8,6 +8,7 @@ import type { Feature } from "@/types/property.types";
 export function useCreatePropertyFeature() {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { adminSuccessMessage: "Property feature added successfully" },
     mutationFn: ({ slug, payload }: { slug: string; payload: Omit<Feature, "id"> }) => propertyApi.createFeature(slug, payload),
     retry: false,
     onSuccess: () => {

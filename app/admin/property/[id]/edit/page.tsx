@@ -70,14 +70,14 @@ function FormSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-md border border-slate-200 bg-white shadow-sm">
-      <div className="flex items-start gap-4 border-b border-slate-100 px-5 py-5 sm:px-7">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[#f3f5ef] text-[var(--kifaru-accent)]">
+    <section className="rounded-md border border-[#e3dbce] bg-white shadow-sm">
+      <div className="flex items-start gap-4 border-b border-[#e3dbce] px-5 py-5 sm:px-7">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-[#eeeee9] text-[var(--kifaru-accent)]">
           <Icon className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
-          <p className="mt-1 text-sm leading-5 text-slate-500">{description}</p>
+          <h2 className="text-base font-semibold text-[#1c1c1c]">{title}</h2>
+          <p className="mt-1 text-sm leading-5 text-[#6b6b6b]">{description}</p>
         </div>
       </div>
       <div className="p-5 sm:p-7">{children}</div>
@@ -105,11 +105,11 @@ function Field({
 }) {
   return (
     <div className="space-y-2">
-      <Label htmlFor={htmlFor} className="text-sm font-medium text-slate-700">
+      <Label htmlFor={htmlFor} className="text-sm font-medium text-[#6b6b6b]">
         {label}
       </Label>
       {children}
-      {hint ? <p className="text-xs leading-5 text-slate-500">{hint}</p> : null}
+      {hint ? <p className="text-xs leading-5 text-[#6b6b6b]">{hint}</p> : null}
       <FieldError message={error} />
     </div>
   );
@@ -123,13 +123,13 @@ function PropertyEditSkeleton() {
       className="mx-auto max-w-7xl space-y-6 pb-10"
     >
       <div aria-hidden="true">
-        <div className="mb-6 h-4 w-56 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-        <div className="mb-6 flex items-center gap-4 border-b border-[#e7dfd1] pb-6">
-          <div className="h-14 w-14 shrink-0 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+        <div className="mb-6 h-4 w-56 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+        <div className="mb-6 flex items-center gap-4 border-b border-[#e3dbce] pb-6">
+          <div className="h-14 w-14 shrink-0 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
           <div className="w-full max-w-lg space-y-3">
-            <div className="h-4 w-32 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-            <div className="h-8 w-3/4 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-            <div className="h-4 w-1/2 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+            <div className="h-4 w-32 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+            <div className="h-8 w-3/4 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+            <div className="h-4 w-1/2 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
           </div>
         </div>
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
@@ -137,40 +137,40 @@ function PropertyEditSkeleton() {
             {Array.from({ length: 5 }, (_, index) => (
               <div
                 key={index}
-                className="space-y-5 rounded-md border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
+                className="space-y-5 rounded-md border border-[#e3dbce] bg-white p-5 shadow-sm sm:p-7"
               >
-                <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                  <div className="h-10 w-10 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+                <div className="flex items-center gap-3 border-b border-[#e3dbce] pb-4">
+                  <div className="h-10 w-10 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
                   <div className="space-y-2">
-                    <div className="h-4 w-36 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-                    <div className="h-3 w-56 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+                    <div className="h-4 w-36 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+                    <div className="h-3 w-56 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
                   </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {Array.from({ length: index === 0 ? 6 : 4 }, (_, fieldIndex) => (
                     <div key={fieldIndex} className="space-y-2">
-                      <div className="h-3 w-24 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-                      <div className="h-11 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+                      <div className="h-3 w-24 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+                      <div className="h-11 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
                     </div>
                   ))}
                 </div>
               </div>
             ))}
           </div>
-          <div className="space-y-5 rounded-md border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="h-6 w-40 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-            <div className="h-4 w-28 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+          <div className="space-y-5 rounded-md border border-[#e3dbce] bg-white p-5 shadow-sm sm:p-6">
+            <div className="h-6 w-40 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+            <div className="h-4 w-28 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
             <div className="grid grid-cols-2 gap-3">
               {Array.from({ length: 6 }, (_, index) => (
                 <div
                   key={index}
-                  className="h-16 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none"
+                  className="h-16 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none"
                 />
               ))}
             </div>
-            <div className="h-10 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-            <div className="h-10 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-            <div className="h-11 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+            <div className="h-10 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+            <div className="h-10 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+            <div className="h-11 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
           </div>
         </div>
       </div>
@@ -179,11 +179,11 @@ function PropertyEditSkeleton() {
 }
 
 const inputClass =
-  "h-11 rounded-md border-slate-200 bg-slate-50/70 px-3.5 text-sm shadow-none placeholder:text-slate-400 focus-visible:border-[var(--kifaru-accent)] focus-visible:bg-white focus-visible:ring-[var(--kifaru-accent)]/20";
+  "h-11 rounded-md border-[#e3dbce] bg-[#faf8f5]/70 px-3.5 text-sm shadow-none placeholder:text-[#6b6b6b] focus-visible:border-[var(--kifaru-accent)] focus-visible:bg-white focus-visible:ring-[var(--kifaru-accent)]/20";
 const selectTriggerClass =
-  "h-11 w-full rounded-md border-slate-200 bg-slate-50/70 px-3.5 text-sm shadow-none focus-visible:border-[var(--kifaru-accent)] focus-visible:bg-white focus-visible:ring-[var(--kifaru-accent)]/20";
+  "h-11 w-full rounded-md border-[#e3dbce] bg-[#faf8f5]/70 px-3.5 text-sm shadow-none focus-visible:border-[var(--kifaru-accent)] focus-visible:bg-white focus-visible:ring-[var(--kifaru-accent)]/20";
 const textareaClass =
-  "min-h-32 rounded-md border-slate-200 bg-slate-50/70 px-3.5 py-3 text-sm shadow-none placeholder:text-slate-400 focus-visible:border-[var(--kifaru-accent)] focus-visible:bg-white focus-visible:ring-[var(--kifaru-accent)]/20";
+  "min-h-32 rounded-md border-[#e3dbce] bg-[#faf8f5]/70 px-3.5 py-3 text-sm shadow-none placeholder:text-[#6b6b6b] focus-visible:border-[var(--kifaru-accent)] focus-visible:bg-white focus-visible:ring-[var(--kifaru-accent)]/20";
 
 export default function EditPropertyPage() {
   const router = useRouter();
@@ -525,7 +525,7 @@ export default function EditPropertyPage() {
         </Link>
         <div
           role="alert"
-          className="rounded-md border border-[#e7dfd1] bg-white p-6 shadow-sm"
+          className="rounded-md border border-[#e3dbce] bg-white p-6 shadow-sm"
         >
           <h1 className="text-lg font-semibold text-[var(--kifaru-primary)]">
             Unable to load property
@@ -538,7 +538,7 @@ export default function EditPropertyPage() {
             onClick={() => {
               void propertyQuery.refetch();
             }}
-            className="mt-4 rounded-md border border-[#d8ccb4] px-4 py-2 text-sm font-semibold text-[var(--kifaru-accent)] hover:bg-[var(--kifaru-background)]"
+            className="mt-4 rounded-md border border-[#e3dbce] px-4 py-2 text-sm font-semibold text-[var(--kifaru-accent)] hover:bg-[var(--kifaru-background)]"
           >
             Try again
           </button>
@@ -553,25 +553,25 @@ export default function EditPropertyPage() {
         <Link href="/admin/property" className="font-medium text-[var(--kifaru-accent)] hover:underline">
           Properties
         </Link>
-        <span className="text-[#d8ccb4]">/</span>
+        <span className="text-[#6b6b6b]">/</span>
         <Link
           href={`/admin/property/${property.slug ?? property.id}`}
           className="max-w-[200px] truncate font-medium text-[var(--kifaru-accent)] hover:underline"
         >
           {property.name}
         </Link>
-        <span className="text-[#d8ccb4]">/</span>
+        <span className="text-[#6b6b6b]">/</span>
         <span className="text-[var(--kifaru-body)]">Edit</span>
       </nav>
 
-      <header className="mb-6 flex flex-col gap-5 border-b border-[#e7dfd1] pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <header className="mb-6 flex flex-col gap-5 border-b border-[#e3dbce] pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <div className="grid h-14 w-14 shrink-0 place-items-center rounded-md bg-[var(--kifaru-chip)] text-[var(--kifaru-accent)]">
             <Building2 className="h-7 w-7" />
           </div>
           <div className="min-w-0">
             <p className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-[var(--kifaru-accent)]">
-              {propertySlugDisplay} <span className="px-1 text-[#d8ccb4]">/</span> Property management
+              {propertySlugDisplay} <span className="px-1 text-[#6b6b6b]">/</span> Property management
             </p>
             <h1 className="truncate font-serif text-3xl font-semibold text-[var(--kifaru-primary)] sm:text-4xl">
               Edit {property.name}
@@ -583,7 +583,7 @@ export default function EditPropertyPage() {
         </div>
         <Link
           href={`/admin/property/${property.slug ?? property.id}`}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-md border border-[#d8ccb4] bg-white px-4 text-sm font-semibold text-[var(--kifaru-primary)] transition hover:bg-[var(--kifaru-background)] sm:self-center"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 self-start rounded-md border border-[#e3dbce] bg-white px-4 text-sm font-semibold text-[var(--kifaru-primary)] transition hover:bg-[var(--kifaru-background)] sm:self-center"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to profile
@@ -740,16 +740,16 @@ export default function EditPropertyPage() {
           >
             <div className="space-y-5">
               {Object.entries(amenities).map(([category, items], categoryIndex) => (
-                <div key={category} className="rounded-md border border-slate-200 bg-slate-50/50 p-4">
+                <div key={category} className="rounded-md border border-[#e3dbce] bg-[#faf8f5]/50 p-4">
                   <div className="mb-4 flex items-center justify-between gap-3">
-                    <h3 className="text-sm font-semibold capitalize text-slate-900">{category}</h3>
+                    <h3 className="text-sm font-semibold capitalize text-[#1c1c1c]">{category}</h3>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
                       aria-label={`Remove ${category} category`}
                       onClick={() => removeAmenityCategory(category)}
-                      className="text-slate-500 hover:text-red-600"
+                      className="text-[#6b6b6b] hover:text-red-600"
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -787,7 +787,7 @@ export default function EditPropertyPage() {
                             size="icon"
                             aria-label={`Remove amenity ${item.title || index + 1}`}
                             onClick={() => removeAmenityItem(category, index)}
-                            className="mb-0.5 text-slate-500 hover:text-red-600"
+                            className="mb-0.5 text-[#6b6b6b] hover:text-red-600"
                           >
                             <X className="h-4 w-4" />
                           </Button>
@@ -799,7 +799,7 @@ export default function EditPropertyPage() {
                     type="button"
                     variant="outline"
                     onClick={() => addAmenityItem(category)}
-                    className="mt-4 w-full border-dashed border-slate-300 bg-white"
+                    className="mt-4 w-full border-dashed border-[#e3dbce] bg-white"
                   >
                     <Plus className="h-4 w-4" />
                     Add item
@@ -835,16 +835,16 @@ export default function EditPropertyPage() {
           >
             <div className="space-y-4">
               {features.map((feature, index) => (
-                <div key={feature.id ?? index} className="rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:p-5">
+                <div key={feature.id ?? index} className="rounded-md border border-[#e3dbce] bg-[#faf8f5]/50 p-4 sm:p-5">
                   <div className="mb-4 flex items-center justify-between gap-3">
-                    <h3 className="text-sm font-semibold text-slate-900">Feature {index + 1}</h3>
+                    <h3 className="text-sm font-semibold text-[#1c1c1c]">Feature {index + 1}</h3>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
                       aria-label={`Remove feature ${index + 1}`}
                       onClick={() => removeFeature(index)}
-                      className="text-slate-500 hover:text-red-600"
+                      className="text-[#6b6b6b] hover:text-red-600"
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -904,7 +904,7 @@ export default function EditPropertyPage() {
                 type="button"
                 variant="outline"
                 onClick={addFeature}
-                className="w-full border-dashed border-slate-300 bg-white"
+                className="w-full border-dashed border-[#e3dbce] bg-white"
               >
                 <Plus className="h-4 w-4" />
                 Add feature
@@ -919,8 +919,8 @@ export default function EditPropertyPage() {
           >
             <div className="space-y-4">
               {highlights.map((highlight, index) => (
-                <div key={index} className="flex flex-col gap-4 rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:flex-row sm:items-end">
-                  <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-slate-500 sm:flex">
+                <div key={index} className="flex flex-col gap-4 rounded-md border border-[#e3dbce] bg-[#faf8f5]/50 p-4 sm:flex-row sm:items-end">
+                  <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#6b6b6b] sm:flex">
                     <Star className="h-4 w-4" />
                   </span>
                   <div className="grid min-w-0 flex-1 gap-4 sm:grid-cols-2">
@@ -948,7 +948,7 @@ export default function EditPropertyPage() {
                         id={`highlight-image-${index}`}
                         type="file"
                         accept="image/*"
-                        className="h-auto min-h-11 cursor-pointer rounded-md border-dashed border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold"
+                        className="h-auto min-h-11 cursor-pointer rounded-md border-dashed border-[#e3dbce] bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-[#eeeee9] file:px-3 file:py-1.5 file:text-xs file:font-semibold"
                         onChange={(event) =>
                           updateHighlight(index, "image", event.target.files?.[0] ?? null)
                         }
@@ -961,7 +961,7 @@ export default function EditPropertyPage() {
                     size="icon"
                     aria-label={`Remove highlight ${index + 1}`}
                     onClick={() => removeHighlight(index)}
-                    className="self-end text-slate-500 hover:text-red-600 sm:self-center"
+                    className="self-end text-[#6b6b6b] hover:text-red-600 sm:self-center"
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -971,7 +971,7 @@ export default function EditPropertyPage() {
                 type="button"
                 variant="outline"
                 onClick={addHighlight}
-                className="w-full border-dashed border-slate-300 bg-white"
+                className="w-full border-dashed border-[#e3dbce] bg-white"
               >
                 <Plus className="h-4 w-4" />
                 Add highlight
@@ -995,11 +995,11 @@ export default function EditPropertyPage() {
                   name="background_image"
                   type="file"
                   accept="image/*"
-                  className="h-auto min-h-11 cursor-pointer rounded-md border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold"
+                  className="h-auto min-h-11 cursor-pointer rounded-md border-dashed border-[#e3dbce] bg-[#faf8f5] px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold"
                   onChange={(event) => setBackgroundImage(event.target.files?.[0] ?? null)}
                 />
                 {backgroundPreviewUrl || currentBackgroundImage ? (
-                  <div className="overflow-hidden rounded-md border border-slate-200 bg-slate-50">
+                  <div className="overflow-hidden rounded-md border border-[#e3dbce] bg-[#faf8f5]">
                     <div className="relative aspect-[16/10]">
                       <Image
                         src={backgroundPreviewUrl ?? currentBackgroundImage ?? ""}
@@ -1012,25 +1012,25 @@ export default function EditPropertyPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex min-h-32 flex-col items-center justify-center rounded-md border border-dashed border-slate-200 bg-slate-50/70 px-4 text-center">
-                    <Upload className="mb-2 h-5 w-5 text-slate-400" />
-                    <p className="text-xs font-medium text-slate-600">No cover image selected</p>
+                  <div className="flex min-h-32 flex-col items-center justify-center rounded-md border border-dashed border-[#e3dbce] bg-[#faf8f5]/70 px-4 text-center">
+                    <Upload className="mb-2 h-5 w-5 text-[#6b6b6b]" />
+                    <p className="text-xs font-medium text-[#6b6b6b]">No cover image selected</p>
                   </div>
                 )}
               </Field>
 
               {property.property_images.length > 0 ? (
                 <div className="space-y-3">
-                  <h3 className="text-sm font-semibold text-slate-800">
+                  <h3 className="text-sm font-semibold text-[#1c1c1c]">
                     Current gallery images ({property.property_images.length})
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#6b6b6b]">
                     Changing an image uploads it as a new gallery photo; the current photo is kept.
                   </p>
                   {property.property_images.map((image, index) => (
                     <div
                       key={image.id ?? image.order}
-                      className="grid min-w-0 gap-4 rounded-md border border-slate-200 bg-slate-50/50 p-3 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)] sm:items-center sm:p-4"
+                      className="grid min-w-0 gap-4 rounded-md border border-[#e3dbce] bg-[#faf8f5]/50 p-3 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)] sm:items-center sm:p-4"
                     >
                       <PropertyGalleryImagePicker
                         id={`current-property-image-${image.id ?? image.order}`}
@@ -1046,10 +1046,10 @@ export default function EditPropertyPage() {
                         compact
                       />
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold capitalize text-slate-900">
+                        <p className="text-sm font-semibold capitalize text-[#1c1c1c]">
                           {image.category.replace(/_/g, " ")}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">Order {image.order}</p>
+                        <p className="mt-1 text-xs text-[#6b6b6b]">Order {image.order}</p>
                       </div>
                     </div>
                   ))}
@@ -1057,14 +1057,14 @@ export default function EditPropertyPage() {
               ) : null}
 
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold text-slate-800">Add gallery images</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-sm font-semibold text-[#1c1c1c]">Add gallery images</h3>
+                <p className="text-xs text-[#6b6b6b]">
                   New uploads are added to the gallery; existing images remain unchanged.
                 </p>
                 {propertyImages.map((image, index) => (
                   <div
                     key={index}
-                    className="group relative min-w-0 rounded-md border border-slate-200 bg-slate-50/70 p-3 sm:p-4"
+                    className="group relative min-w-0 rounded-md border border-[#e3dbce] bg-[#faf8f5]/70 p-3 sm:p-4"
                   >
                     <Button
                       type="button"
@@ -1072,7 +1072,7 @@ export default function EditPropertyPage() {
                       size="icon"
                       aria-label={`Remove new gallery image ${index + 1}`}
                       onClick={() => removePropertyImage(index)}
-                      className="absolute right-2 top-2 text-slate-500 hover:text-red-600"
+                      className="absolute right-2 top-2 text-[#6b6b6b] hover:text-red-600"
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -1136,7 +1136,7 @@ export default function EditPropertyPage() {
                   type="button"
                   variant="outline"
                   onClick={addPropertyImage}
-                  className="w-full border-dashed border-slate-300 bg-white"
+                  className="w-full border-dashed border-[#e3dbce] bg-white"
                 >
                   <Plus className="h-4 w-4" />
                   Add image
@@ -1154,10 +1154,10 @@ export default function EditPropertyPage() {
               {pricingOptions.map((option, index) => (
                 <div
                   key={option.id ?? index}
-                  className="rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:p-5"
+                  className="rounded-md border border-[#e3dbce] bg-[#faf8f5]/50 p-4 sm:p-5"
                 >
                   <div className="mb-5 flex items-center justify-between gap-3">
-                    <span className="rounded-md bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
+                    <span className="rounded-md bg-white px-2.5 py-1 text-xs font-medium text-[#6b6b6b]">
                       Option {index + 1}
                     </span>
                     <Button
@@ -1166,7 +1166,7 @@ export default function EditPropertyPage() {
                       size="icon"
                       aria-label={`Remove pricing option ${index + 1}`}
                       onClick={() => removePricingOption(index)}
-                      className="text-slate-500 hover:text-red-600"
+                      className="text-[#6b6b6b] hover:text-red-600"
                     >
                       <X className="h-4 w-4" />
                     </Button>
@@ -1288,7 +1288,7 @@ export default function EditPropertyPage() {
                       </Field>
                       <Field label="Nightly price (EUR)" htmlFor={`pricing-nightly-${index}`}>
                         <div className="relative">
-                          <Banknote className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <Banknote className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b6b6b]" />
                           <Input
                             id={`pricing-nightly-${index}`}
                             type="number"
@@ -1307,7 +1307,7 @@ export default function EditPropertyPage() {
                     <div className="grid gap-4 md:grid-cols-3">
                       <Field label="Weekly price (EUR)" htmlFor={`pricing-weekly-${index}`}>
                         <div className="relative">
-                          <Banknote className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                          <Banknote className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b6b6b]" />
                           <Input
                             id={`pricing-weekly-${index}`}
                             type="number"
@@ -1322,8 +1322,8 @@ export default function EditPropertyPage() {
                           />
                         </div>
                       </Field>
-                      <div className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3">
-                        <Label htmlFor={`pricing-breakfast-${index}`} className="text-sm text-slate-700">
+                      <div className="flex items-center justify-between gap-3 rounded-md border border-[#e3dbce] bg-white p-3">
+                        <Label htmlFor={`pricing-breakfast-${index}`} className="text-sm text-[#6b6b6b]">
                           Includes breakfast
                         </Label>
                         <Switch
@@ -1334,8 +1334,8 @@ export default function EditPropertyPage() {
                           }
                         />
                       </div>
-                      <div className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3">
-                        <Label htmlFor={`pricing-fullboard-${index}`} className="text-sm text-slate-700">
+                      <div className="flex items-center justify-between gap-3 rounded-md border border-[#e3dbce] bg-white p-3">
+                        <Label htmlFor={`pricing-fullboard-${index}`} className="text-sm text-[#6b6b6b]">
                           Full board
                         </Label>
                         <Switch
@@ -1354,7 +1354,7 @@ export default function EditPropertyPage() {
                 type="button"
                 variant="outline"
                 onClick={addPricingOption}
-                className="w-full border-dashed border-slate-300 bg-white"
+                className="w-full border-dashed border-[#e3dbce] bg-white"
               >
                 <Plus className="h-4 w-4" />
                 Add pricing option
@@ -1374,7 +1374,7 @@ export default function EditPropertyPage() {
                 return (
                   <div
                     key={contactField.fieldKey}
-                    className="rounded-md border border-slate-200 bg-slate-50/50 p-4 sm:p-5"
+                    className="rounded-md border border-[#e3dbce] bg-[#faf8f5]/50 p-4 sm:p-5"
                   >
                     <div className="mb-4 flex items-center justify-between gap-3">
                       <h3 className="text-sm font-semibold">Contact {index + 1}</h3>
@@ -1461,7 +1461,7 @@ export default function EditPropertyPage() {
                 onClick={() =>
                   appendContact({ name: "", role: "", email: "", phone: "", whatsapp: "" })
                 }
-                className="w-full border-dashed border-slate-300 bg-white"
+                className="w-full border-dashed border-[#e3dbce] bg-white"
               >
                 <Plus className="h-4 w-4" />
                 Add contact
@@ -1548,12 +1548,12 @@ export default function EditPropertyPage() {
             icon={Check}
           >
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3">
+              <div className="flex items-center justify-between gap-3 rounded-md border border-[#e3dbce] bg-white p-3">
                 <div>
-                  <Label htmlFor="instant-booking" className="text-sm text-slate-700">
+                  <Label htmlFor="instant-booking" className="text-sm text-[#6b6b6b]">
                     Instant booking
                   </Label>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-[#6b6b6b]">
                     Allow confirmed bookings automatically
                   </p>
                 </div>
@@ -1569,12 +1569,12 @@ export default function EditPropertyPage() {
                   )}
                 />
               </div>
-              <div className="flex items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3">
+              <div className="flex items-center justify-between gap-3 rounded-md border border-[#e3dbce] bg-white p-3">
                 <div>
-                  <Label htmlFor="whatsapp-enabled" className="text-sm text-slate-700">
+                  <Label htmlFor="whatsapp-enabled" className="text-sm text-[#6b6b6b]">
                     WhatsApp
                   </Label>
-                  <p className="mt-1 text-xs text-slate-500">Enable guest messaging</p>
+                  <p className="mt-1 text-xs text-[#6b6b6b]">Enable guest messaging</p>
                 </div>
                 <Controller
                   control={control}
@@ -1591,7 +1591,7 @@ export default function EditPropertyPage() {
             </div>
           </FormSection>
 
-          <section className="rounded-md border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-md border border-[#e3dbce] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-5">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--kifaru-accent)]">
                 Editing property
@@ -1601,7 +1601,7 @@ export default function EditPropertyPage() {
               </h2>
               <p className="mt-1 text-sm text-[var(--kifaru-body)]">{propertySlugDisplay}</p>
             </div>
-            <div className="rounded-md border border-slate-200 bg-slate-50/70 p-3">
+            <div className="rounded-md border border-[#e3dbce] bg-[#faf8f5]/70 p-3">
               <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--kifaru-primary)]">
                 <Check className="h-4 w-4 text-[var(--kifaru-nature)]" />
                 Update details

@@ -42,12 +42,12 @@ type Metric = {
 };
 
 const metricTones: Record<Metric["tone"], string> = {
-  green: "bg-[#edf3ed] text-[#45674d]",
-  blue: "bg-[#edf2f7] text-[#526e8b]",
-  amber: "bg-[#f7f1e5] text-[#8b7140]",
-  violet: "bg-[#f1eef7] text-[#746493]",
-  orange: "bg-[#f8eee8] text-[#9b664a]",
-  teal: "bg-[#eaf3f1] text-[#4c7971]",
+  green: "bg-[#eeeee9] text-[#3f4a3c]",
+  blue: "bg-[#eeeee9] text-[#3f4a3c]",
+  amber: "bg-[#f1ece3] text-[#3f4a3c]",
+  violet: "bg-[#eeeee9] text-[#6b6b6b]",
+  orange: "bg-[#f1ece3] text-[#3f4a3c]",
+  teal: "bg-[#eeeee9] text-[#3f4a3c]",
 };
 
 function compactEuro(value: number) {
@@ -146,17 +146,17 @@ export default function DashboardOverview() {
   return (
     <section
       aria-label="Dashboard overview"
-      className="admin-page mx-auto w-full max-w-[1600px] space-y-6 text-[#26352c] sm:space-y-7"
+      className="admin-page mx-auto w-full max-w-[1600px] space-y-6 text-[#1c1c1c] sm:space-y-7"
     >
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <p className="mb-1.5 sm-text uppercase text-[#79847a]">
-            Admin <span className="mx-1.5 text-[#b8bdb5]">/</span> Overview
+          <p className="mb-1.5 sm-text uppercase text-[#6b6b6b]">
+            Admin <span className="mx-1.5 text-[#6b6b6b]">/</span> Overview
           </p>
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.04em] text-[#26352c] sm:text-[30px]">
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.04em] text-[#1c1c1c] sm:text-[30px]">
             Dashboard
           </h1>
-          <p className="mt-1.5 text-[13px] leading-5 text-[#758077]">
+          <p className="mt-1.5 text-[13px] leading-5 text-[#6b6b6b]">
             A snapshot of your property operations.
           </p>
         </div>
@@ -166,17 +166,17 @@ export default function DashboardOverview() {
         {metrics.map(({ label, value, detail, isError, retry, icon: Icon, tone }) => (
           <article
             key={label}
-            className="min-w-0 rounded-lg border border-[#e9e7df] bg-white p-3.5 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-4"
+            className="min-w-0 rounded-lg border border-[#e3dbce] bg-white p-3.5 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-[11px] font-medium leading-4 text-[#788178] sm:text-xs">
+              <span className="truncate text-[11px] font-medium leading-4 text-[#6b6b6b] sm:text-xs">
                 {label}
               </span>
               <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", metricTones[tone])}>
                 <Icon className="size-4" strokeWidth={1.8} aria-hidden="true" />
               </span>
             </div>
-            <p className="mt-4 truncate text-[21px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-[#29382f] sm:text-[23px]">
+            <p className="mt-4 truncate text-[21px] font-semibold leading-none tracking-[-0.045em] tabular-nums text-[#1c1c1c] sm:text-[23px]">
               {value}
             </p>
             <div className="mt-2.5 flex min-h-4 items-center gap-1.5">
@@ -186,13 +186,13 @@ export default function DashboardOverview() {
                   <button
                     type="button"
                     onClick={retry}
-                    className="shrink-0 text-[10px] font-semibold text-[#52634f] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d]"
+                    className="shrink-0 text-[10px] font-semibold text-[#6b6b6b] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c]"
                   >
                     Retry
                   </button>
                 </>
               ) : (
-                <span className="truncate text-[10px] font-medium text-[#8a8f87]">{detail}</span>
+                <span className="truncate text-[10px] font-medium text-[#6b6b6b]">{detail}</span>
               )}
             </div>
           </article>
@@ -200,18 +200,18 @@ export default function DashboardOverview() {
       </section>
 
       <section aria-label="Performance and bookings" className="grid items-stretch gap-4 xl:grid-cols-12 xl:gap-5">
-        <article className="flex min-w-0 flex-col rounded-lg border border-[#e9e7df] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5 xl:col-span-7 2xl:col-span-8">
+        <article className="flex min-w-0 flex-col rounded-lg border border-[#e3dbce] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5 xl:col-span-7 2xl:col-span-8">
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="text-[16px] font-semibold leading-5 tracking-[-0.025em] text-[#29382f] sm:text-[17px]">
+              <h3 className="text-[16px] font-semibold leading-5 tracking-[-0.025em] text-[#1c1c1c] sm:text-[17px]">
                 Revenue trend
               </h3>
-              <p className="mt-1 text-[11px] leading-4 text-[#879087]">
+              <p className="mt-1 text-[11px] leading-4 text-[#6b6b6b]">
                 Daily revenue from the bookings report
               </p>
             </div>
             {revenueTrend.length > 0 && (
-              <span className="rounded-lg bg-[#f5f6f2] px-2.5 py-1.5 text-[10px] font-medium text-[#778176]">
+              <span className="rounded-lg bg-[#eeeee9] px-2.5 py-1.5 text-[10px] font-medium text-[#6b6b6b]">
                 Latest {revenueTrend.length} days
               </span>
             )}
@@ -222,7 +222,7 @@ export default function DashboardOverview() {
               <button type="button" onClick={() => void bookings.refetch()} className="font-semibold underline">Retry</button>
             </div>
           ) : !bookings.isPending && revenueTrend.length === 0 ? (
-            <div className="mt-4 grid h-[250px] place-items-center text-sm text-[#879087] sm:h-[285px]">No revenue data available.</div>
+            <div className="mt-4 grid h-[250px] place-items-center text-sm text-[#6b6b6b] sm:h-[285px]">No revenue data available.</div>
           ) : bookings.isPending ? (
             <div
               role="img"
@@ -231,7 +231,7 @@ export default function DashboardOverview() {
             >
               <div className="absolute inset-y-3 left-12 right-2 flex flex-col justify-between" aria-hidden="true">
                 {Array.from({ length: 5 }, (_, index) => (
-                  <div key={index} className="h-px w-full bg-[#eff1eb]" />
+                  <div key={index} className="h-px w-full bg-[#eeeee9]" />
                 ))}
               </div>
               <div
@@ -239,7 +239,7 @@ export default function DashboardOverview() {
                 aria-hidden="true"
               >
                 {Array.from({ length: 5 }, (_, index) => (
-                  <div key={index} className="h-2 w-8 rounded-sm bg-[#eff1eb]" />
+                  <div key={index} className="h-2 w-8 rounded-sm bg-[#eeeee9]" />
                 ))}
               </div>
               <svg
@@ -250,12 +250,12 @@ export default function DashboardOverview() {
               >
                 <path
                   d="M0 155 C55 142 68 112 118 125 S188 140 238 96 S310 111 358 83 S429 101 475 54 S552 72 600 25 L600 190 L0 190 Z"
-                  fill="#edf2ec"
+                  fill="#eeeee9"
                 />
                 <path
                   d="M0 155 C55 142 68 112 118 125 S188 140 238 96 S310 111 358 83 S429 101 475 54 S552 72 600 25"
                   fill="none"
-                  stroke="#dce6dc"
+                  stroke="#d5dbd2"
                   strokeWidth="4"
                   strokeLinecap="round"
                 />
@@ -265,7 +265,7 @@ export default function DashboardOverview() {
                 aria-hidden="true"
               >
                 {Array.from({ length: 7 }, (_, index) => (
-                  <div key={index} className="h-2 w-6 rounded-sm bg-[#eff1eb]" />
+                  <div key={index} className="h-2 w-6 rounded-sm bg-[#eeeee9]" />
                 ))}
               </div>
             </div>
@@ -279,14 +279,14 @@ export default function DashboardOverview() {
                 <AreaChart data={revenueTrend} margin={{ top: 10, right: 8, bottom: 0, left: -18 }}>
                   <defs>
                     <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#64856a" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="#64856a" stopOpacity={0.015} />
+                      <stop offset="0%" stopColor="#3f4a3c" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#3f4a3c" stopOpacity={0.015} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="#eff1eb" strokeDasharray="3 5" vertical={false} />
+                  <CartesianGrid stroke="#e3dbce" strokeDasharray="3 5" vertical={false} />
                   <XAxis
                     dataKey="date"
-                    tick={{ fill: "#858d83", fontSize: 10 }}
+                    tick={{ fill: "#6b6b6b", fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                     tickMargin={10}
@@ -295,18 +295,18 @@ export default function DashboardOverview() {
                     domain={[0, "auto"]}
                     tickCount={5}
                     tickFormatter={(value: number) => compactEuro(value)}
-                    tick={{ fill: "#858d83", fontSize: 10 }}
+                    tick={{ fill: "#6b6b6b", fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                     width={48}
                   />
                   <Tooltip
                     formatter={(value) => [euroFormatter.format(Number(value)), "Revenue"]}
-                    labelStyle={{ color: "#35443a", fontSize: 12, fontWeight: 600 }}
-                    itemStyle={{ color: "#52785a", fontSize: 12 }}
+                    labelStyle={{ color: "#1c1c1c", fontSize: 12, fontWeight: 600 }}
+                    itemStyle={{ color: "#3f4a3c", fontSize: 12 }}
                     contentStyle={{
                       borderRadius: 10,
-                      borderColor: "#e7e9e2",
+                      borderColor: "#e3dbce",
                       boxShadow: "0 8px 24px rgba(34,48,37,0.08)",
                     }}
                   />
@@ -314,10 +314,10 @@ export default function DashboardOverview() {
                     name="Revenue"
                     type="monotone"
                     dataKey="amount"
-                    stroke="#5e7d63"
+                    stroke="#3f4a3c"
                     strokeWidth={2.5}
                     fill={`url(#${gradientId})`}
-                    activeDot={{ r: 4, fill: "#5e7d63", stroke: "#fff", strokeWidth: 2 }}
+                    activeDot={{ r: 4, fill: "#3f4a3c", stroke: "#fff", strokeWidth: 2 }}
                     isAnimationActive={false}
                   />
                 </AreaChart>

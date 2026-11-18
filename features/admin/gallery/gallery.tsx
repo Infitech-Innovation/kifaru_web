@@ -116,7 +116,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
             <main
                 className={cn(
                     "admin-page relative min-h-screen overflow-hidden",
-                    "text-[#172338]",
+                    "text-[#1c1c1c]",
                 )}
             >
                 <div className="flex min-h-screen w-full max-w-[1800px] flex-col">
@@ -125,8 +125,8 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
                             variant="ghost"
                             className={cn(
                                 "h-auto gap-2 p-0",
-                                "font-serif text-[1.05rem] font-normal text-[#172338]/70",
-                                "hover:bg-transparent hover:text-[#172338]",
+                                "font-serif text-[1.05rem] font-normal text-[#1c1c1c]/70",
+                                "hover:bg-transparent hover:text-[#1c1c1c]",
                             )}
                         >
                             <Link href="/admin/gallery" className="flex items-center gap-2 pb-6">
@@ -137,7 +137,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
 
                         <Link
                             href="/admin/gallery/create"
-                            className="inline-flex h-11 items-center justify-center rounded-xl bg-[#172338] px-5 font-serif text-sm text-white transition hover:bg-[#172338]/90"
+                            className="inline-flex h-11 items-center justify-center rounded-xl bg-[#b89b5e] px-5 font-serif text-sm text-[#1c1c1c] transition hover:bg-[#a88b52]"
                         >
                             Add Image
                         </Link>
@@ -153,15 +153,15 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
 
     if (isError) {
         return (
-            <main className="admin-page grid min-h-screen place-items-center bg-[#fffdf4] px-6">
-                <div className="text-center text-[#172338]">
+            <main className="admin-page grid min-h-screen place-items-center bg-[#faf8f5] px-6">
+                <div className="text-center text-[#1c1c1c]">
                     <h1 className="font-serif text-3xl">Gallery unavailable</h1>
 
-                    <p className="mt-3 text-[#172338]/60">
+                    <p className="mt-3 text-[#1c1c1c]/60">
                         Unable to load gallery images from the backend.
                     </p>
 
-                    <Button className="mt-6 bg-[#172338] text-white">
+                    <Button className="mt-6 bg-[#b89b5e] text-[#1c1c1c]">
                         <Link href="/admin/gallery">Return Home</Link>
                     </Button>
                 </div>
@@ -171,15 +171,15 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
 
     if (activePhotos.length === 0) {
         return (
-            <main className="admin-page grid min-h-screen place-items-center bg-[#fffdf4] px-6">
-                <div className="text-center text-[#172338]">
+            <main className="admin-page grid min-h-screen place-items-center bg-[#faf8f5] px-6">
+                <div className="text-center text-[#1c1c1c]">
                     <h1 className="font-serif text-3xl">Gallery unavailable</h1>
 
-                    <p className="mt-3 text-[#172338]/60">
+                    <p className="mt-3 text-[#1c1c1c]/60">
                         There are currently no active gallery images.
                     </p>
 
-                    <Button className="mt-6 bg-[#172338] text-white">
+                    <Button className="mt-6 bg-[#b89b5e] text-[#1c1c1c]">
                         <Link href="/admin/gallery">Return Home</Link>
                     </Button>
                 </div>
@@ -191,7 +191,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
         <main
             className={cn(
                 "admin-page relative min-h-screen overflow-hidden",
-                "text-[#172338]",
+                "text-[#1c1c1c]",
             )}
         >
             <div className="flex min-h-screen w-full max-w-[1800px] flex-col">
@@ -201,8 +201,8 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
                         variant="ghost"
                         className={cn(
                             "h-auto gap-2 p-0",
-                            "font-serif text-[1.05rem] font-normal text-[#172338]/70",
-                            "hover:bg-transparent hover:text-[#172338]",
+                            "font-serif text-[1.05rem] font-normal text-[#1c1c1c]/70",
+                            "hover:bg-transparent hover:text-[#1c1c1c]",
                         )}
                     >
                         <Link href="/admin/gallery" className="flex items-center gap-2 pb-6">
@@ -213,7 +213,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
 
                     <Link
                         href="/admin/gallery/create"
-                        className="inline-flex h-11 items-center justify-center rounded-xl bg-[#172338] px-5 font-serif text-sm text-white transition hover:bg-[#172338]/90"
+                        className="inline-flex h-11 items-center justify-center rounded-xl bg-[#b89b5e] px-5 font-serif text-sm text-[#1c1c1c] transition hover:bg-[#a88b52]"
                     >
                         Add Image
                     </Link>
@@ -283,10 +283,10 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
                         <div className="flex flex-1 flex-col justify-between p-8 md:p-12">
                             {/* Header Content */}
                             <div>
-                                <h2 className="font-serif text-3xl font-normal tracking-wide text-[#1c2838] md:text-4xl">
+                                <h2 className="font-serif text-3xl font-normal tracking-wide text-[#1c1c1c] md:text-4xl">
                                     {selectedPhoto.title}
                                 </h2>
-                                <p className="mt-4 text-sm font-light text-slate-500 leading-relaxed">
+                                <p className="mt-4 text-sm font-light text-[#6b6b6b] leading-relaxed">
                                     {galleryDescriptions[selectedPhoto.category] ?? "Explore this gallery image in full detail."}
                                 </p>
                             </div>
@@ -295,7 +295,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
                             <div className="mt-8 flex flex-col gap-3">
                                 <Link
                                     href={`/admin/gallery/create?edit=${selectedPhoto.id}`}
-                                    className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#FAF0D7] text-sm font-normal text-[#2b251a] transition hover:bg-[#F5E5C0]"
+                                    className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#f1ece3] text-sm font-normal text-[#1c1c1c] transition hover:bg-[#f1ece3]"
                                 >
                                     Edit Image Details
                                 </Link>
@@ -303,7 +303,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
                                 <button
                                     type="button"
                                     onClick={handleNextPhoto}
-                                    className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-slate-200 bg-white text-sm font-normal text-slate-700 transition hover:bg-slate-50"
+                                    className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-[#e3dbce] bg-white text-sm font-normal text-[#6b6b6b] transition hover:bg-[#faf8f5]"
                                 >
                                     Next Gallery
                                 </button>
@@ -324,7 +324,7 @@ export default function GalleryPage({ isError = false, isLoading = false, photos
                                 <button
                                     type="button"
                                     onClick={closePhoto}
-                                    className="mt-1 text-center text-sm font-light text-slate-500 hover:text-slate-800 transition"
+                                    className="mt-1 text-center text-sm font-light text-[#6b6b6b] hover:text-[#1c1c1c] transition"
                                 >
                                     Close
                                 </button>
@@ -351,7 +351,7 @@ function GalleryImage({ photo, className, onClick }: GalleryImageProps) {
             onClick={onClick}
             className={cn(
                 "group relative m-0 cursor-pointer overflow-hidden rounded-[14px]",
-                "bg-[#e9e6db]",
+                "bg-[#f1ece3]",
                 className,
             )}
         >
@@ -388,7 +388,7 @@ function GalleryGridSkeleton() {
                     key={`gallery-grid-skeleton-${index}`}
                     className={cn(
                         "relative min-h-[280px] overflow-hidden rounded-[14px] sm:min-h-[320px] lg:min-h-[360px]",
-                        "bg-[#e9e6db]"
+                        "bg-[#f1ece3]"
                     )}
                 >
                     <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#e9e3d7] via-[#f6f1e8] to-[#dde7dc]" />

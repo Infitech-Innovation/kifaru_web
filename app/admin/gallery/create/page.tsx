@@ -42,7 +42,7 @@ function GalleryCreateEditPageContent() {
 
       router.push("/admin/gallery/all");
     } catch {
-      window.alert("Unable to save this gallery image right now.");
+      // The shared mutation handler displays the error; keep the form available.
     }
   }
 
@@ -54,10 +54,10 @@ function GalleryCreateEditPageContent() {
 
   if (isEditing && gallery.isError) {
     return (
-      <div className="grid min-h-[50vh] place-items-center px-6 text-center text-[#172338]">
+      <div className="grid min-h-[50vh] place-items-center px-6 text-center text-[#1c1c1c]">
         <div>
           <h1 className="font-serif text-3xl">Gallery image unavailable</h1>
-          <p className="mt-3 text-[#172338]/60">
+          <p className="mt-3 text-[#1c1c1c]/60">
             Unable to load this gallery image from the backend.
           </p>
         </div>

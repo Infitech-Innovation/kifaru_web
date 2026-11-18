@@ -102,13 +102,13 @@ function getPromoStateLabel(promo: PromoCode) {
 function promoStateClass(promo: PromoCode) {
   switch (getPromoState(promo)) {
     case "active":
-      return "bg-[#edf4ec] text-[#4e7455]";
+      return "bg-[#eeeee9] text-[#3f4a3c]";
     case "expired":
-      return "bg-[#f1f3f5] text-[#687482]";
+      return "bg-[#eeeee9] text-[#6b6b6b]";
     case "exhausted":
-      return "bg-[#fbf4e5] text-[#906c2e]";
+      return "bg-[#f1ece3] text-[#3f4a3c]";
     default:
-      return "bg-[#fbefec] text-[#9b5042]";
+      return "bg-[#f1ece3] text-[#9b5042]";
   }
 }
 
@@ -179,20 +179,20 @@ function PromoSummaryCard({
   tone: "green" | "amber" | "neutral";
 }) {
   const tones = {
-    green: "bg-[#edf2eb] text-[#52705a]",
-    amber: "bg-[#fbf4e5] text-[#b0802a]",
-    neutral: "bg-[#f1f3ee] text-[#64725e]",
+    green: "bg-[#eeeee9] text-[#6b6b6b]",
+    amber: "bg-[#f1ece3] text-[#3f4a3c]",
+    neutral: "bg-[#eeeee9] text-[#6b6b6b]",
   };
 
   return (
-    <article className="flex items-center gap-3.5 rounded-lg border border-[#e9e7df] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">
+    <article className="flex items-center gap-3.5 rounded-lg border border-[#e3dbce] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">
       <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${tones[tone]}`}>
         <Icon className="size-5" aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-xs font-medium text-[#7b857c]">{label}</p>
-        <p className="mt-0.5 text-xl font-semibold tracking-[-0.03em] text-[#344239]">{value}</p>
-        <p className="mt-0.5 truncate text-[11px] text-[#92998f]">{supporting}</p>
+        <p className="text-xs font-medium text-[#6b6b6b]">{label}</p>
+        <p className="mt-0.5 text-xl font-semibold tracking-[-0.03em] text-[#1c1c1c]">{value}</p>
+        <p className="mt-0.5 truncate text-[11px] text-[#6b6b6b]">{supporting}</p>
       </div>
     </article>
   );
@@ -378,7 +378,7 @@ export default function PromoCodesPage({
 
     if (formMode === "edit" && (editPromoQuery.isError || !editingPromo)) {
       return (
-        <section className="mx-auto max-w-3xl rounded-xl border border-[#f0d8d2] bg-[#fffaf8] p-6 text-[#8f493d]">
+        <section className="mx-auto max-w-3xl rounded-xl border border-[#f0d8d2] bg-[#faf8f5] p-6 text-[#8f493d]">
           <div className="flex items-start gap-3">
             <AlertCircle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <div>
@@ -411,24 +411,24 @@ export default function PromoCodesPage({
     }
 
     return (
-      <section className="mx-auto w-full max-w-3xl space-y-6 pb-10 text-[#29382f]">
+      <section className="mx-auto w-full max-w-3xl space-y-6 pb-10 text-[#1c1c1c]">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-1.5 text-xs font-medium text-[#78847a]">
+            <p className="mb-1.5 text-xs font-medium text-[#6b6b6b]">
               <button
                 type="button"
                 onClick={() => router.push("/admin/promo")}
-                className="hover:text-[#385b43]"
+                className="hover:text-[#3f4a3c]"
               >
                 Promo codes
               </button>
-              <span className="mx-1.5 text-[#b8bdb5]">/</span>
+              <span className="mx-1.5 text-[#6b6b6b]">/</span>
               {editingPromo ? "Edit" : "Create"}
             </p>
             <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.04em] sm:text-[32px]">
               {editingPromo ? "Edit promo code" : "Create promo code"}
             </h1>
-            <p className="mt-1.5 text-sm leading-5 text-[#758077]">
+            <p className="mt-1.5 text-sm leading-5 text-[#6b6b6b]">
               {editingPromo
                 ? "Update discount settings and availability."
                 : "Set a discount and choose when the code can be used."}
@@ -437,7 +437,7 @@ export default function PromoCodesPage({
           <button
             type="button"
             onClick={() => router.push("/admin/promo")}
-            className="h-10 shrink-0 rounded-lg border border-[#e1e4dc] px-4 text-sm font-semibold text-[#526056] transition hover:bg-[#f7f8f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d]"
+            className="h-10 shrink-0 rounded-lg border border-[#e3dbce] px-4 text-sm font-semibold text-[#6b6b6b] transition hover:bg-[#faf8f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c]"
           >
             Cancel
           </button>
@@ -445,11 +445,11 @@ export default function PromoCodesPage({
 
         <form
           onSubmit={handleSubmit}
-          className="overflow-hidden rounded-xl border border-[#e9e7df] bg-white shadow-[0_1px_2px_rgba(34,48,37,0.03)]"
+          className="overflow-hidden rounded-xl border border-[#e3dbce] bg-white shadow-[0_1px_2px_rgba(34,48,37,0.03)]"
         >
           <div className="space-y-5 p-5 sm:p-6">
             <div>
-              <span className="mb-2 block text-xs font-semibold text-[#667268]">Discount type</span>
+              <span className="mb-2 block text-xs font-semibold text-[#6b6b6b]">Discount type</span>
               <div className="grid grid-cols-2 gap-3">
                 {(["percentage", "full"] as const).map((discountType) => {
                   const selected = form.discount_type === discountType;
@@ -459,18 +459,18 @@ export default function PromoCodesPage({
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setForm((current) => ({ ...current, discount_type: discountType }))}
-                      className={`flex items-start gap-3 rounded-lg border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d] ${
-                        selected ? "border-[#9aaa99] bg-[#f6f8f3]" : "border-[#e5e7df] hover:bg-[#fcfcfa]"
+                      className={`flex items-start gap-3 rounded-lg border p-3.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c] ${
+                        selected ? "border-[#3f4a3c] bg-[#faf8f5]" : "border-[#e3dbce] hover:bg-[#faf8f5]"
                       }`}
                     >
-                      <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${selected ? "bg-[#e7eee4] text-[#45634b]" : "bg-[#f1f3ee] text-[#7b857c]"}`}>
+                      <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${selected ? "bg-[#eeeee9] text-[#3f4a3c]" : "bg-[#eeeee9] text-[#6b6b6b]"}`}>
                         {discountType === "full" ? <Gift className="size-4" aria-hidden="true" /> : <BadgePercent className="size-4" aria-hidden="true" />}
                       </span>
                       <span>
-                        <span className="block text-xs font-semibold text-[#39483d]">
+                        <span className="block text-xs font-semibold text-[#6b6b6b]">
                           {discountType === "full" ? "Free booking" : "Percentage off"}
                         </span>
-                        <span className="mt-1 block text-[11px] leading-4 text-[#879087]">
+                        <span className="mt-1 block text-[11px] leading-4 text-[#6b6b6b]">
                           {discountType === "full" ? "Comp the entire booking." : "Discount a percentage of the total."}
                         </span>
                       </span>
@@ -482,7 +482,7 @@ export default function PromoCodesPage({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="promo-code" className="mb-1.5 block text-xs font-semibold text-[#667268]">Promo code</label>
+                <label htmlFor="promo-code" className="mb-1.5 block text-xs font-semibold text-[#6b6b6b]">Promo code</label>
                 <div className="flex gap-2">
                   <input
                     id="promo-code"
@@ -491,13 +491,13 @@ export default function PromoCodesPage({
                     value={form.code}
                     onChange={(event) => setForm((current) => ({ ...current, code: event.target.value.toUpperCase().replace(/\s/g, "") }))}
                     placeholder="e.g. SUMMER20"
-                    className="h-10 min-w-0 flex-1 rounded-lg border border-[#e5e7df] bg-white px-3 text-sm font-mono font-semibold uppercase tracking-[0.04em] text-[#39483d] outline-none placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal focus:border-[#9aaa99] focus:ring-3 focus:ring-[#52725d]/10"
+                    className="h-10 min-w-0 flex-1 rounded-lg border border-[#e3dbce] bg-white px-3 text-sm font-mono font-semibold uppercase tracking-[0.04em] text-[#6b6b6b] outline-none placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:tracking-normal focus:border-[#3f4a3c] focus:ring-3 focus:ring-[#3f4a3c]/10"
                   />
                   <button
                     type="button"
                     onClick={() => void handleGenerateCode()}
                     disabled={generatePromo.isPending}
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#dfe5dc] px-3 text-xs font-semibold text-[#45634b] transition hover:bg-[#f5f7f3] disabled:opacity-50"
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-[#e3dbce] px-3 text-xs font-semibold text-[#3f4a3c] transition hover:bg-[#faf8f5] disabled:opacity-50"
                   >
                     {generatePromo.isPending ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <Sparkles className="size-3.5" aria-hidden="true" />}
                     Generate
@@ -506,7 +506,7 @@ export default function PromoCodesPage({
               </div>
               {form.discount_type === "percentage" ? (
                 <div>
-                  <label htmlFor="promo-discount" className="mb-1.5 block text-xs font-semibold text-[#667268]">Discount percentage</label>
+                  <label htmlFor="promo-discount" className="mb-1.5 block text-xs font-semibold text-[#6b6b6b]">Discount percentage</label>
                   <div className="relative">
                     <input
                       id="promo-discount"
@@ -517,21 +517,21 @@ export default function PromoCodesPage({
                       step={1}
                       value={form.discount_value}
                       onChange={(event) => setForm((current) => ({ ...current, discount_value: event.target.value }))}
-                      className="h-10 w-full rounded-lg border border-[#e5e7df] bg-white px-3 pr-9 text-sm text-[#39483d] outline-none focus:border-[#9aaa99] focus:ring-3 focus:ring-[#52725d]/10"
+                      className="h-10 w-full rounded-lg border border-[#e3dbce] bg-white px-3 pr-9 text-sm text-[#6b6b6b] outline-none focus:border-[#3f4a3c] focus:ring-3 focus:ring-[#3f4a3c]/10"
                     />
-                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#879087]">%</span>
+                    <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-[#6b6b6b]">%</span>
                   </div>
                 </div>
               ) : (
                 <div className="flex items-end">
-                  <div className="flex h-10 w-full items-center gap-2 rounded-lg bg-[#f7f8f5] px-3 text-xs text-[#667268]">
-                    <Gift className="size-4 text-[#718071]" aria-hidden="true" />
+                  <div className="flex h-10 w-full items-center gap-2 rounded-lg bg-[#faf8f5] px-3 text-xs text-[#6b6b6b]">
+                    <Gift className="size-4 text-[#6b6b6b]" aria-hidden="true" />
                     The full booking amount is discounted.
                   </div>
                 </div>
               )}
               <div>
-                <label htmlFor="promo-max-uses" className="mb-1.5 block text-xs font-semibold text-[#667268]">Maximum redemptions</label>
+                <label htmlFor="promo-max-uses" className="mb-1.5 block text-xs font-semibold text-[#6b6b6b]">Maximum redemptions</label>
                 <input
                   id="promo-max-uses"
                   type="number"
@@ -540,50 +540,50 @@ export default function PromoCodesPage({
                   value={form.max_uses}
                   onChange={(event) => setForm((current) => ({ ...current, max_uses: event.target.value }))}
                   placeholder="Unlimited"
-                  className="h-10 w-full rounded-lg border border-[#e5e7df] bg-white px-3 text-sm text-[#39483d] outline-none placeholder:text-[#a0a59d] focus:border-[#9aaa99] focus:ring-3 focus:ring-[#52725d]/10"
+                  className="h-10 w-full rounded-lg border border-[#e3dbce] bg-white px-3 text-sm text-[#6b6b6b] outline-none placeholder:text-[#6b6b6b] focus:border-[#3f4a3c] focus:ring-3 focus:ring-[#3f4a3c]/10"
                 />
-                <p className="mt-1 text-[10px] text-[#92998f]">Leave blank for no redemption limit.</p>
+                <p className="mt-1 text-[10px] text-[#6b6b6b]">Leave blank for no redemption limit.</p>
               </div>
               <div>
-                <label htmlFor="promo-valid-from" className="mb-1.5 block text-xs font-semibold text-[#667268]">Valid from</label>
+                <label htmlFor="promo-valid-from" className="mb-1.5 block text-xs font-semibold text-[#6b6b6b]">Valid from</label>
                 <input
                   id="promo-valid-from"
                   type="date"
                   value={form.valid_from}
                   onChange={(event) => setForm((current) => ({ ...current, valid_from: event.target.value }))}
-                  className="h-10 w-full rounded-lg border border-[#e5e7df] bg-white px-3 text-sm text-[#39483d] outline-none focus:border-[#9aaa99] focus:ring-3 focus:ring-[#52725d]/10"
+                  className="h-10 w-full rounded-lg border border-[#e3dbce] bg-white px-3 text-sm text-[#6b6b6b] outline-none focus:border-[#3f4a3c] focus:ring-3 focus:ring-[#3f4a3c]/10"
                 />
               </div>
               <div>
-                <label htmlFor="promo-valid-until" className="mb-1.5 block text-xs font-semibold text-[#667268]">Expiry date</label>
+                <label htmlFor="promo-valid-until" className="mb-1.5 block text-xs font-semibold text-[#6b6b6b]">Expiry date</label>
                 <input
                   id="promo-valid-until"
                   type="date"
                   min={form.valid_from || undefined}
                   value={form.valid_until}
                   onChange={(event) => setForm((current) => ({ ...current, valid_until: event.target.value }))}
-                  className="h-10 w-full rounded-lg border border-[#e5e7df] bg-white px-3 text-sm text-[#39483d] outline-none focus:border-[#9aaa99] focus:ring-3 focus:ring-[#52725d]/10"
+                  className="h-10 w-full rounded-lg border border-[#e3dbce] bg-white px-3 text-sm text-[#6b6b6b] outline-none focus:border-[#3f4a3c] focus:ring-3 focus:ring-[#3f4a3c]/10"
                 />
               </div>
               {editingPromo && (
-                <label className="flex items-center justify-between gap-3 rounded-lg border border-[#ecece6] p-3">
+                <label className="flex items-center justify-between gap-3 rounded-lg border border-[#e3dbce] p-3">
                   <span>
-                    <span className="block text-xs font-semibold text-[#39483d]">Code is active</span>
-                    <span className="mt-0.5 block text-[10px] text-[#879087]">Inactive codes cannot be redeemed.</span>
+                    <span className="block text-xs font-semibold text-[#6b6b6b]">Code is active</span>
+                    <span className="mt-0.5 block text-[10px] text-[#6b6b6b]">Inactive codes cannot be redeemed.</span>
                   </span>
                   <input
                     type="checkbox"
                     checked={form.is_active}
                     onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))}
-                    className="size-4 accent-[#385b43]"
+                    className="size-4 accent-[#3f4a3c]"
                   />
                 </label>
               )}
             </div>
 
             <div>
-              <label htmlFor="promo-description" className="mb-1.5 block text-xs font-semibold text-[#667268]">
-                Description <span className="font-normal text-[#92998f]">(optional)</span>
+              <label htmlFor="promo-description" className="mb-1.5 block text-xs font-semibold text-[#6b6b6b]">
+                Description <span className="font-normal text-[#6b6b6b]">(optional)</span>
               </label>
               <textarea
                 id="promo-description"
@@ -592,20 +592,20 @@ export default function PromoCodesPage({
                 value={form.description}
                 onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
                 placeholder="Add a note about who this offer is for."
-                className="w-full resize-y rounded-lg border border-[#e5e7df] bg-white px-3 py-2.5 text-sm leading-5 text-[#39483d] outline-none placeholder:text-[#a0a59d] focus:border-[#9aaa99] focus:ring-3 focus:ring-[#52725d]/10"
+                className="w-full resize-y rounded-lg border border-[#e3dbce] bg-white px-3 py-2.5 text-sm leading-5 text-[#6b6b6b] outline-none placeholder:text-[#6b6b6b] focus:border-[#3f4a3c] focus:ring-3 focus:ring-[#3f4a3c]/10"
               />
             </div>
 
             {formError && (
-              <div role="alert" className="flex items-start gap-2 rounded-lg border border-[#f0d8d2] bg-[#fffaf8] px-3 py-2.5 text-xs text-[#8f493d]">
+              <div role="alert" className="flex items-start gap-2 rounded-lg border border-[#f0d8d2] bg-[#faf8f5] px-3 py-2.5 text-xs text-[#8f493d]">
                 <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                 <p>{formError}</p>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-[#eff0eb] bg-[#fbfbf9] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p className="hidden items-center gap-1.5 text-[10px] text-[#92998f] sm:flex">
+          <div className="flex flex-col gap-3 border-t border-[#e3dbce] bg-[#faf8f5] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p className="hidden items-center gap-1.5 text-[10px] text-[#6b6b6b] sm:flex">
               <CircleHelp className="size-3.5" aria-hidden="true" />
               Promo code will be normalized to uppercase.
             </p>
@@ -614,14 +614,14 @@ export default function PromoCodesPage({
                 type="button"
                 onClick={() => router.push("/admin/promo")}
                 disabled={isSaving}
-                className="h-9 rounded-lg border border-[#e1e4dc] px-3.5 text-xs font-semibold text-[#526056] transition hover:bg-[#f1f3ee] disabled:opacity-50"
+                className="h-9 rounded-lg border border-[#e3dbce] px-3.5 text-xs font-semibold text-[#6b6b6b] transition hover:bg-[#eeeee9] disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSaving || generatePromo.isPending}
-                className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#385b43] px-4 text-xs font-semibold text-white transition hover:bg-[#2f4d38] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#b89b5e] px-4 text-xs font-semibold text-[#1c1c1c] transition hover:bg-[#a88b52] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSaving && <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" />}
                 {editingPromo ? "Save changes" : "Create code"}
@@ -634,23 +634,23 @@ export default function PromoCodesPage({
   }
 
   return (
-    <section className="admin-page mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
+    <section className="admin-page mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#1c1c1c] sm:space-y-7">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-1.5 text-xs font-medium text-[#78847a]">
-            Admin <span className="mx-1.5 text-[#b8bdb5]">/</span> Offers
+          <p className="mb-1.5 text-xs font-medium text-[#6b6b6b]">
+            Admin <span className="mx-1.5 text-[#6b6b6b]">/</span> Offers
           </p>
           <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.04em] sm:text-[32px]">
             Promo codes
           </h1>
-          <p className="mt-1.5 max-w-xl text-sm leading-5 text-[#758077]">
+          <p className="mt-1.5 max-w-xl text-sm leading-5 text-[#6b6b6b]">
             Create discounts, manage availability, and track redemptions.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateForm}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#385b43] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2f4d38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#385b43]"
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#b89b5e] px-4 text-sm font-semibold text-[#1c1c1c] shadow-sm transition hover:bg-[#a88b52] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c]"
         >
           <Plus className="size-4" aria-hidden="true" />
           Create promo code
@@ -658,7 +658,7 @@ export default function PromoCodesPage({
       </header>
 
       {promoList.isError && (
-        <div role="alert" className="flex flex-col gap-3 rounded-lg border border-[#f0d8d2] bg-[#fffaf8] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div role="alert" className="flex flex-col gap-3 rounded-lg border border-[#f0d8d2] bg-[#faf8f5] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-2.5 text-sm text-[#8f493d]">
             <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <p>Promo codes could not be loaded. {getErrorMessage(promoList.error, "Check your connection and try again.")}</p>
@@ -666,7 +666,7 @@ export default function PromoCodesPage({
           <button
             type="button"
             onClick={() => void promoList.refetch()}
-            className="h-9 shrink-0 self-start rounded-lg border border-[#edd3cd] px-3 text-xs font-semibold text-[#8f493d] transition hover:bg-[#fbefec] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b5042] sm:self-auto"
+            className="h-9 shrink-0 self-start rounded-lg border border-[#edd3cd] px-3 text-xs font-semibold text-[#8f493d] transition hover:bg-[#f1ece3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b5042] sm:self-auto"
           >
             Try again
           </button>
@@ -698,36 +698,36 @@ export default function PromoCodesPage({
       </section>
 
       {actionError && selectedPromoId === null && !promoToDelete && (
-        <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-[#f0d8d2] bg-[#fffaf8] px-4 py-3 text-sm text-[#8f493d]">
+        <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-[#f0d8d2] bg-[#faf8f5] px-4 py-3 text-sm text-[#8f493d]">
           <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>{actionError}</p>
           <button type="button" onClick={() => setActionError("")} className="shrink-0 text-xs font-semibold underline underline-offset-2">Dismiss</button>
         </div>
       )}
 
-      <section aria-label="Promo codes" className="overflow-hidden rounded-lg border border-[#e9e7df] bg-white shadow-[0_1px_2px_rgba(34,48,37,0.03)]">
-        <div className="space-y-4 border-b border-[#eff0eb] p-4 sm:p-5">
+      <section aria-label="Promo codes" className="overflow-hidden rounded-lg border border-[#e3dbce] bg-white shadow-[0_1px_2px_rgba(34,48,37,0.03)]">
+        <div className="space-y-4 border-b border-[#e3dbce] p-4 sm:p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-semibold tracking-[-0.02em] text-[#344239]">All codes</h2>
-              <p className="mt-1 text-xs text-[#879087]">
+              <h2 className="text-base font-semibold tracking-[-0.02em] text-[#1c1c1c]">All codes</h2>
+              <p className="mt-1 text-xs text-[#6b6b6b]">
                 Review, edit, and manage your promotional offers.
               </p>
             </div>
-            <span className="self-start rounded-full bg-[#f2f4f0] px-2.5 py-1 text-xs font-semibold text-[#647268] sm:self-auto">
+            <span className="self-start rounded-full bg-[#eeeee9] px-2.5 py-1 text-xs font-semibold text-[#6b6b6b] sm:self-auto">
               {filteredPromos.length} shown
             </span>
           </div>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <label className="relative block min-w-0 lg:max-w-[360px] lg:flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#92998f]" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#6b6b6b]" aria-hidden="true" />
               <input
                 type="search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 aria-label="Search promo codes"
                 placeholder="Search code or description"
-                className="h-10 w-full rounded-lg border border-[#e5e7df] bg-[#fcfcfa] pl-9 pr-3 text-sm text-[#39483d] outline-none transition placeholder:text-[#a0a59d] focus:border-[#9aaa99] focus:ring-3 focus:ring-[#52725d]/10"
+                className="h-10 w-full rounded-lg border border-[#e3dbce] bg-[#faf8f5] pl-9 pr-3 text-sm text-[#6b6b6b] outline-none transition placeholder:text-[#6b6b6b] focus:border-[#3f4a3c] focus:ring-3 focus:ring-[#3f4a3c]/10"
               />
             </label>
           </div>
@@ -737,33 +737,33 @@ export default function PromoCodesPage({
           <div role="status" aria-label="Loading promo codes" className="space-y-3 p-4 sm:p-5">
             <span className="sr-only">Loading promo codes…</span>
             {Array.from({ length: 4 }, (_, index) => (
-              <div key={index} className="h-24 animate-pulse rounded-lg border border-[#ecece6] bg-[#f8f8f5]" />
+              <div key={index} className="h-24 animate-pulse rounded-lg border border-[#e3dbce] bg-[#faf8f5]" />
             ))}
           </div>
         ) : unavailableSummary ? (
           <div className="flex flex-col items-center px-5 py-12 text-center">
-            <span className="grid size-10 place-items-center rounded-full bg-[#fbefec] text-[#9b5042]">
+            <span className="grid size-10 place-items-center rounded-full bg-[#f1ece3] text-[#9b5042]">
               <AlertCircle className="size-4" aria-hidden="true" />
             </span>
-            <p className="text-sm font-semibold text-[#39483d]">Promo codes unavailable</p>
-            <p className="mt-1 text-xs text-[#879087]">The promo code list could not be loaded. Check access and try again.</p>
+            <p className="text-sm font-semibold text-[#6b6b6b]">Promo codes unavailable</p>
+            <p className="mt-1 text-xs text-[#6b6b6b]">The promo code list could not be loaded. Check access and try again.</p>
             <button
               type="button"
               onClick={() => void promoList.refetch()}
-              className="mt-3 text-xs font-semibold text-[#526b59] underline-offset-2 hover:underline"
+              className="mt-3 text-xs font-semibold text-[#6b6b6b] underline-offset-2 hover:underline"
             >
               Reload promo codes
             </button>
           </div>
         ) : filteredPromos.length === 0 ? (
           <div className="flex flex-col items-center px-5 py-14 text-center">
-            <span className="grid size-11 place-items-center rounded-full bg-[#f1f3ee] text-[#718071]">
+            <span className="grid size-11 place-items-center rounded-full bg-[#eeeee9] text-[#6b6b6b]">
               <TicketPercent className="size-5" aria-hidden="true" />
             </span>
-            <h3 className="mt-3 text-sm font-semibold text-[#39483d]">
+            <h3 className="mt-3 text-sm font-semibold text-[#6b6b6b]">
               {promos.length === 0 ? "No promo codes yet" : "No matching codes"}
             </h3>
-            <p className="mt-1 max-w-sm text-xs leading-5 text-[#879087]">
+            <p className="mt-1 max-w-sm text-xs leading-5 text-[#6b6b6b]">
               {promos.length === 0
                 ? "Create your first promo code to start offering discounts."
                 : "Try another search term."}
@@ -772,7 +772,7 @@ export default function PromoCodesPage({
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-[#385b43] px-3.5 text-xs font-semibold text-white hover:bg-[#2f4d38]"
+                className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-[#b89b5e] px-3.5 text-xs font-semibold text-[#1c1c1c] hover:bg-[#a88b52]"
               >
                 <Plus className="size-3.5" aria-hidden="true" />
                 Create promo code
@@ -781,7 +781,7 @@ export default function PromoCodesPage({
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="mt-4 text-xs font-semibold text-[#526b59] underline-offset-2 hover:underline"
+                className="mt-4 text-xs font-semibold text-[#6b6b6b] underline-offset-2 hover:underline"
               >
                 Clear filters
               </button>
@@ -792,10 +792,10 @@ export default function PromoCodesPage({
             {filteredPromos.map((promo) => (
               <article
                 key={promo.id}
-                className="flex min-w-0 flex-col gap-4 rounded-lg border border-[#ecece6] bg-white p-4 transition hover:border-[#d7dfd4] hover:shadow-[0_4px_16px_rgba(34,48,37,0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-5"
+                className="flex min-w-0 flex-col gap-4 rounded-lg border border-[#e3dbce] bg-white p-4 transition hover:border-[#e3dbce] hover:shadow-[0_4px_16px_rgba(34,48,37,0.04)] sm:flex-row sm:items-center sm:justify-between sm:p-5"
               >
                 <div className="flex min-w-0 items-start gap-3.5">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#f3f4ee] text-[#64725e]">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#eeeee9] text-[#6b6b6b]">
                     {promo.discount_type === "full" ? (
                       <Gift className="size-5" aria-hidden="true" />
                     ) : (
@@ -804,16 +804,16 @@ export default function PromoCodesPage({
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-mono text-sm font-bold tracking-[0.04em] text-[#344239]">{promo.code}</h3>
+                      <h3 className="font-mono text-sm font-bold tracking-[0.04em] text-[#1c1c1c]">{promo.code}</h3>
                       <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${promoStateClass(promo)}`}>
                         {getPromoStateLabel(promo)}
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-sm font-medium text-[#526056]">{formatPromoValue(promo)}</p>
+                    <p className="mt-1 truncate text-sm font-medium text-[#6b6b6b]">{formatPromoValue(promo)}</p>
                     {promo.description && (
-                      <p className="mt-1 line-clamp-1 text-xs text-[#879087]">{promo.description}</p>
+                      <p className="mt-1 line-clamp-1 text-xs text-[#6b6b6b]">{promo.description}</p>
                     )}
-                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#879087]">
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#6b6b6b]">
                       <span className="inline-flex items-center gap-1.5">
                         <Users className="size-3.5" aria-hidden="true" />
                         {promo.times_used} used
@@ -827,13 +827,13 @@ export default function PromoCodesPage({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5 rounded-xl border border-[#edf1eb] bg-[#f8faf7] p-1.5 sm:shrink-0">
+                <div className="flex flex-col gap-1.5 rounded-xl border border-[#e3dbce] bg-[#faf8f5] p-1.5 sm:shrink-0">
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
                       aria-label={copiedCode === promo.code ? "Promo code copied" : `Copy ${promo.code}`}
                       onClick={() => void copyPromoCode(promo.code)}
-                      className="grid size-9 place-items-center rounded-lg border border-[#dfe9df] bg-[#edf4ee] text-[#395c42] transition hover:bg-[#e6f0e8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d]"
+                      className="grid size-9 place-items-center rounded-lg border border-[#e3dbce] bg-[#eeeee9] text-[#3f4a3c] transition hover:bg-[#eeeee9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c]"
                     >
                       {copiedCode === promo.code ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                     </button>
@@ -841,7 +841,7 @@ export default function PromoCodesPage({
                       type="button"
                       aria-label={`Edit ${promo.code}`}
                       onClick={() => openEditForm(promo)}
-                      className="grid size-9 place-items-center rounded-lg border border-[#e4e7df] bg-white text-[#39483d] shadow-[0_1px_2px_rgba(34,48,37,0.04)] transition hover:bg-[#f5f7f3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d]"
+                      className="grid size-9 place-items-center rounded-lg border border-[#e3dbce] bg-white text-[#6b6b6b] shadow-[0_1px_2px_rgba(34,48,37,0.04)] transition hover:bg-[#faf8f5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c]"
                     >
                       <Pencil className="size-4" aria-hidden="true" />
                     </button>
@@ -849,7 +849,7 @@ export default function PromoCodesPage({
                       type="button"
                       aria-label={`Delete ${promo.code}`}
                       onClick={() => setPromoToDelete(promo)}
-                      className="grid size-9 place-items-center rounded-lg text-[#9b5042] transition hover:bg-[#fbefec] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b5042]"
+                      className="grid size-9 place-items-center rounded-lg text-[#9b5042] transition hover:bg-[#f1ece3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9b5042]"
                     >
                       <Trash2 className="size-4" aria-hidden="true" />
                     </button>
@@ -859,10 +859,10 @@ export default function PromoCodesPage({
                     aria-label={`${promo.is_active ? "Deactivate" : "Activate"} ${promo.code}`}
                     disabled={updatePromo.isPending}
                     onClick={() => void togglePromo(promo)}
-                    className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d] disabled:opacity-50 ${
+                    className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c] disabled:opacity-50 ${
                       promo.is_active
-                        ? "border-[#f1d7d2] bg-[#fff5f3] text-[#9b5042] hover:bg-[#feefec]"
-                        : "border-[#dfeedd] bg-[#edf6ee] text-[#3f6f4f] hover:bg-[#e7f3ea]"
+                        ? "border-[#f1d7d2] bg-[#faf8f5] text-[#9b5042] hover:bg-[#faf8f5]"
+                        : "border-[#e3dbce] bg-[#eeeee9] text-[#3f4a3c] hover:bg-[#eeeee9]"
                     }`}
                   >
                     {promo.is_active ? <ArrowDownRight className="size-3.5" aria-hidden="true" /> : <ArrowUpRight className="size-3.5" aria-hidden="true" />}
@@ -874,8 +874,8 @@ export default function PromoCodesPage({
           </div>
         )}
 
-        <footer className="flex flex-col gap-3 border-t border-[#eff0eb] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <p className="text-xs text-[#879087]">
+        <footer className="flex flex-col gap-3 border-t border-[#e3dbce] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <p className="text-xs text-[#6b6b6b]">
             {promoList.data
               ? `${promos.length} codes on this page · ${promoList.data.count} total`
               : unavailableSummary
@@ -887,17 +887,17 @@ export default function PromoCodesPage({
               type="button"
               disabled={!promoList.data?.previous || promoList.isFetching}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#e1e4dc] px-3 text-xs font-semibold text-[#526056] transition hover:bg-[#f7f8f5] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#e3dbce] px-3 text-xs font-semibold text-[#6b6b6b] transition hover:bg-[#faf8f5] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="size-3.5" aria-hidden="true" />
               Previous
             </button>
-            <span className="px-1 text-xs font-medium tabular-nums text-[#7b857c]">Page {page}</span>
+            <span className="px-1 text-xs font-medium tabular-nums text-[#6b6b6b]">Page {page}</span>
             <button
               type="button"
               disabled={!promoList.data?.next || promoList.isFetching}
               onClick={() => setPage((current) => current + 1)}
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#e1e4dc] px-3 text-xs font-semibold text-[#526056] transition hover:bg-[#f7f8f5] disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#e3dbce] px-3 text-xs font-semibold text-[#6b6b6b] transition hover:bg-[#faf8f5] disabled:cursor-not-allowed disabled:opacity-40"
             >
               Next
               <ChevronRight className="size-3.5" aria-hidden="true" />
@@ -915,12 +915,12 @@ export default function PromoCodesPage({
         <DialogContent
           aria-labelledby="promo-detail-title"
           showCloseButton={false}
-          className="admin-content max-h-[calc(100dvh-2rem)] w-full max-w-2xl gap-0 overflow-y-auto rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]"
+          className="admin-content max-h-[calc(100dvh-2rem)] w-full max-w-2xl gap-0 overflow-y-auto rounded-xl border border-[#e3dbce] bg-white p-0 text-[#1c1c1c] shadow-[0_24px_70px_rgba(27,39,30,0.2)]"
         >
-            <div className="flex items-start justify-between gap-4 border-b border-[#eff0eb] p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e3dbce] p-5 sm:p-6">
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#78847a]">Promo details</p>
-                <h2 id="promo-detail-title" className="mt-1 truncate font-mono text-lg font-bold tracking-[0.03em] text-[#344239]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6b6b6b]">Promo details</p>
+                <h2 id="promo-detail-title" className="mt-1 truncate font-mono text-lg font-bold tracking-[0.03em] text-[#1c1c1c]">
                   {detailPromo?.code ?? <SkeletonLine label="Loading promo" />}
                 </h2>
               </div>
@@ -928,7 +928,7 @@ export default function PromoCodesPage({
                 type="button"
                 aria-label="Close promo details"
                 onClick={() => setSelectedPromoId(null)}
-                className="grid size-9 shrink-0 place-items-center rounded-lg text-[#7b857c] transition hover:bg-[#f1f3ee] hover:text-[#344239]"
+                className="grid size-9 shrink-0 place-items-center rounded-lg text-[#6b6b6b] transition hover:bg-[#eeeee9] hover:text-[#1c1c1c]"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -938,58 +938,58 @@ export default function PromoCodesPage({
               {promoDetail.isLoading ? (
                 <div role="status" className="space-y-3">
                   <span className="sr-only">Loading promo details…</span>
-                  <div className="h-16 animate-pulse rounded-lg bg-[#f4f5f1]" />
-                  <div className="h-24 animate-pulse rounded-lg bg-[#f4f5f1]" />
+                  <div className="h-16 animate-pulse rounded-lg bg-[#eeeee9]" />
+                  <div className="h-24 animate-pulse rounded-lg bg-[#eeeee9]" />
                 </div>
               ) : promoDetail.isError ? (
-                <div role="alert" className="rounded-lg border border-[#f0d8d2] bg-[#fffaf8] p-4 text-sm text-[#8f493d]">
+                <div role="alert" className="rounded-lg border border-[#f0d8d2] bg-[#faf8f5] p-4 text-sm text-[#8f493d]">
                   Promo details could not be loaded. {getErrorMessage(promoDetail.error, "Try again.")}
                   <button type="button" onClick={() => void promoDetail.refetch()} className="ml-2 font-semibold underline underline-offset-2">Retry</button>
                 </div>
               ) : detailPromo ? (
                 <>
                   {actionError && (
-                    <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-[#f0d8d2] bg-[#fffaf8] px-3 py-2.5 text-xs text-[#8f493d]">
+                    <div role="alert" className="flex items-start justify-between gap-3 rounded-lg border border-[#f0d8d2] bg-[#faf8f5] px-3 py-2.5 text-xs text-[#8f493d]">
                       <p>{actionError}</p>
                       <button type="button" onClick={() => setActionError("")} className="shrink-0 font-semibold underline underline-offset-2">Dismiss</button>
                     </div>
                   )}
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-lg bg-[#f8f9f6] p-3.5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#92998f]">Discount</p>
-                      <p className="mt-1 text-sm font-semibold text-[#39483d]">{formatPromoValue(detailPromo)}</p>
+                    <div className="rounded-lg bg-[#faf8f5] p-3.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6b6b6b]">Discount</p>
+                      <p className="mt-1 text-sm font-semibold text-[#6b6b6b]">{formatPromoValue(detailPromo)}</p>
                     </div>
-                    <div className="rounded-lg bg-[#f8f9f6] p-3.5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#92998f]">Redemptions</p>
-                      <p className="mt-1 text-sm font-semibold text-[#39483d]">{detailPromo.times_used}{detailPromo.max_uses > 0 ? ` / ${detailPromo.max_uses}` : " total"}</p>
+                    <div className="rounded-lg bg-[#faf8f5] p-3.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6b6b6b]">Redemptions</p>
+                      <p className="mt-1 text-sm font-semibold text-[#6b6b6b]">{detailPromo.times_used}{detailPromo.max_uses > 0 ? ` / ${detailPromo.max_uses}` : " total"}</p>
                     </div>
-                    <div className="rounded-lg bg-[#f8f9f6] p-3.5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#92998f]">Status</p>
-                      <p className="mt-1 text-sm font-semibold text-[#39483d]">{getPromoStateLabel(detailPromo)}</p>
+                    <div className="rounded-lg bg-[#faf8f5] p-3.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6b6b6b]">Status</p>
+                      <p className="mt-1 text-sm font-semibold text-[#6b6b6b]">{getPromoStateLabel(detailPromo)}</p>
                     </div>
                   </div>
                   <div className="grid gap-3 text-xs sm:grid-cols-2">
-                    <p><span className="font-semibold text-[#667268]">Valid from:</span> <span className="text-[#526056]">{formatDate(detailPromo.valid_from)}</span></p>
-                    <p><span className="font-semibold text-[#667268]">Expires:</span> <span className="text-[#526056]">{formatDate(detailPromo.valid_until)}</span></p>
-                    <p className="sm:col-span-2"><span className="font-semibold text-[#667268]">Description:</span> <span className="text-[#526056]">{detailPromo.description || "No description provided."}</span></p>
-                    <p className="sm:col-span-2"><span className="font-semibold text-[#667268]">Created by:</span> <span className="text-[#526056]">{detailPromo.created_by_email || "Not provided"}</span></p>
+                    <p><span className="font-semibold text-[#6b6b6b]">Valid from:</span> <span className="text-[#6b6b6b]">{formatDate(detailPromo.valid_from)}</span></p>
+                    <p><span className="font-semibold text-[#6b6b6b]">Expires:</span> <span className="text-[#6b6b6b]">{formatDate(detailPromo.valid_until)}</span></p>
+                    <p className="sm:col-span-2"><span className="font-semibold text-[#6b6b6b]">Description:</span> <span className="text-[#6b6b6b]">{detailPromo.description || "No description provided."}</span></p>
+                    <p className="sm:col-span-2"><span className="font-semibold text-[#6b6b6b]">Created by:</span> <span className="text-[#6b6b6b]">{detailPromo.created_by_email || "Not provided"}</span></p>
                   </div>
 
-                  <section aria-label="Promo code usage" className="overflow-hidden rounded-lg border border-[#ecece6]">
-                    <div className="flex items-center justify-between gap-3 border-b border-[#eff0eb] bg-[#fbfbf9] px-4 py-3">
+                  <section aria-label="Promo code usage" className="overflow-hidden rounded-lg border border-[#e3dbce]">
+                    <div className="flex items-center justify-between gap-3 border-b border-[#e3dbce] bg-[#faf8f5] px-4 py-3">
                       <div>
-                        <h3 className="text-xs font-semibold text-[#39483d]">Redemption history</h3>
-                        <p className="mt-0.5 text-[10px] text-[#92998f]">{usageData?.count ?? 0} recorded uses</p>
+                        <h3 className="text-xs font-semibold text-[#6b6b6b]">Redemption history</h3>
+                        <p className="mt-0.5 text-[10px] text-[#6b6b6b]">{usageData?.count ?? 0} recorded uses</p>
                       </div>
                       {promoUsage.isError && (
-                        <button type="button" onClick={() => void promoUsage.refetch()} className="text-[10px] font-semibold text-[#526b59] hover:underline">Retry</button>
+                        <button type="button" onClick={() => void promoUsage.refetch()} className="text-[10px] font-semibold text-[#6b6b6b] hover:underline">Retry</button>
                       )}
                     </div>
                     {promoUsage.isLoading ? (
                       <div role="status" className="space-y-2 p-4">
                         <span className="sr-only">Loading redemption history…</span>
-                        <div className="h-8 animate-pulse rounded bg-[#f4f5f1]" />
-                        <div className="h-8 animate-pulse rounded bg-[#f4f5f1]" />
+                        <div className="h-8 animate-pulse rounded bg-[#eeeee9]" />
+                        <div className="h-8 animate-pulse rounded bg-[#eeeee9]" />
                       </div>
                     ) : promoUsage.isError ? (
                       <p role="alert" className="p-4 text-xs text-[#8f493d]">
@@ -1000,35 +1000,35 @@ export default function PromoCodesPage({
                         {usageData.results.map((usage) => (
                           <article key={usage.id ?? usage.booking_reference} className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-[#39483d]">{usage.guest_name}</p>
-                              <p className="mt-0.5 truncate text-[10px] text-[#879087]">{usage.property_name} · {usage.booking_reference}</p>
+                              <p className="truncate text-xs font-semibold text-[#6b6b6b]">{usage.guest_name}</p>
+                              <p className="mt-0.5 truncate text-[10px] text-[#6b6b6b]">{usage.property_name} · {usage.booking_reference}</p>
                             </div>
-                            <time className="shrink-0 text-[10px] text-[#92998f]">{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(usage.used_at))}</time>
+                            <time className="shrink-0 text-[10px] text-[#6b6b6b]">{new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(usage.used_at))}</time>
                           </article>
                         ))}
                       </div>
                     ) : (
                       <div className="px-4 py-8 text-center">
-                        <p className="text-xs font-semibold text-[#526056]">No redemptions yet</p>
-                        <p className="mt-1 text-[10px] text-[#92998f]">Usage will appear here after this code is redeemed.</p>
+                        <p className="text-xs font-semibold text-[#6b6b6b]">No redemptions yet</p>
+                        <p className="mt-1 text-[10px] text-[#6b6b6b]">Usage will appear here after this code is redeemed.</p>
                       </div>
                     )}
                     {usageData && (usageData.previous || usageData.next) && (
-                      <div className="flex items-center justify-between border-t border-[#eff0eb] px-4 py-2.5">
+                      <div className="flex items-center justify-between border-t border-[#e3dbce] px-4 py-2.5">
                         <button
                           type="button"
                           disabled={!usageData.previous || promoUsage.isFetching}
                           onClick={() => setUsagePage((current) => Math.max(1, current - 1))}
-                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#526b59] disabled:opacity-40"
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6b6b6b] disabled:opacity-40"
                         >
                           <ChevronLeft className="size-3" aria-hidden="true" /> Previous
                         </button>
-                        <span className="text-[10px] text-[#879087]">Page {usagePage}</span>
+                        <span className="text-[10px] text-[#6b6b6b]">Page {usagePage}</span>
                         <button
                           type="button"
                           disabled={!usageData.next || promoUsage.isFetching}
                           onClick={() => setUsagePage((current) => current + 1)}
-                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#526b59] disabled:opacity-40"
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#6b6b6b] disabled:opacity-40"
                         >
                           Next <ChevronRight className="size-3" aria-hidden="true" />
                         </button>
@@ -1040,11 +1040,11 @@ export default function PromoCodesPage({
             </div>
 
             {detailPromo && (
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eff0eb] bg-[#fbfbf9] px-5 py-4 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e3dbce] bg-[#faf8f5] px-5 py-4 sm:px-6">
                 <button
                   type="button"
                   onClick={() => setPromoToDelete(detailPromo)}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-[#9b5042] transition hover:bg-[#fbefec]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-[#9b5042] transition hover:bg-[#f1ece3]"
                 >
                   <Trash2 className="size-3.5" aria-hidden="true" />
                   Delete
@@ -1054,7 +1054,7 @@ export default function PromoCodesPage({
                     type="button"
                     disabled={updatePromo.isPending}
                     onClick={() => void togglePromo(detailPromo)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e1e4dc] px-3 text-xs font-semibold text-[#526056] disabled:opacity-50"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#e3dbce] px-3 text-xs font-semibold text-[#6b6b6b] disabled:opacity-50"
                   >
                     {detailPromo.is_active ? <ArrowDownRight className="size-3.5" aria-hidden="true" /> : <ArrowUpRight className="size-3.5" aria-hidden="true" />}
                     {detailPromo.is_active ? "Deactivate" : "Activate"}
@@ -1062,7 +1062,7 @@ export default function PromoCodesPage({
                   <button
                     type="button"
                     onClick={() => openEditForm(detailPromo)}
-                    className="h-9 rounded-lg bg-[#385b43] px-3.5 text-xs font-semibold text-white transition hover:bg-[#2f4d38]"
+                    className="h-9 rounded-lg bg-[#b89b5e] px-3.5 text-xs font-semibold text-[#1c1c1c] transition hover:bg-[#a88b52]"
                   >
                     Edit code
                   </button>
@@ -1078,12 +1078,12 @@ export default function PromoCodesPage({
           if (!open && !deletePromo.isPending) setPromoToDelete(null);
         }}
       >
-        <AlertDialogContent className="admin-content w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
+        <AlertDialogContent className="admin-content w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e3dbce] bg-white p-0 text-[#1c1c1c] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
           <AlertDialogHeader className="gap-1 p-6 text-left">
-            <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#29382f]">
+            <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#1c1c1c]">
               Delete promo code?
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-5 text-[#758077]">
+            <AlertDialogDescription className="text-sm leading-5 text-[#6b6b6b]">
               {promoToDelete
                 ? `${promoToDelete.code} will be permanently deleted. This cannot be undone.`
                 : "This promo code will be permanently deleted."}
@@ -1092,10 +1092,10 @@ export default function PromoCodesPage({
               <p role="alert" className="mt-2 text-xs leading-5 text-[#9b5042]">{actionError}</p>
             )}
           </AlertDialogHeader>
-          <AlertDialogFooter className="mx-0 mb-0 flex-col-reverse rounded-none border-t border-[#eff0eb] bg-[#fbfbf9] p-4 sm:flex-row">
+          <AlertDialogFooter className="mx-0 mb-0 flex-col-reverse rounded-none border-t border-[#e3dbce] bg-[#faf8f5] p-4 sm:flex-row">
             <AlertDialogCancel
               disabled={deletePromo.isPending}
-              className="border-[#e1e4dc] text-[#526056] hover:bg-[#f1f3ee]"
+              className="border-[#e3dbce] text-[#6b6b6b] hover:bg-[#eeeee9]"
             >
               Keep code
             </AlertDialogCancel>

@@ -82,6 +82,7 @@ export default function AdminSidebar() {
   async function handleLogout() {
     try {
       await logoutUser();
+      toast.success("Signed out successfully");
     } catch (error) {
       toast.error("Server logout failed", { description: getApiErrorMessage(error) });
     }
@@ -113,26 +114,26 @@ export default function AdminSidebar() {
         id="admin-sidebar"
         aria-label="Admin sidebar"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-[#e8e4d9] bg-[#fcfbf7] text-[#26352c] shadow-[12px_0_40px_-24px_rgba(29,43,33,0.2)] transition-[width,transform] duration-300 ease-out motion-reduce:transition-none lg:w-[280px] lg:shadow-none",
+          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[min(18rem,calc(100vw-2rem))] flex-col border-r border-[#e3dbce] bg-[#faf8f5] text-[#1c1c1c] shadow-[12px_0_40px_-24px_rgba(29,43,33,0.2)] transition-[width,transform] duration-300 ease-out motion-reduce:transition-none lg:w-[280px] lg:shadow-none",
           collapsed && "lg:w-20",
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
       >
-        <div className="flex h-[76px] shrink-0 items-center gap-3 border-b border-[#ebe7dd] px-5">
+        <div className="flex h-[76px] shrink-0 items-center gap-3 border-b border-[#e3dbce] px-5">
           <Link
             href="/admin"
             aria-label="Kifaru admin dashboard"
             onClick={() => setMobileOpen(false)}
-            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2"
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[#3f4a3c] focus-visible:ring-offset-2"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-[#314c3b] text-lg font-bold tracking-tight text-[#f9f7ef] shadow-sm">
+            <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-[#3f4a3c] text-lg font-bold tracking-tight text-[#f9f7ef] shadow-sm">
               K
             </span>
             <span className={cn("min-w-0 flex-1 lg:block", collapsed && "lg:hidden")}>
               <span className="block truncate text-[17px] font-semibold leading-5 tracking-[-0.03em]">
                 Kifaru
               </span>
-              <span className="mt-1 block text-[10px] font-semibold uppercase leading-3 tracking-[0.16em] text-[#849087]">
+              <span className="mt-1 block text-[10px] font-semibold uppercase leading-3 tracking-[0.16em] text-[#6b6b6b]">
                 Admin console
               </span>
             </span>
@@ -141,7 +142,7 @@ export default function AdminSidebar() {
             type="button"
             aria-label="Close admin navigation"
             onClick={() => setMobileOpen(false)}
-            className="grid size-9 shrink-0 place-items-center rounded-xl text-[#68736b] transition hover:bg-[#f0eee7] hover:text-[#26352c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] lg:hidden"
+            className="grid size-9 shrink-0 place-items-center rounded-xl text-[#6b6b6b] transition hover:bg-[#f1ece3] hover:text-[#1c1c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f4a3c] lg:hidden"
           >
             <X className="size-[18px]" aria-hidden="true" />
           </button>
@@ -157,7 +158,7 @@ export default function AdminSidebar() {
               <section key={section.label} aria-label={section.label}>
                 <h6
                   className={cn(
-                    "mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#969a90]",
+                    "mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.15em] text-[#6b6b6b]",
                     collapsed && "lg:sr-only",
                   )}
                 >
@@ -176,25 +177,25 @@ export default function AdminSidebar() {
                           aria-current={active ? "page" : undefined}
                           title={collapsed ? item.label : undefined}
                           className={cn(
-                            "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2",
+                            "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-[background-color,color,box-shadow] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f4a3c] focus-visible:ring-offset-2",
                             collapsed && "lg:justify-center lg:px-0",
                             active
-                              ? "bg-[#e9eee7] text-[#294735] shadow-[inset_0_0_0_1px_rgba(65,99,74,0.08)]"
-                              : "text-[#68736b] hover:bg-[#f2f1eb] hover:text-[#26352c]",
+                              ? "bg-[#eeeee9] text-[#1c1c1c] shadow-[inset_0_0_0_1px_rgba(65,99,74,0.08)]"
+                              : "text-[#6b6b6b] hover:bg-[#f1ece3] hover:text-[#1c1c1c]",
                           )}
                         >
                           {active && (
                             <span
                               aria-hidden="true"
-                              className="absolute bottom-2.5 left-0 top-2.5 w-[3px] rounded-r-full bg-[#54745c]"
+                              className="absolute bottom-2.5 left-0 top-2.5 w-[3px] rounded-r-full bg-[#3f4a3c]"
                             />
                           )}
                           <Icon
                             className={cn(
                               "size-[18px] shrink-0 transition-colors",
                               active
-                                ? "text-[#42634b]"
-                                : "text-[#92978d] group-hover:text-[#526b59]",
+                                ? "text-[#3f4a3c]"
+                                : "text-[#6b6b6b] group-hover:text-[#6b6b6b]",
                             )}
                             strokeWidth={active ? 2 : 1.8}
                             aria-hidden="true"
@@ -210,7 +211,7 @@ export default function AdminSidebar() {
                           {active && !collapsed && (
                             <span
                               aria-hidden="true"
-                              className="size-1.5 shrink-0 rounded-full bg-[#66836b] lg:block"
+                              className="size-1.5 shrink-0 rounded-full bg-[#3f4a3c] lg:block"
                             />
                           )}
                         </Link>
@@ -223,18 +224,18 @@ export default function AdminSidebar() {
           </div>
         </nav>
 
-        <div className="shrink-0 border-t border-[#ebe7dd] p-3.5">
+        <div className="shrink-0 border-t border-[#e3dbce] p-3.5">
           <Link
             href="/"
             target="_blank"
             rel="noreferrer"
             title={collapsed ? "View website" : undefined}
             className={cn(
-              "mb-2 flex min-h-10 items-center gap-3 rounded-xl px-3 text-[12px] font-medium text-[#68736b] transition hover:bg-[#f2f1eb] hover:text-[#26352c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2",
+              "mb-2 flex min-h-10 items-center gap-3 rounded-xl px-3 text-[12px] font-medium text-[#6b6b6b] transition hover:bg-[#f1ece3] hover:text-[#1c1c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f4a3c] focus-visible:ring-offset-2",
               collapsed && "lg:justify-center lg:px-0",
             )}
           >
-            <ArrowUpRight className="size-[17px] shrink-0 text-[#92978d]" aria-hidden="true" />
+            <ArrowUpRight className="size-[17px] shrink-0 text-[#6b6b6b]" aria-hidden="true" />
             <span className={cn("flex-1", collapsed && "lg:hidden")}>View website</span>
           </Link>
           <button
@@ -242,7 +243,7 @@ export default function AdminSidebar() {
             onClick={handleLogout}
             title={collapsed ? "Sign out" : undefined}
             className={cn(
-              "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] font-medium text-[#786a61] transition hover:bg-[#f4ece8] hover:text-[#8f493d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8f493d] focus-visible:ring-offset-2",
+              "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-[13px] font-medium text-[#6b6b6b] transition hover:bg-[#f1ece3] hover:text-[#8f493d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8f493d] focus-visible:ring-offset-2",
               collapsed && "lg:justify-center lg:px-0",
             )}
           >
@@ -257,7 +258,7 @@ export default function AdminSidebar() {
             aria-controls="admin-navigation"
             onClick={() => setCollapsed((previous) => !previous)}
             className={cn(
-              "mt-3 hidden min-h-10 w-full items-center gap-3 rounded-xl border border-[#e8e4d9] px-3 text-[12px] font-medium text-[#72796f] transition hover:border-[#d3d8ce] hover:bg-white hover:text-[#314c3b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2 lg:flex",
+              "mt-3 hidden min-h-10 w-full items-center gap-3 rounded-xl border border-[#e3dbce] px-3 text-[12px] font-medium text-[#6b6b6b] transition hover:border-[#e3dbce] hover:bg-white hover:text-[#1c1c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f4a3c] focus-visible:ring-offset-2 lg:flex",
               collapsed ? "justify-center px-0" : "justify-start",
             )}
           >
@@ -280,7 +281,7 @@ export default function AdminSidebar() {
         aria-expanded={mobileOpen}
         aria-controls="admin-sidebar"
         onClick={() => setMobileOpen(true)}
-        className="fixed bottom-5 right-5 z-30 flex h-12 items-center gap-2 rounded-full bg-[#314c3b] px-4 text-sm font-medium text-white shadow-[0_8px_24px_-8px_rgba(27,48,35,0.55)] transition hover:bg-[#263f31] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52725d] focus-visible:ring-offset-2 motion-reduce:transition-none lg:hidden"
+        className="fixed bottom-5 right-5 z-30 flex h-12 items-center gap-2 rounded-full bg-[#3f4a3c] px-4 text-sm font-medium text-white shadow-[0_8px_24px_-8px_rgba(27,48,35,0.55)] transition hover:bg-[#30392e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3f4a3c] focus-visible:ring-offset-2 motion-reduce:transition-none lg:hidden"
       >
         <MenuIcon className="size-[18px]" aria-hidden="true" />
         <span>Menu</span>

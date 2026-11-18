@@ -4,6 +4,30 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Admin palette, inherited by portal-based dialogs as well as the dashboard. */
+:root:has(.admin-theme) {
+  --kifaru-primary: #1c1c1c;
+  --kifaru-background: #f5f1eb;
+  --kifaru-surface: #f5f1eb;
+  --kifaru-accent: #b89b5e;
+  --kifaru-nature: #3f4a3c;
+  --kifaru-body: #6b6b6b;
+  --kifaru-chip: #ebe3d3;
+  --primary: var(--kifaru-accent);
+  --primary-foreground: var(--kifaru-primary);
+  --border: #e3dbce;
+  --ring: #b89b5e;
+}
+
+:root:has(.admin-theme) [data-sonner-toaster] {
+  --success-bg: #eeeee9;
+  --success-border: #cbd2c8;
+  --success-text: #3f4a3c;
+  --error-bg: #fff5f2;
+  --error-border: #e8c8bf;
+  --error-text: #8f3f34;
+}
+
 :root {
   --radius: 0.625rem;
 

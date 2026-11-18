@@ -28,7 +28,7 @@ export default function GalleryHero({ isLoading = false, photos }: GalleryHeroPr
     return (
         <section
             className={cn(
-                "admin-page relative grid min-h-screen w-full overflow-hidden text-[#172338]",
+                "admin-page relative grid min-h-screen w-full overflow-hidden text-[#1c1c1c]",
                 "grid-cols-1 lg:grid-cols-[1.02fr_0.98fr]",
                 "px-4 sm:px-6 lg:px-8"
             )}
@@ -83,11 +83,11 @@ export default function GalleryHero({ isLoading = false, photos }: GalleryHeroPr
                         <div
                             className={cn(
                                 "absolute left-[4%] top-[12%] flex h-[70%] w-[82%] items-center justify-center",
-                                "rounded-[22px] border border-dashed border-[#172338]/20 bg-[#172338]/[0.035]",
+                                "rounded-[22px] border border-dashed border-[#3f4a3c]/20 bg-[#3f4a3c]/[0.035]",
                                 "px-8 text-center shadow-[0_20px_40px_rgba(24,36,58,0.05)]"
                             )}
                         >
-                            <p className="max-w-xs font-serif text-base text-[#172338]/55 sm:text-lg">
+                            <p className="max-w-xs font-serif text-base text-[#1c1c1c]/55 sm:text-lg">
                                 Add gallery images to preview them here.
                             </p>
                         </div>
@@ -100,7 +100,7 @@ export default function GalleryHero({ isLoading = false, photos }: GalleryHeroPr
                 <div className="w-full max-w-xl text-center lg:text-left">
                     <h1
                         className={cn(
-                            "font-serif font-normal text-slate-900",
+                            "font-serif font-normal text-[#1c1c1c]",
                             "text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl",
                             "leading-[1.1] tracking-tight"
                         )}
@@ -110,7 +110,7 @@ export default function GalleryHero({ isLoading = false, photos }: GalleryHeroPr
 
                     <p
                         className={cn(
-                            "mt-4 font-serif italic text-[#172338]/70 sm:mt-6",
+                            "mt-4 font-serif italic text-[#1c1c1c]/70 sm:mt-6",
                             "text-base sm:text-lg md:text-xl lg:text-2xl",
                             "leading-relaxed"
                         )}
@@ -124,8 +124,8 @@ export default function GalleryHero({ isLoading = false, photos }: GalleryHeroPr
                             href="/admin/gallery/create"
                             className={cn(
                                 "inline-flex h-12 w-full items-center justify-center rounded-xl sm:h-14 sm:w-auto sm:min-w-[178px]",
-                                "border border-[#172338] bg-transparent px-6 font-serif text-base text-[#172338]",
-                                "transition-all duration-200 hover:bg-[#172338]/5"
+                                "border border-[#3f4a3c] bg-transparent px-6 font-serif text-base text-[#1c1c1c]",
+                                "transition-all duration-200 hover:bg-[#3f4a3c]/5"
                             )}
                         >
                             Add New Image
@@ -135,9 +135,9 @@ export default function GalleryHero({ isLoading = false, photos }: GalleryHeroPr
                             <Button
                                 className={cn(
                                     "h-12 w-full rounded-xl sm:h-14 sm:w-auto sm:min-w-[178px]",
-                                    "border border-[#172338] bg-[#172338] px-6",
+                                    "border border-[#3f4a3c] bg-[#3f4a3c] px-6",
                                     "font-serif text-base text-white shadow-none",
-                                    "transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#172338]/90"
+                                    "transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#3f4a3c]/90"
                                 )}
                             >
                                 <Link href="/admin/gallery/all">View Gallery</Link>
@@ -148,7 +148,7 @@ export default function GalleryHero({ isLoading = false, photos }: GalleryHeroPr
                                 aria-disabled="true"
                                 className={cn(
                                     "h-12 w-full cursor-not-allowed rounded-xl sm:h-14 sm:w-auto sm:min-w-[178px]",
-                                    "border border-[#172338]/25 bg-[#172338]/25 px-6",
+                                    "border border-[#3f4a3c]/25 bg-[#3f4a3c]/25 px-6",
                                     "font-serif text-base text-white shadow-none"
                                 )}
                             >

@@ -8,10 +8,10 @@ export default function AdminGalleryPage() {
 
   if (isError) {
     return (
-      <section className="grid min-h-[50vh] place-items-center bg-[#fffdf4] px-6 text-center text-[#172338]">
+      <section className="grid min-h-[50vh] place-items-center bg-[#faf8f5] px-6 text-center text-[#1c1c1c]">
         <div>
           <h1 className="font-serif text-3xl">Gallery unavailable</h1>
-          <p className="mt-3 text-[#172338]/60">
+          <p className="mt-3 text-[#1c1c1c]/60">
             Unable to load gallery images from the backend.
           </p>
         </div>

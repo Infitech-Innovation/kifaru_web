@@ -330,7 +330,7 @@ export default function TransactionTable({
                                             <td
                                                 className={[
                                                     "sticky left-0 z-10 px-4 py-3",
-                                                    selected ? "bg-[#f6edda]" : "bg-white group-hover:bg-[var(--kifaru-surface)]",
+                                                    selected ? "bg-[#f1ece3]" : "bg-white group-hover:bg-[var(--kifaru-surface)]",
                                                 ].join(" ")}
                                                 onClick={(event) => event.stopPropagation()}
                                             >
@@ -352,7 +352,7 @@ export default function TransactionTable({
                                             <td
                                                 className={[
                                                     "sticky left-12 z-10 px-4 py-3",
-                                                    selected ? "bg-[#f6edda]" : "bg-white group-hover:bg-[var(--kifaru-surface)]",
+                                                    selected ? "bg-[#f1ece3]" : "bg-white group-hover:bg-[var(--kifaru-surface)]",
                                                 ].join(" ")}
                                             >
                                                 <button type="button" className="block text-left" onClick={() => onRowClick(transaction)}>

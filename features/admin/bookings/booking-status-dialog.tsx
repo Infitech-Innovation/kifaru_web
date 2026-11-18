@@ -82,9 +82,9 @@ export default function BookingStatusDialog({ booking, onClose }: { booking: Boo
               const active = selected === value;
               const current = booking.status === value;
               return (
-                <label key={value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-[var(--kifaru-accent)] ${current ? "cursor-not-allowed opacity-50" : "hover:bg-white"} ${active ? value === "cancelled" ? "border-red-300 bg-red-50" : "border-emerald-400 bg-emerald-50" : "border-black/10 bg-white/60"}`}>
+                <label key={value} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-[var(--kifaru-accent)] ${current ? "cursor-not-allowed opacity-50" : "hover:bg-white"} ${active ? value === "cancelled" ? "border-red-300 bg-red-50" : "border-[#3f4a3c] bg-[#faf8f5]" : "border-black/10 bg-white/60"}`}>
                   <input type="radio" name="booking-status" value={value} checked={active} disabled={current} onChange={() => { setSelected(value); update.reset(); }} className="sr-only" />
-                  <Icon size={20} className={`shrink-0 ${active ? value === "cancelled" ? "text-red-700" : "text-emerald-700" : "text-[var(--kifaru-body)]"}`} aria-hidden="true" />
+                  <Icon size={20} className={`shrink-0 ${active ? value === "cancelled" ? "text-red-700" : "text-[#3f4a3c]" : "text-[var(--kifaru-body)]"}`} aria-hidden="true" />
                   <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold">{label}{current && <span className="ml-2 text-xs font-normal">Current</span>}</span><span className="mt-0.5 block text-xs leading-4 text-[var(--kifaru-body)]">{description}</span></span>
                   <span className={`flex size-5 shrink-0 items-center justify-center rounded-full border ${active ? "border-[var(--kifaru-primary)] bg-[var(--kifaru-primary)] text-white" : "border-black/20"}`} aria-hidden="true">{active && <Check size={12} />}</span>
                 </label>
@@ -92,7 +92,7 @@ export default function BookingStatusDialog({ booking, onClose }: { booking: Boo
             })}
           </fieldset>
 
-          {selected && <div className={`flex items-start gap-2 rounded-lg p-3 text-xs leading-relaxed ${isCancellation ? "bg-red-50 text-red-800" : "bg-emerald-50 text-emerald-800"}`}>
+          {selected && <div className={`flex items-start gap-2 rounded-lg p-3 text-xs leading-relaxed ${isCancellation ? "bg-red-50 text-red-800" : "bg-[#faf8f5] text-[#1c1c1c]"}`}>
             <ArrowRight size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
             <p>{STATUS_META[booking.status].label} → {STATUS_META[selected].label}. {isCancellation ? "This marks the booking as cancelled. Payments and refunds are handled separately." : "This approves the booking and confirms the guest's upcoming stay. Payment status stays the same."}</p>
           </div>}

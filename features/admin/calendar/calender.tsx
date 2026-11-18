@@ -34,16 +34,16 @@ const timeFormatter = new Intl.DateTimeFormat("en-US", {
 });
 
 const statusClass: Record<Booking["status"], string> = {
-  pending: "border-[#f2e1bb] bg-[#fbf4e5] text-[#906c2e]",
-  confirmed: "border-[#d7e5d7] bg-[#edf4ec] text-[#4e7455]",
-  completed: "border-[#e1e5e9] bg-[#f1f3f5] text-[#687482]",
-  cancelled: "border-[#f0d8d2] bg-[#fbefec] text-[#9b5042]",
+  pending: "border-[#e3dbce] bg-[#f1ece3] text-[#3f4a3c]",
+  confirmed: "border-[#e3dbce] bg-[#eeeee9] text-[#3f4a3c]",
+  completed: "border-[#e3dbce] bg-[#eeeee9] text-[#6b6b6b]",
+  cancelled: "border-[#f0d8d2] bg-[#f1ece3] text-[#9b5042]",
 };
 
 const statusDotClass: Record<Booking["status"], string> = {
-  pending: "bg-[#c9974a]",
-  confirmed: "bg-[#5c8b76]",
-  completed: "bg-[#7c8b99]",
+  pending: "bg-[#b89b5e]",
+  confirmed: "bg-[#3f4a3c]",
+  completed: "bg-[#3f4a3c]",
   cancelled: "bg-[#b5573a]",
 };
 
@@ -239,111 +239,111 @@ export default function AdminCalendarPage() {
 
   if (isPending || isError) {
     return (
-      <section className="admin-page mx-auto w-full max-w-[1440px] space-y-5 pb-10 text-[#29382f]">
+      <section className="admin-page mx-auto w-full max-w-[1440px] space-y-5 pb-10 text-[#1c1c1c]">
         <h1 className="text-[28px] font-semibold tracking-tight">Booking calendar</h1>
-        {isPending ? <LoadingSkeleton label="Loading booking calendar" variant="chart" /> : <div role="alert" className="rounded-lg border border-[#e9e7df] bg-white p-10 text-center text-sm text-[#758077]">
+        {isPending ? <LoadingSkeleton label="Loading booking calendar" variant="chart" /> : <div role="alert" className="rounded-lg border border-[#e3dbce] bg-white p-10 text-center text-sm text-[#6b6b6b]">
           <p>Unable to load live bookings. Please try again.</p>
-          {isError && <button type="button" disabled={isFetching} onClick={() => void refetch()} className="mt-4 rounded-md border border-[#e9e7df] px-4 py-2 font-semibold text-[#526b59] disabled:opacity-50">{isFetching ? "Retrying..." : "Retry"}</button>}
+          {isError && <button type="button" disabled={isFetching} onClick={() => void refetch()} className="mt-4 rounded-md border border-[#e3dbce] px-4 py-2 font-semibold text-[#6b6b6b] disabled:opacity-50">{isFetching ? "Retrying..." : "Retry"}</button>}
         </div>}
       </section>
     );
   }
 
   return (
-    <section className="admin-page mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#29382f] sm:space-y-7">
+    <section className="admin-page mx-auto w-full max-w-[1440px] space-y-6 pb-10 text-[#1c1c1c] sm:space-y-7">
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="mb-1.5 text-xs font-medium text-[#78847a]">
-            Admin <span className="mx-1.5 text-[#b8bdb5]">/</span> Operations
+          <p className="mb-1.5 text-xs font-medium text-[#6b6b6b]">
+            Admin <span className="mx-1.5 text-[#6b6b6b]">/</span> Operations
           </p>
           <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.04em] sm:text-[32px]">
             Booking calendar
           </h1>
-          <p className="mt-1.5 max-w-xl text-sm leading-5 text-[#758077]">
+          <p className="mt-1.5 max-w-xl text-sm leading-5 text-[#6b6b6b]">
             See occupancy at a glance and review stays by date.
           </p>
         </div>
 
-        <div className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#e9e7df] bg-white p-1.5 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:w-auto sm:justify-start">
+        <div className="flex w-full items-center justify-between gap-2 rounded-lg border border-[#e3dbce] bg-white p-1.5 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:w-auto sm:justify-start">
           <button
             type="button"
             aria-label="Previous month"
             onClick={() => changeMonth(-1)}
-            className="grid size-9 shrink-0 place-items-center rounded-md text-[#647268] transition hover:bg-[#f3f5f1] hover:text-[#344239] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d]"
+            className="grid size-9 shrink-0 place-items-center rounded-md text-[#6b6b6b] transition hover:bg-[#eeeee9] hover:text-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c]"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </button>
-          <p className="min-w-36 text-center text-sm font-semibold text-[#344239] sm:min-w-40">
+          <p className="min-w-36 text-center text-sm font-semibold text-[#1c1c1c] sm:min-w-40">
             {monthFormatter.format(visibleMonth)}
           </p>
           <button
             type="button"
             aria-label="Next month"
             onClick={() => changeMonth(1)}
-            className="grid size-9 shrink-0 place-items-center rounded-md text-[#647268] transition hover:bg-[#f3f5f1] hover:text-[#344239] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d]"
+            className="grid size-9 shrink-0 place-items-center rounded-md text-[#6b6b6b] transition hover:bg-[#eeeee9] hover:text-[#1c1c1c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c]"
           >
             <ChevronRight className="size-4" aria-hidden="true" />
           </button>
-          <span className="mx-0.5 h-6 w-px bg-[#ecece6]" aria-hidden="true" />
+          <span className="mx-0.5 h-6 w-px bg-[#f1ece3]" aria-hidden="true" />
           <button
             type="button"
             onClick={showToday}
-            className="h-9 shrink-0 rounded-md px-3 text-xs font-semibold text-[#526b59] transition hover:bg-[#f3f5f1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d]"
+            className="h-9 shrink-0 rounded-md px-3 text-xs font-semibold text-[#6b6b6b] transition hover:bg-[#eeeee9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c]"
           >
             Today · {timeFormatter.format(now)}
           </button>
         </div>
       </header>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#758077]">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b6b6b]">
         <p role="status">{isFetching ? "Refreshing bookings..." : "Live bookings · refreshes every 30 seconds"}</p>
-        <button type="button" disabled={isFetching} onClick={() => void refetch()} className="rounded-md border border-[#e9e7df] bg-white px-3 py-2 font-semibold text-[#526b59] transition hover:bg-[#f3f5f1] disabled:opacity-50">Refresh bookings</button>
+        <button type="button" disabled={isFetching} onClick={() => void refetch()} className="rounded-md border border-[#e3dbce] bg-white px-3 py-2 font-semibold text-[#6b6b6b] transition hover:bg-[#eeeee9] disabled:opacity-50">Refresh bookings</button>
       </div>
 
       <section aria-label="Monthly booking summary" className="grid gap-3 sm:grid-cols-3">
-        <article className="flex items-center gap-3.5 rounded-lg border border-[#e9e7df] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#f1f3ee] text-[#64725e]">
+        <article className="flex items-center gap-3.5 rounded-lg border border-[#e3dbce] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#eeeee9] text-[#6b6b6b]">
             <CalendarCheck className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-medium text-[#7b857c]">Occupied nights</p>
-            <p className="mt-0.5 text-xl font-semibold tracking-[-0.03em] text-[#344239]">{activeMonthBookedNights}</p>
+            <p className="text-xs font-medium text-[#6b6b6b]">Occupied nights</p>
+            <p className="mt-0.5 text-xl font-semibold tracking-[-0.03em] text-[#1c1c1c]">{activeMonthBookedNights}</p>
           </div>
         </article>
-        <article className="flex items-center gap-3.5 rounded-lg border border-[#e9e7df] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#edf2eb] text-[#52705a]">
+        <article className="flex items-center gap-3.5 rounded-lg border border-[#e3dbce] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#eeeee9] text-[#6b6b6b]">
             <Users className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-medium text-[#7b857c]">Confirmed stays</p>
-            <p className="mt-0.5 text-xl font-semibold tracking-[-0.03em] text-[#344239]">{confirmedBookings}</p>
+            <p className="text-xs font-medium text-[#6b6b6b]">Confirmed stays</p>
+            <p className="mt-0.5 text-xl font-semibold tracking-[-0.03em] text-[#1c1c1c]">{confirmedBookings}</p>
           </div>
         </article>
-        <article className="flex items-center gap-3.5 rounded-lg border border-[#e9e7df] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">
-          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#fbf4e5] text-[#b0802a]">
+        <article className="flex items-center gap-3.5 rounded-lg border border-[#e3dbce] bg-white p-4 shadow-[0_1px_2px_rgba(34,48,37,0.03)] sm:p-5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#f1ece3] text-[#3f4a3c]">
             <Clock3 className="size-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-medium text-[#7b857c]">Pending requests</p>
-            <p className="mt-0.5 text-xl font-semibold tracking-[-0.03em] text-[#344239]">{pendingBookings}</p>
+            <p className="text-xs font-medium text-[#6b6b6b]">Pending requests</p>
+            <p className="mt-0.5 text-xl font-semibold tracking-[-0.03em] text-[#1c1c1c]">{pendingBookings}</p>
           </div>
         </article>
       </section>
 
       <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <section aria-label="Booking calendar" className="min-w-0 overflow-hidden rounded-lg border border-[#e9e7df] bg-white shadow-[0_1px_2px_rgba(34,48,37,0.03)]">
-          <div className="flex flex-col gap-4 border-b border-[#eff0eb] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <section aria-label="Booking calendar" className="min-w-0 overflow-hidden rounded-lg border border-[#e3dbce] bg-white shadow-[0_1px_2px_rgba(34,48,37,0.03)]">
+          <div className="flex flex-col gap-4 border-b border-[#e3dbce] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <div>
-              <h2 className="text-base font-semibold tracking-[-0.02em] text-[#344239]">
+              <h2 className="text-base font-semibold tracking-[-0.02em] text-[#1c1c1c]">
                 {monthFormatter.format(visibleMonth)}
               </h2>
-              <p className="mt-1 text-xs text-[#879087]">
+              <p className="mt-1 text-xs text-[#6b6b6b]">
                 Select a date to view the stays in progress.
               </p>
             </div>
             <div className="flex flex-wrap gap-x-3 gap-y-2" aria-label="Booking status legend">
               {calendarFilters.slice(1).map((item) => (
-                <span key={item.value} className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#778178]">
+                <span key={item.value} className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#6b6b6b]">
                   <span className={`size-2 rounded-full ${statusDotClass[item.value as Booking["status"]]}`} aria-hidden="true" />
                   {item.label}
                 </span>
@@ -354,7 +354,7 @@ export default function AdminCalendarPage() {
           <div
             role="tablist"
             aria-label="Filter calendar by status"
-            className="flex gap-1.5 overflow-x-auto border-b border-[#eff0eb] px-3 py-2.5 sm:px-5"
+            className="flex gap-1.5 overflow-x-auto border-b border-[#e3dbce] px-3 py-2.5 sm:px-5"
           >
             {calendarFilters.map((item) => {
               const active = filter === item.value;
@@ -370,14 +370,14 @@ export default function AdminCalendarPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setFilter(item.value)}
-                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#52725d] sm:px-3 sm:text-xs ${
+                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f4a3c] sm:px-3 sm:text-xs ${
                     active
-                      ? "bg-[#edf2eb] text-[#3f6048]"
-                      : "text-[#778178] hover:bg-[#f7f8f5] hover:text-[#45564a]"
+                      ? "bg-[#eeeee9] text-[#3f4a3c]"
+                      : "text-[#6b6b6b] hover:bg-[#faf8f5] hover:text-[#6b6b6b]"
                   }`}
                 >
                   {item.label}
-                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${active ? "bg-white/80 text-[#526b59]" : "bg-[#f2f4f0] text-[#879087]"}`}>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${active ? "bg-white/80 text-[#6b6b6b]" : "bg-[#eeeee9] text-[#6b6b6b]"}`}>
                     {count}
                   </span>
                 </button>
@@ -385,11 +385,11 @@ export default function AdminCalendarPage() {
             })}
           </div>
 
-          <div className="grid grid-cols-7 border-b border-[#eff0eb] bg-[#fbfbf9]">
+          <div className="grid grid-cols-7 border-b border-[#e3dbce] bg-[#faf8f5]">
             {monthDays.slice(0, 7).map((date) => (
               <div
                 key={dayFormatter.format(date)}
-                className="py-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-[#879087] sm:py-3 sm:text-[11px]"
+                className="py-2.5 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6b6b6b] sm:py-3 sm:text-[11px]"
               >
                 <span className="sm:hidden">{dayFormatter.format(date).slice(0, 1)}</span>
                 <span className="hidden sm:inline">{dayFormatter.format(date)}</span>
@@ -415,30 +415,30 @@ export default function AdminCalendarPage() {
                     setSelectedDate(date);
                     if (!inMonth) setVisibleMonth(startOfMonth(date));
                   }}
-                  className={`group relative min-h-[76px] border-b border-r border-[#eff0eb] p-1.5 text-left transition last:border-r-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#52725d] sm:min-h-[108px] sm:p-2 ${
+                  className={`group relative min-h-[76px] border-b border-r border-[#e3dbce] p-1.5 text-left transition last:border-r-0 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[#3f4a3c] sm:min-h-[108px] sm:p-2 ${
                     isSelected
-                      ? "bg-[#f4f7f1]"
+                      ? "bg-[#eeeee9]"
                       : inMonth
-                        ? "bg-white hover:bg-[#fafbf8]"
-                        : "bg-[#fbfbf9] text-[#b6bcb5] hover:bg-[#f6f7f4]"
+                        ? "bg-white hover:bg-[#faf8f5]"
+                        : "bg-[#faf8f5] text-[#6b6b6b] hover:bg-[#faf8f5]"
                   } ${index % 7 === 6 ? "border-r-0" : ""}`}
                 >
                   <div className="mb-1 flex items-center justify-between">
                     <span
                       className={`grid size-6 place-items-center rounded-full text-[11px] font-semibold tabular-nums sm:size-7 sm:text-xs ${
                         isCurrentToday
-                          ? "bg-[#385b43] text-white"
+                          ? "bg-[#3f4a3c] text-white"
                           : isSelected
-                            ? "bg-[#e6ede3] text-[#3f6048]"
+                            ? "bg-[#eeeee9] text-[#3f4a3c]"
                             : inMonth
-                              ? "text-[#45534a]"
-                              : "text-[#b6bcb5]"
+                              ? "text-[#6b6b6b]"
+                              : "text-[#6b6b6b]"
                       }`}
                     >
                       {date.getDate()}
                     </span>
                     {bookings.length > 0 && (
-                      <span className="hidden text-[10px] font-medium tabular-nums text-[#92998f] sm:inline">
+                      <span className="hidden text-[10px] font-medium tabular-nums text-[#6b6b6b] sm:inline">
                         {bookings.length}
                       </span>
                     )}
@@ -455,7 +455,7 @@ export default function AdminCalendarPage() {
                       </span>
                     ))}
                     {bookings.length > 2 && (
-                      <span className="px-1 text-[10px] font-semibold text-[#879087]">
+                      <span className="px-1 text-[10px] font-semibold text-[#6b6b6b]">
                         +{bookings.length - 2} more
                       </span>
                     )}
@@ -469,7 +469,7 @@ export default function AdminCalendarPage() {
                         />
                       ))}
                       {bookings.length > 4 && (
-                        <span className="text-[8px] font-semibold leading-[6px] text-[#879087]">
+                        <span className="text-[8px] font-semibold leading-[6px] text-[#6b6b6b]">
                           +{bookings.length - 4}
                         </span>
                       )}
@@ -479,23 +479,23 @@ export default function AdminCalendarPage() {
               );
             })}
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eff0eb] px-4 py-3 text-[11px] text-[#879087] sm:px-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e3dbce] px-4 py-3 text-[11px] text-[#6b6b6b] sm:px-5">
             <span>{monthBookings.length} bookings overlap this month</span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-2 rounded-full bg-[#385b43]" aria-hidden="true" />
+              <span className="size-2 rounded-full bg-[#3f4a3c]" aria-hidden="true" />
               Today
             </span>
           </div>
         </section>
 
         <aside className="grid min-w-0 gap-5 xl:sticky xl:top-5">
-          <section aria-label="Selected day stays" className="overflow-hidden rounded-lg border border-[#e9e7df] bg-white shadow-[0_1px_2px_rgba(34,48,37,0.03)]">
-            <div className="border-b border-[#eff0eb] p-4 sm:p-5">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#879087]">Selected day</p>
-              <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.02em] text-[#344239]">
+          <section aria-label="Selected day stays" className="overflow-hidden rounded-lg border border-[#e3dbce] bg-white shadow-[0_1px_2px_rgba(34,48,37,0.03)]">
+            <div className="border-b border-[#e3dbce] p-4 sm:p-5">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6b6b6b]">Selected day</p>
+              <h2 className="mt-1.5 text-lg font-semibold tracking-[-0.02em] text-[#1c1c1c]">
                 {longDateFormatter.format(selectedDate)}
               </h2>
-              <p className="mt-1 text-xs text-[#879087]">
+              <p className="mt-1 text-xs text-[#6b6b6b]">
                 {selectedDateBookings.length} occupied {selectedDateBookings.length === 1 ? "stay" : "stays"}
               </p>
             </div>
@@ -504,12 +504,12 @@ export default function AdminCalendarPage() {
                 selectedDateBookings.map((booking) => (
                   <article
                     key={`selected-${booking.id}`}
-                    className="rounded-lg border border-[#ecece6] bg-[#fcfcfa] p-3.5"
+                    className="rounded-lg border border-[#e3dbce] bg-[#faf8f5] p-3.5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm font-semibold text-[#344239]">{booking.property_name}</h3>
-                        <p className="mt-1 flex items-center gap-1.5 truncate text-xs text-[#879087]">
+                        <h3 className="truncate text-sm font-semibold text-[#1c1c1c]">{booking.property_name}</h3>
+                        <p className="mt-1 flex items-center gap-1.5 truncate text-xs text-[#6b6b6b]">
                           <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
                           {booking.property_location}
                         </p>
@@ -518,20 +518,20 @@ export default function AdminCalendarPage() {
                         {STATUS_META[booking.status].label}
                       </span>
                     </div>
-                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#eff0eb] pt-3 text-xs">
-                      <span className="truncate font-medium text-[#526056]">{booking.full_name}</span>
-                      <span className="shrink-0 text-[#879087]">{formatGuestCount(booking)}</span>
+                    <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#e3dbce] pt-3 text-xs">
+                      <span className="truncate font-medium text-[#6b6b6b]">{booking.full_name}</span>
+                      <span className="shrink-0 text-[#6b6b6b]">{formatGuestCount(booking)}</span>
                     </div>
-                    <p className="mt-1 font-mono text-[10px] text-[#92998f]">{booking.booking_reference}</p>
+                    <p className="mt-1 font-mono text-[10px] text-[#6b6b6b]">{booking.booking_reference}</p>
                   </article>
                 ))
               ) : (
                 <div className="flex flex-col items-center px-4 py-6 text-center">
-                  <span className="grid size-10 place-items-center rounded-full bg-[#f1f3ee] text-[#718071]">
+                  <span className="grid size-10 place-items-center rounded-full bg-[#eeeee9] text-[#6b6b6b]">
                     <CalendarDays className="size-4" aria-hidden="true" />
                   </span>
-                  <p className="mt-2 text-xs font-semibold text-[#526056]">No occupied stays</p>
-                  <p className="mt-1 text-[11px] leading-4 text-[#92998f]">Select another date to inspect its bookings.</p>
+                  <p className="mt-2 text-xs font-semibold text-[#6b6b6b]">No occupied stays</p>
+                  <p className="mt-1 text-[11px] leading-4 text-[#6b6b6b]">Select another date to inspect its bookings.</p>
                 </div>
               )}
             </div>

@@ -8,6 +8,7 @@ import type { Contact } from "@/types/property.types";
 export function useCreatePropertyContact() {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { adminSuccessMessage: "Property contact added successfully" },
     mutationFn: ({ slug, payload }: { slug: string; payload: Omit<Contact, "id"> }) => propertyApi.createContact(slug, payload),
     retry: false,
     onSuccess: () => {

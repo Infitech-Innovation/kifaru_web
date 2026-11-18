@@ -44,6 +44,7 @@ export const useCreateGallery = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { adminSuccessMessage: "Gallery image added successfully" },
     mutationFn: (data: GalleryFormData) => galleryApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: galleryKeys.lists() });
@@ -56,6 +57,7 @@ export const useUpdateGallery = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { adminSuccessMessage: "Gallery image updated successfully" },
     mutationFn: ({
       id,
       data,
@@ -78,6 +80,7 @@ export const useDeleteGallery = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { adminSuccessMessage: "Gallery image deleted successfully" },
     mutationFn: galleryApi.delete,
     onSuccess: (_, deletedId) => {
       queryClient.removeQueries({

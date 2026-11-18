@@ -138,6 +138,7 @@ export const useReviews = () => {
   // 3. Create a review
   const useCreateReview = () =>
     useMutation({
+      meta: { adminSuccessMessage: "Review created successfully" },
       mutationFn: reviewApi.create,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: REVIEWS_QUERY });
@@ -147,6 +148,7 @@ export const useReviews = () => {
   // 4. Create a review
   const useUpdateReview = () =>
     useMutation({
+      meta: { adminSuccessMessage: "Review updated successfully" },
       mutationFn: ({
         id,
         payload,
@@ -166,6 +168,7 @@ export const useReviews = () => {
   // 5. Delete a review
   const useDeleteReview = () =>
     useMutation({
+      meta: { adminSuccessMessage: "Review deleted successfully" },
       mutationFn: reviewApi.delete,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: REVIEWS_QUERY });

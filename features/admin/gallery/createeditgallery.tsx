@@ -51,8 +51,8 @@ function Toggle({
     return (
         <div className="flex items-center justify-between gap-4 py-3">
             <div>
-                <p className="text-sm font-medium text-[#172338]">{label}</p>
-                <p className="text-[0.8rem] leading-5 text-[#172338]/55">{description}</p>
+                <p className="text-sm font-medium text-[#1c1c1c]">{label}</p>
+                <p className="text-[0.8rem] leading-5 text-[#1c1c1c]/55">{description}</p>
             </div>
             <button
                 type="button"
@@ -62,8 +62,8 @@ function Toggle({
                 onClick={() => onChange(!checked)}
                 className={cn(
                     "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ease-out",
-                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A9793E]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffdf4]",
-                    checked ? "bg-[#A9793E]" : "bg-[#172338]/15",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b89b5e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffdf4]",
+                    checked ? "bg-[#3f4a3c]" : "bg-[#3f4a3c]/15",
                 )}
             >
                 <span
@@ -78,7 +78,7 @@ function Toggle({
 }
 
 const inputClass =
-    "flex h-11 w-full rounded-xl border-0 bg-[#172338]/[0.045] px-3.5 text-sm text-[#172338] outline-none transition-colors placeholder:text-[#172338]/35 focus-visible:bg-[#A9793E]/[0.08] focus-visible:ring-2 focus-visible:ring-[#A9793E]/40";
+    "flex h-11 w-full rounded-xl border-0 bg-[#3f4a3c]/[0.045] px-3.5 text-sm text-[#1c1c1c] outline-none transition-colors placeholder:text-[#1c1c1c]/35 focus-visible:bg-[#3f4a3c]/[0.08] focus-visible:ring-2 focus-visible:ring-[#b89b5e]/40";
 
 export function GalleryForm({
     open,
@@ -156,7 +156,7 @@ export function GalleryForm({
 
     const content = (
 
-        <div className="mx-auto grid w-full max-w-4xl overflow-hidden rounded-[28px] border border-[#172338]/10 bg-[#fffdf4] shadow-[0_18px_60px_rgba(24,36,58,0.08)] md:grid-cols-2">
+        <div className="mx-auto grid w-full max-w-4xl overflow-hidden rounded-[28px] border border-[#3f4a3c]/10 bg-[#faf8f5] shadow-[0_18px_60px_rgba(24,36,58,0.08)] md:grid-cols-2">
             
             {/* Photo — flush, edge to edge */}
             <div
@@ -171,7 +171,7 @@ export function GalleryForm({
                 tabIndex={0}
                 className={cn(
                     "group relative min-h-[280px] cursor-pointer overflow-hidden transition-colors duration-150 md:min-h-full",
-                    isDragging ? "bg-[#A9793E]/[0.08]" : "bg-[#172338]/[0.04] hover:bg-[#172338]/[0.06]",
+                    isDragging ? "bg-[#3f4a3c]/[0.08]" : "bg-[#3f4a3c]/[0.04] hover:bg-[#3f4a3c]/[0.06]",
                 )}
             >
                 {preview ? (
@@ -181,7 +181,7 @@ export function GalleryForm({
                         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
 
                         {isFeatured && (
-                            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#A9793E] px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-white shadow-sm">
+                            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#3f4a3c] px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.15em] text-white shadow-sm">
                                 <Star className="h-3 w-3 fill-current" />
                                 Featured
                             </span>
@@ -192,7 +192,7 @@ export function GalleryForm({
                         </span>
 
                         {editImage && (
-                            <span className="absolute bottom-3 right-3 rounded-full border border-white/50 bg-white/70 px-3 py-1.5 text-[0.72rem] font-medium text-[#172338]/75 shadow-sm backdrop-blur-sm transition group-hover:bg-white/90">
+                            <span className="absolute bottom-3 right-3 rounded-full border border-white/50 bg-white/70 px-3 py-1.5 text-[0.72rem] font-medium text-[#1c1c1c]/75 shadow-sm backdrop-blur-sm transition group-hover:bg-white/90">
                                 Change image
                             </span>
                         )}
@@ -201,7 +201,7 @@ export function GalleryForm({
                             type="button"
                             size="icon"
                             variant="secondary"
-                            className="absolute right-3 top-3 rounded-full bg-white/95 text-[#172338] hover:bg-white"
+                            className="absolute right-3 top-3 rounded-full bg-white/95 text-[#1c1c1c] hover:bg-white"
                             onClick={(event) => {
                                 event.stopPropagation();
                                 setPreviewOverride({ initial: initialFormData, url: null });
@@ -214,14 +214,14 @@ export function GalleryForm({
                     </div>
                 ) : (
                     <div className="flex h-full min-h-[280px] flex-col items-center justify-center gap-3 px-8 text-center">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#172338]/[0.06] text-[#172338]/70">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#3f4a3c]/[0.06] text-[#1c1c1c]/70">
                             <ImagePlus className="h-5 w-5" />
                         </span>
                         <div>
-                            <p className="text-sm font-medium text-[#172338]">
+                            <p className="text-sm font-medium text-[#1c1c1c]">
                                 Drop an image here, or click to browse
                             </p>
-                            <p className="mt-1 text-[0.8rem] text-[#172338]/45">
+                            <p className="mt-1 text-[0.8rem] text-[#1c1c1c]/45">
                                 JPG or PNG, landscape orientation works best
                             </p>
                         </div>
@@ -240,10 +240,10 @@ export function GalleryForm({
             {/* Details */}
             <form onSubmit={handleSubmit(onSubmitForm)} className="flex flex-col px-7 py-8 sm:px-8">
                 <div>
-                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.35em] text-[#A9793E]">
+                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.35em] text-[#3f4a3c]">
                         Gallery · #{currentOrder}
                     </p>
-                    <h2 className="mt-2 font-serif text-[clamp(1.5rem,2vw,2rem)] text-[#172338]">
+                    <h2 className="mt-2 font-serif text-[clamp(1.5rem,2vw,2rem)] text-[#1c1c1c]">
                         {editImage ? "Edit gallery image" : "Add a new gallery image"}
                     </h2>
                 </div>
@@ -256,7 +256,7 @@ export function GalleryForm({
 
                 <div className="mt-6 space-y-5">
                     <div className="space-y-2">
-                        <label htmlFor="gallery-title" className="text-sm font-medium text-[#172338]">
+                        <label htmlFor="gallery-title" className="text-sm font-medium text-[#1c1c1c]">
                             Title
                         </label>
                         <input
@@ -268,7 +268,7 @@ export function GalleryForm({
                     </div>
 
                     <div className="space-y-2">
-                        <label htmlFor="gallery-category" className="text-sm font-medium text-[#172338]">
+                        <label htmlFor="gallery-category" className="text-sm font-medium text-[#1c1c1c]">
                             Category
                         </label>
                         <div className="relative">
@@ -283,11 +283,11 @@ export function GalleryForm({
                                     </option>
                                 ))}
                             </select>
-                            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#172338]/40" />
+                            <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1c1c1c]/40" />
                         </div>
                     </div>
 
-                    <div className="divide-y divide-[#172338]/10 rounded-xl bg-[#172338]/[0.03] px-4">
+                    <div className="divide-y divide-[#172338]/10 rounded-xl bg-[#3f4a3c]/[0.03] px-4">
                         <Toggle
                             label="Featured"
                             description="Highlight this image in the gallery."
@@ -308,7 +308,7 @@ export function GalleryForm({
                         type="submit"
                         disabled={isSubmitting}
                         size="lg"
-                        className="h-12 flex-1 bg-[#172338] text-base text-white hover:bg-[#172338]/90"
+                        className="h-12 flex-1 bg-[#b89b5e] text-base text-[#1c1c1c] hover:bg-[#a88b52]"
                     >
                         {isSubmitting ? "Saving..." : editImage ? "Save changes" : "Add image"}
                     </Button>
@@ -318,7 +318,7 @@ export function GalleryForm({
                             type="button"
                             onClick={onClose}
                             disabled={isSubmitting}
-                            className="h-12 border-[#172338]/20 bg-transparent text-[#172338] hover:bg-[#172338]/5"
+                            className="h-12 border-[#3f4a3c]/20 bg-transparent text-[#1c1c1c] hover:bg-[#3f4a3c]/5"
                         >
                             Cancel
                         </Button>
@@ -336,8 +336,8 @@ export function GalleryForm({
                         variant="ghost"
                         className={cn(
                             "h-auto gap-2 p-0",
-                            "font-serif text-[1.05rem] font-normal text-[#172338]/70",
-                            "hover:bg-transparent hover:text-[#172338]",
+                            "font-serif text-[1.05rem] font-normal text-[#1c1c1c]/70",
+                            "hover:bg-transparent hover:text-[#1c1c1c]",
                         )}
                     >
                         <Link href="/admin/gallery" className="flex items-center gap-2 pb-6">

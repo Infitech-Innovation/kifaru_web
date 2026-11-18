@@ -50,14 +50,14 @@ export function PropertyGalleryImagePicker({
           className={
             compact
               ? "flex min-w-0 items-center gap-2"
-              : "flex items-center gap-3 rounded-md border border-slate-200 bg-white p-2"
+              : "flex items-center gap-3 rounded-md border border-[#e3dbce] bg-white p-2"
           }
         >
           <div
             className={
               compact
-                ? "relative h-12 w-16 shrink-0 overflow-hidden rounded-md bg-slate-100"
-                : "relative h-16 w-20 shrink-0 overflow-hidden rounded-md bg-slate-100"
+                ? "relative h-12 w-16 shrink-0 overflow-hidden rounded-md bg-[#eeeee9]"
+                : "relative h-16 w-20 shrink-0 overflow-hidden rounded-md bg-[#eeeee9]"
             }
           >
             <Image
@@ -70,7 +70,7 @@ export function PropertyGalleryImagePicker({
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-slate-700">
+            <p className="truncate text-xs font-medium text-[#6b6b6b]">
               {image instanceof File ? image.name : "Selected image"}
             </p>
             <Button
@@ -94,7 +94,7 @@ export function PropertyGalleryImagePicker({
         className={
           previewUrl
             ? "sr-only"
-            : "h-auto min-h-11 cursor-pointer rounded-md border-dashed border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-slate-100 file:px-3 file:py-1.5 file:text-xs file:font-semibold"
+            : "h-auto min-h-11 cursor-pointer rounded-md border-dashed border-[#e3dbce] bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:bg-[#eeeee9] file:px-3 file:py-1.5 file:text-xs file:font-semibold"
         }
         onChange={(event) => {
           const file = event.currentTarget.files?.[0] ?? null;

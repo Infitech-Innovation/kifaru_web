@@ -29,6 +29,12 @@ export default function QueryProvider({ children }: { children: ReactNode }) {
       onSuccess: (_data, query) => toast.dismiss(`query-error:${query.queryHash}`),
     }),
     mutationCache: new MutationCache({
+      onSuccess: (_data, _variables, _result, mutation) => {
+        const message = mutation.meta?.adminSuccessMessage;
+        if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin") && typeof message === "string") {
+          toast.success(message);
+        }
+      },
       onError: (error, _variables, _result, mutation) => {
         if (isCancel(error)) return;
         toast.error("Unable to complete request", {

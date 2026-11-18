@@ -8,6 +8,7 @@ import type { PricingOption } from "@/types/property.types";
 export function useCreatePropertyPricing() {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { adminSuccessMessage: "Property pricing added successfully" },
     mutationFn: ({ slug, payload }: { slug: string; payload: Omit<PricingOption, "id"> }) => propertyApi.createPricing(slug, payload),
     retry: false,
     onSuccess: () => {

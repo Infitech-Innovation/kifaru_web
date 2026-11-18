@@ -68,7 +68,7 @@ export default function PropertyFeatureDialog({ propertySlug, propertyName, onCl
           <DialogDescription className="text-xs text-[var(--kifaru-body)]">Highlight a facility, service, or experience at {propertyName}.</DialogDescription>
         </DialogHeader>
         <form onSubmit={save} className="space-y-4" aria-busy={create.isPending} onChange={() => { if (added) setAdded(false); if (create.isError) create.reset(); }}>
-          {added && <div role="status" className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800"><CheckCircle2 size={16} className="shrink-0" aria-hidden="true" /><p>Feature added. You can add another feature or close this window.</p></div>}
+          {added && <div role="status" className="flex items-start gap-2 rounded-lg bg-[#faf8f5] p-3 text-xs text-[#1c1c1c]"><CheckCircle2 size={16} className="shrink-0" aria-hidden="true" /><p>Feature added. You can add another feature or close this window.</p></div>}
           <fieldset disabled={create.isPending} className="grid gap-3 sm:grid-cols-2">
             <legend className="sr-only">Feature details</legend>
             <label className="text-xs font-medium">Feature type

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAdminUsers } from "@/services/auth.endpoint";
+import { getNonAdminUserCount } from "@/services/auth.endpoint";
 import { reportsApi } from "@/services/reports.endpoints";
 
 export function useDashboardOverviewData() {
@@ -29,10 +29,7 @@ export function useDashboardOverviewData() {
   });
   const guests = useQuery({
     queryKey: ["admin", "guests", "count"],
-    queryFn: async ({ signal }) => {
-      const response = await getAdminUsers({ role: "guest" }, signal);
-      return response.count ?? response.results?.length ?? 0;
-    },
+    queryFn: ({ signal }) => getNonAdminUserCount(signal),
     staleTime: 60_000,
     retry: 1,
   });

@@ -70,7 +70,7 @@ export default function PropertyContactDialog({ propertySlug, propertyName, onCl
           <DialogDescription className="text-xs text-[var(--kifaru-body)]">Add someone responsible for {propertyName}.</DialogDescription>
         </DialogHeader>
         <form onSubmit={save} className="space-y-4" aria-busy={create.isPending} onChange={() => { if (added) setAdded(false); if (create.isError) create.reset(); }}>
-          {added && <div role="status" className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800"><CheckCircle2 size={16} className="shrink-0" aria-hidden="true" /><p>Contact added. You can add another contact or close this window.</p></div>}
+          {added && <div role="status" className="flex items-start gap-2 rounded-lg bg-[#faf8f5] p-3 text-xs text-[#1c1c1c]"><CheckCircle2 size={16} className="shrink-0" aria-hidden="true" /><p>Contact added. You can add another contact or close this window.</p></div>}
           <fieldset disabled={create.isPending} className="grid gap-3 sm:grid-cols-2">
             <legend className="sr-only">Contact details</legend>
             {fields.map(({ name, label, type, placeholder, autoComplete, required }) => <label key={name} className={`min-w-0 text-xs font-medium ${name === "email" ? "sm:col-span-2" : ""}`}>

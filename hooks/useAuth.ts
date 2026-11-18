@@ -41,6 +41,7 @@ export const useGetProfile = () => {
 //forget password
 export const useForgetPassword = () => {
   return useMutation<MessageResponse, AxiosError, ForgetPassInput>({
+    meta: { adminSuccessMessage: "Password reset link requested" },
     mutationFn: forgetPassword,
   });
 };
@@ -57,6 +58,7 @@ export function useUpdateProfile() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { adminSuccessMessage: "Profile updated successfully" },
     mutationFn: updateProfile,
     onSuccess: (updatedUser) => {
       queryClient.setQueryData(USERPROFILE_QUERY_KEY, updatedUser);
@@ -79,6 +81,7 @@ export function useAdminUsers(params?: FetchUsersParams) {
 //admin delete user
 export function useDeleteUser() {
   return useMutation({
+    meta: { adminSuccessMessage: "Guest removed successfully" },
     mutationFn: deleteUser,
   });
 }

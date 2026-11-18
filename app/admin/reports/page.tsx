@@ -45,9 +45,9 @@ const compactCurrencyFormatter = new Intl.NumberFormat("en-KE", {
 const numberFormatter = new Intl.NumberFormat("en-KE");
 
 const statusColors: Record<string, string> = {
-  confirmed: "#5e7d63",
-  completed: "#78928b",
-  pending: "#c5a35f",
+  confirmed: "#3f4a3c",
+  completed: "#83917e",
+  pending: "#b89b5e",
   cancelled: "#ba7468",
   failed: "#ba7468",
 };
@@ -88,16 +88,16 @@ function ErrorPanel({
   return (
     <div
       role="alert"
-      className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-[#d9dfd7] bg-[#fafbf8] px-5 py-8 text-center"
+      className="flex min-h-44 flex-col items-center justify-center rounded-xl border border-dashed border-[#e3dbce] bg-[#faf8f5] px-5 py-8 text-center"
     >
-      <p className="text-sm font-semibold text-[#35443a]">
+      <p className="text-sm font-semibold text-[#1c1c1c]">
         Report data unavailable
       </p>
-      <p className="mt-1 max-w-md text-xs text-[#78847a]">{message}</p>
+      <p className="mt-1 max-w-md text-xs text-[#6b6b6b]">{message}</p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#d9dfd7] bg-white px-3 py-2 text-xs font-semibold text-[#405d47] transition hover:bg-[#f4f7f2]"
+        className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#e3dbce] bg-white px-3 py-2 text-xs font-semibold text-[#3f4a3c] transition hover:bg-[#eeeee9]"
       >
         <RefreshCw className="size-3.5" aria-hidden="true" />
         Retry
@@ -111,7 +111,7 @@ function LoadingPanel({ className }: { className?: string }) {
     <div
       aria-label="Loading report"
       className={cn(
-        "animate-pulse rounded-xl bg-[#f0f2ed]",
+        "animate-pulse rounded-xl bg-[#eeeee9]",
         className,
       )}
     />
@@ -132,11 +132,11 @@ function MetricCard({
   tone: string;
 }) {
   return (
-    <article className="rounded-md border border-[#e7e9e2] bg-white p-5 shadow-[0_8px_24px_rgba(34,48,37,0.035)]">
+    <article className="rounded-md border border-[#e3dbce] bg-white p-5 shadow-[0_8px_24px_rgba(34,48,37,0.035)]">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-medium text-[#78847a]">{label}</p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-[#29382f]">
+          <p className="text-xs font-medium text-[#6b6b6b]">{label}</p>
+          <p className="mt-2 text-2xl font-semibold tracking-tight text-[#1c1c1c]">
             {value}
           </p>
         </div>
@@ -144,7 +144,7 @@ function MetricCard({
           <Icon className="size-5" aria-hidden="true" />
         </span>
       </div>
-      <p className="mt-3 border-t border-[#eff0eb] pt-3 text-xs leading-5 text-[#78847a]">
+      <p className="mt-3 border-t border-[#e3dbce] pt-3 text-xs leading-5 text-[#6b6b6b]">
         {detail}
       </p>
     </article>
@@ -283,7 +283,7 @@ export default function AdminReportsPage() {
         ? `${numberFormatter.format(bookings.data.summary.confirmed_bookings)} confirmed bookings`
         : "From the bookings report",
       icon: Banknote,
-      tone: "bg-[#edf3ed] text-[#45674d]",
+      tone: "bg-[#eeeee9] text-[#3f4a3c]",
     },
     {
       label: "Total bookings",
@@ -296,7 +296,7 @@ export default function AdminReportsPage() {
         ? `${numberFormatter.format(bookings.data.summary.pending_bookings)} pending`
         : "Across all booking statuses",
       icon: CalendarDays,
-      tone: "bg-[#edf2f7] text-[#526e8b]",
+      tone: "bg-[#eeeee9] text-[#3f4a3c]",
     },
     {
       label: "Average occupancy",
@@ -310,7 +310,7 @@ export default function AdminReportsPage() {
         ? `30-day average across ${numberFormatter.format(properties.data.total_properties)} properties`
         : "Across active properties",
       icon: CircleGauge,
-      tone: "bg-[#f7f1e5] text-[#8b7140]",
+      tone: "bg-[#f1ece3] text-[#3f4a3c]",
     },
     {
       label: "Avg. booking value",
@@ -323,21 +323,21 @@ export default function AdminReportsPage() {
         ? `${bookings.data.summary.avg_stay_duration} nights average stay`
         : "From the bookings report",
       icon: House,
-      tone: "bg-[#f1eef7] text-[#746493]",
+      tone: "bg-[#eeeee9] text-[#6b6b6b]",
     },
   ];
 
   return (
-    <section className="admin-page space-y-6 pb-10 text-[#29382f]">
+    <section className="admin-page space-y-6 pb-10 text-[#1c1c1c]">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#78847a]">
-            Insights <span className="mx-1.5 text-[#b8bdb5]">/</span> Reports
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#6b6b6b]">
+            Insights <span className="mx-1.5 text-[#6b6b6b]">/</span> Reports
           </p>
-          <h1 className="m-0 font-serif font-semibold tracking-[-0.035em] text-[#29382f]">
+          <h1 className="m-0 font-serif font-semibold tracking-[-0.035em] text-[#1c1c1c]">
             Reports &amp; analytics
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#78847a]">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6b6b6b]">
             Track booking performance, property occupancy, and payment health in
             one place.
           </p>
@@ -347,7 +347,7 @@ export default function AdminReportsPage() {
             type="button"
             onClick={refreshReports}
             disabled={isRefreshing}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#dfe4dc] bg-white px-3.5 text-sm font-semibold text-[#405d47] transition hover:bg-[#f5f7f3] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#e3dbce] bg-white px-3.5 text-sm font-semibold text-[#3f4a3c] transition hover:bg-[#faf8f5] disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw
               className={cn("size-4", isRefreshing && "animate-spin")}
@@ -359,7 +359,7 @@ export default function AdminReportsPage() {
             type="button"
             onClick={exportReport}
             disabled={!bookings.data || !properties.data || !payments.data}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#385b43] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2f4d39] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#b89b5e] px-4 text-sm font-semibold text-[#1c1c1c] shadow-sm transition hover:bg-[#a88b52] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download className="size-4" aria-hidden="true" />
             Export CSV
@@ -370,7 +370,7 @@ export default function AdminReportsPage() {
       {failedSources > 0 && (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-[#e8d9bd] bg-[#fbf7ee] px-4 py-3 text-sm text-[#725c33]"
+          className="flex items-start gap-3 rounded-xl border border-[#e3dbce] bg-[#f1ece3] px-4 py-3 text-sm text-[#3f4a3c]"
         >
           <TrendingUp className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>
@@ -388,20 +388,20 @@ export default function AdminReportsPage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.9fr)]">
-        <article className="min-w-0 rounded-md border border-[#e7e9e2] bg-white p-5 shadow-[0_8px_24px_rgba(34,48,37,0.035)] sm:p-6">
+        <article className="min-w-0 rounded-md border border-[#e3dbce] bg-white p-5 shadow-[0_8px_24px_rgba(34,48,37,0.035)] sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-medium text-[#849087]">
+              <p className="text-xs font-medium text-[#6b6b6b]">
                 Bookings report
               </p>
-              <h2 className="mt-1 font-semibold text-[#29382f]">
+              <h2 className="mt-1 font-semibold text-[#1c1c1c]">
                 Daily performance
               </h2>
             </div>
             <div
               role="group"
               aria-label="Choose trend metric"
-              className="inline-flex rounded-lg bg-[#f3f5f1] p-1"
+              className="inline-flex rounded-lg bg-[#eeeee9] p-1"
             >
               {(["revenue", "bookings"] as const).map((metric) => (
                 <button
@@ -412,8 +412,8 @@ export default function AdminReportsPage() {
                   className={cn(
                     "rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition",
                     trendMetric === metric
-                      ? "bg-white text-[#385b43] shadow-sm"
-                      : "text-[#78847a] hover:text-[#405d47]",
+                      ? "bg-white text-[#3f4a3c] shadow-sm"
+                      : "text-[#6b6b6b] hover:text-[#3f4a3c]",
                   )}
                 >
                   {metric}
@@ -432,7 +432,7 @@ export default function AdminReportsPage() {
               />
             </div>
           ) : dailyTrend.length === 0 ? (
-            <div className="mt-5 flex h-[280px] items-center justify-center rounded-xl bg-[#fafbf8] px-6 text-center text-sm text-[#78847a]">
+            <div className="mt-5 flex h-[280px] items-center justify-center rounded-xl bg-[#faf8f5] px-6 text-center text-sm text-[#6b6b6b]">
               No daily trend data is available yet.
             </div>
           ) : (
@@ -454,22 +454,22 @@ export default function AdminReportsPage() {
                       x2="0"
                       y2="1"
                     >
-                      <stop offset="0%" stopColor="#64856a" stopOpacity={0.2} />
+                      <stop offset="0%" stopColor="#3f4a3c" stopOpacity={0.2} />
                       <stop
                         offset="95%"
-                        stopColor="#64856a"
+                        stopColor="#3f4a3c"
                         stopOpacity={0.015}
                       />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
-                    stroke="#eff1eb"
+                    stroke="#e3dbce"
                     strokeDasharray="3 5"
                     vertical={false}
                   />
                   <XAxis
                     dataKey="date"
-                    tick={{ fill: "#858d83", fontSize: 11 }}
+                    tick={{ fill: "#6b6b6b", fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                     tickMargin={10}
@@ -483,7 +483,7 @@ export default function AdminReportsPage() {
                         ? formatCompactKES(value)
                         : numberFormatter.format(value)
                     }
-                    tick={{ fill: "#858d83", fontSize: 10 }}
+                    tick={{ fill: "#6b6b6b", fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                     width={64}
@@ -496,14 +496,14 @@ export default function AdminReportsPage() {
                       trendMetric === "revenue" ? "Revenue" : "Bookings",
                     ]}
                     labelStyle={{
-                      color: "#35443a",
+                      color: "#1c1c1c",
                       fontSize: 12,
                       fontWeight: 600,
                     }}
-                    itemStyle={{ color: "#52785a", fontSize: 12 }}
+                    itemStyle={{ color: "#3f4a3c", fontSize: 12 }}
                     contentStyle={{
                       borderRadius: 10,
-                      borderColor: "#e7e9e2",
+                      borderColor: "#e3dbce",
                       boxShadow: "0 8px 24px rgba(34,48,37,0.08)",
                     }}
                   />
@@ -511,12 +511,12 @@ export default function AdminReportsPage() {
                     name={trendMetric === "revenue" ? "Revenue" : "Bookings"}
                     type="monotone"
                     dataKey={trendMetric}
-                    stroke="#5e7d63"
+                    stroke="#3f4a3c"
                     strokeWidth={2.5}
                     fill={`url(#${gradientId})`}
                     activeDot={{
                       r: 4,
-                      fill: "#5e7d63",
+                      fill: "#3f4a3c",
                       stroke: "#fff",
                       strokeWidth: 2,
                     }}
@@ -528,12 +528,12 @@ export default function AdminReportsPage() {
           )}
         </article>
 
-        <article className="min-w-0 rounded-md border border-[#e7e9e2] bg-white p-5 shadow-[0_8px_24px_rgba(34,48,37,0.035)] sm:p-6">
+        <article className="min-w-0 rounded-md border border-[#e3dbce] bg-white p-5 shadow-[0_8px_24px_rgba(34,48,37,0.035)] sm:p-6">
           <div>
-            <p className="text-xs font-medium text-[#849087]">
+            <p className="text-xs font-medium text-[#6b6b6b]">
               Booking report
             </p>
-            <h2 className="mt-1 font-semibold text-[#29382f]">
+            <h2 className="mt-1 font-semibold text-[#1c1c1c]">
               Booking status
             </h2>
           </div>
@@ -547,7 +547,7 @@ export default function AdminReportsPage() {
               />
             </div>
           ) : bookingStatuses.length === 0 ? (
-            <div className="mt-5 flex h-[250px] items-center justify-center rounded-xl bg-[#fafbf8] px-6 text-center text-sm text-[#78847a]">
+            <div className="mt-5 flex h-[250px] items-center justify-center rounded-xl bg-[#faf8f5] px-6 text-center text-sm text-[#6b6b6b]">
               No booking status data is available yet.
             </div>
           ) : (
@@ -573,7 +573,7 @@ export default function AdminReportsPage() {
                           key={`${status.status}-${index}`}
                           fill={
                             statusColors[status.status.toLowerCase()] ??
-                            ["#5e7d63", "#c5a35f", "#ba7468", "#78928b"][
+                            ["#3f4a3c", "#b89b5e", "#ba7468", "#83917e"][
                               index % 4
                             ]
                           }
@@ -595,13 +595,13 @@ export default function AdminReportsPage() {
                     key={`${status.status}-${index}`}
                     className="flex items-center justify-between gap-3 text-sm"
                   >
-                    <span className="flex min-w-0 items-center gap-2 text-[#657168]">
+                    <span className="flex min-w-0 items-center gap-2 text-[#6b6b6b]">
                       <span
                         className="size-2.5 shrink-0 rounded-full"
                         style={{
                           backgroundColor:
                             statusColors[status.status.toLowerCase()] ??
-                            ["#5e7d63", "#c5a35f", "#ba7468", "#78928b"][
+                            ["#3f4a3c", "#b89b5e", "#ba7468", "#83917e"][
                               index % 4
                             ],
                         }}
@@ -609,7 +609,7 @@ export default function AdminReportsPage() {
                       />
                       <span className="truncate capitalize">{status.status}</span>
                     </span>
-                    <span className="font-semibold text-[#35443a]">
+                    <span className="font-semibold text-[#1c1c1c]">
                       {numberFormatter.format(status.count)}
                     </span>
                   </li>
@@ -621,18 +621,18 @@ export default function AdminReportsPage() {
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.9fr)]">
-        <article className="min-w-0 overflow-hidden rounded-md border border-[#e7e9e2] bg-white shadow-[0_8px_24px_rgba(34,48,37,0.035)]">
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#eff0eb] px-5 py-4 sm:px-6">
+        <article className="min-w-0 overflow-hidden rounded-md border border-[#e3dbce] bg-white shadow-[0_8px_24px_rgba(34,48,37,0.035)]">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#e3dbce] px-5 py-4 sm:px-6">
             <div>
-              <p className="text-xs font-medium text-[#849087]">
+              <p className="text-xs font-medium text-[#6b6b6b]">
                 Property report
               </p>
-              <h2 className="mt-1 font-semibold text-[#29382f]">
+              <h2 className="mt-1 font-semibold text-[#1c1c1c]">
                 Property performance
               </h2>
             </div>
             {properties.data && (
-              <span className="text-xs text-[#78847a]">
+              <span className="text-xs text-[#6b6b6b]">
                 {numberFormatter.format(properties.data.total_properties)}{" "}
                 properties
               </span>
@@ -653,14 +653,14 @@ export default function AdminReportsPage() {
             </div>
           ) : topProperties.length === 0 ? (
             <div className="p-5 sm:p-6">
-              <p className="rounded-xl bg-[#fafbf8] px-5 py-10 text-center text-sm text-[#78847a]">
+              <p className="rounded-xl bg-[#faf8f5] px-5 py-10 text-center text-sm text-[#6b6b6b]">
                 No property performance data is available yet.
               </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
-                <thead className="bg-[#fafbf8] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#879087]">
+                <thead className="bg-[#faf8f5] text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6b6b6b]">
                   <tr>
                     <th className="px-5 py-3 sm:px-6">Property</th>
                     <th className="px-4 py-3">Bookings</th>
@@ -678,35 +678,35 @@ export default function AdminReportsPage() {
                     return (
                       <tr
                         key={property.property_id}
-                        className="transition hover:bg-[#fcfcfa]"
+                        className="transition hover:bg-[#faf8f5]"
                       >
                         <td className="max-w-[240px] px-5 py-4 sm:px-6">
-                          <p className="truncate font-semibold text-[#35443a]">
+                          <p className="truncate font-semibold text-[#1c1c1c]">
                             {property.property_name}
                           </p>
-                          <p className="mt-0.5 truncate text-xs text-[#879087]">
+                          <p className="mt-0.5 truncate text-xs text-[#6b6b6b]">
                             {property.location}
                           </p>
                         </td>
-                        <td className="px-4 py-4 font-medium text-[#4d5b50]">
+                        <td className="px-4 py-4 font-medium text-[#6b6b6b]">
                           {numberFormatter.format(property.total_bookings)}
                         </td>
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#edf0eb]">
+                            <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#eeeee9]">
                               <div
-                                className="h-full rounded-full bg-[#6d8b70]"
+                                className="h-full rounded-full bg-[#3f4a3c]"
                                 style={{ width: `${occupancyWidth}%` }}
                               />
                             </div>
-                            <span className="whitespace-nowrap text-xs font-medium text-[#59675c]">
+                            <span className="whitespace-nowrap text-xs font-medium text-[#6b6b6b]">
                               {Number.isFinite(occupancy)
                                 ? `${occupancy.toFixed(0)}%`
                                 : "—"}
                             </span>
                           </div>
                         </td>
-                        <td className="px-5 py-4 text-right font-semibold text-[#35443a] sm:px-6">
+                        <td className="px-5 py-4 text-right font-semibold text-[#1c1c1c] sm:px-6">
                           {formatKES(property.confirmed_revenue)}
                         </td>
                       </tr>
@@ -718,17 +718,17 @@ export default function AdminReportsPage() {
           )}
         </article>
 
-        <article className="min-w-0 rounded-md border border-[#e7e9e2] bg-white p-5 shadow-[0_8px_24px_rgba(34,48,37,0.035)] sm:p-6">
+        <article className="min-w-0 rounded-md border border-[#e3dbce] bg-white p-5 shadow-[0_8px_24px_rgba(34,48,37,0.035)] sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-medium text-[#849087]">
+              <p className="text-xs font-medium text-[#6b6b6b]">
                 Payments report
               </p>
-              <h2 className="mt-1 font-semibold text-[#29382f]">
+              <h2 className="mt-1 font-semibold text-[#1c1c1c]">
                 Payment methods
               </h2>
             </div>
-            <span className="flex size-9 items-center justify-center rounded-xl bg-[#edf2f7] text-[#526e8b]">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-[#eeeee9] text-[#3f4a3c]">
               <CreditCard className="size-4" aria-hidden="true" />
             </span>
           </div>
@@ -745,7 +745,7 @@ export default function AdminReportsPage() {
               />
             </div>
           ) : paymentMethods.length === 0 ? (
-            <p className="mt-5 rounded-xl bg-[#fafbf8] px-4 py-8 text-center text-sm text-[#78847a]">
+            <p className="mt-5 rounded-xl bg-[#faf8f5] px-4 py-8 text-center text-sm text-[#6b6b6b]">
               No payment method data is available yet.
             </p>
           ) : (
@@ -762,31 +762,31 @@ export default function AdminReportsPage() {
                   return (
                     <li key={method.payment_method}>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold capitalize text-[#46544a]">
+                        <span className="text-sm font-semibold capitalize text-[#6b6b6b]">
                           {method.payment_method.replace(/[_-]/g, " ")}
                         </span>
-                        <span className="text-xs text-[#78847a]">
+                        <span className="text-xs text-[#6b6b6b]">
                           {numberFormatter.format(method.count)} payments
                         </span>
                       </div>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#edf0eb]">
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#eeeee9]">
                         <div
-                          className="h-full rounded-full bg-[#718d73]"
+                          className="h-full rounded-full bg-[#3f4a3c]"
                           style={{ width: `${share}%` }}
                         />
                       </div>
-                      <p className="mt-2 text-xs text-[#78847a]">
+                      <p className="mt-2 text-xs text-[#6b6b6b]">
                         {formatKES(method.total_amount)}
                       </p>
                     </li>
                   );
                 })}
               </ul>
-              <div className="mt-6 flex items-center justify-between rounded-xl bg-[#f4f7f2] px-4 py-3">
-                <span className="text-xs font-medium text-[#657168]">
+              <div className="mt-6 flex items-center justify-between rounded-xl bg-[#eeeee9] px-4 py-3">
+                <span className="text-xs font-medium text-[#6b6b6b]">
                   Payment success rate
                 </span>
-                <span className="text-sm font-semibold text-[#45674d]">
+                <span className="text-sm font-semibold text-[#3f4a3c]">
                   {payments.data?.summary.success_rate.toFixed(1) ?? "—"}%
                 </span>
               </div>

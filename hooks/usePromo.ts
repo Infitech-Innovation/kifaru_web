@@ -108,6 +108,7 @@ export function useDeletePromoCode() {
 
 export function useGeneratePromoCode() {
   return useMutation({
+    meta: { adminSuccessMessage: "Promo code generated" },
     mutationFn: ({ prefix }: { prefix?: string } = {}) =>
       promoApi.generate(prefix),
   });

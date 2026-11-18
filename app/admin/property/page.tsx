@@ -46,10 +46,10 @@ const categoryLabel: Record<PropertyCategoryFilter, string> = {
 };
 
 const categoryTone: Record<PropertyCategory, string> = {
-  retreat: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  retreat: "bg-[#faf8f5] text-[#3f4a3c] ring-[#e3dbce]",
   beachfront: "bg-sky-50 text-sky-700 ring-sky-100",
-  urban: "bg-slate-100 text-slate-700 ring-slate-200",
-  coworking: "bg-amber-50 text-amber-700 ring-amber-100",
+  urban: "bg-[#eeeee9] text-[#6b6b6b] ring-[#e3dbce]",
+  coworking: "bg-[#faf8f5] text-[#6b6b6b] ring-[#e3dbce]",
 };
 
 function getPropertyImage(property: Property) {
@@ -90,17 +90,17 @@ function SummaryTile({
   tone: string;
 }) {
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <article className="rounded-lg border border-[#e3dbce] bg-white p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-3">
         <span className={cn("grid h-9 w-9 place-items-center rounded-md", tone)}>
           <Icon className="h-4 w-4" />
         </span>
-        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">
           Current
         </span>
       </div>
-      <p className="text-2xl font-semibold text-slate-950">{value}</p>
-      <p className="mt-1 text-xs text-slate-500">{label}</p>
+      <p className="text-2xl font-semibold text-[#1c1c1c]">{value}</p>
+      <p className="mt-1 text-xs text-[#6b6b6b]">{label}</p>
     </article>
   );
 }
@@ -109,29 +109,29 @@ function PropertyCardSkeleton() {
   return (
     <article
       aria-hidden="true"
-      className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
+      className="overflow-hidden rounded-lg border border-[#e3dbce] bg-white shadow-sm"
     >
       <div className="grid min-h-[240px] lg:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="min-h-[220px] animate-pulse bg-slate-100 motion-reduce:animate-none" />
+        <div className="min-h-[220px] animate-pulse bg-[#eeeee9] motion-reduce:animate-none" />
         <div className="flex flex-col gap-5 p-4 sm:p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="w-full max-w-sm space-y-3">
-              <div className="h-5 w-28 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-              <div className="h-7 w-3/4 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
-              <div className="h-4 w-1/2 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+              <div className="h-5 w-28 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+              <div className="h-7 w-3/4 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
+              <div className="h-4 w-1/2 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
             </div>
-            <div className="h-16 w-32 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+            <div className="h-16 w-32 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
           </div>
-          <div className="h-4 w-full animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+          <div className="h-4 w-full animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {Array.from({ length: 4 }, (_, index) => (
               <div
                 key={index}
-                className="h-16 animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none"
+                className="h-16 animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none"
               />
             ))}
           </div>
-          <div className="h-9 w-full animate-pulse rounded-md bg-slate-100 motion-reduce:animate-none" />
+          <div className="h-9 w-full animate-pulse rounded-md bg-[#eeeee9] motion-reduce:animate-none" />
         </div>
       </div>
     </article>
@@ -152,11 +152,11 @@ function PropertyCard({
   const categoryClass = categoryTone[property.property_category];
 
   return (
-    <article className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-colors duration-200 hover:border-slate-300">
+    <article className="overflow-hidden rounded-lg border border-[#e3dbce] bg-white shadow-sm transition-colors duration-200 hover:border-[#e3dbce]">
       <div className="grid min-h-[240px] lg:grid-cols-[300px_minmax(0,1fr)]">
         <Link
           href={`/admin/property/${property.slug ?? property.id}`}
-          className="relative block min-h-[220px] overflow-hidden bg-slate-100"
+          className="relative block min-h-[220px] overflow-hidden bg-[#eeeee9]"
           aria-label={`View ${property.name}`}
         >
           {image ? (
@@ -168,7 +168,7 @@ function PropertyCard({
               className="object-cover transition duration-700 hover:scale-105"
             />
           ) : (
-            <div className="grid h-full place-items-center text-slate-400">
+            <div className="grid h-full place-items-center text-[#6b6b6b]">
               <Home className="h-8 w-8" />
             </div>
           )}
@@ -184,7 +184,7 @@ function PropertyCard({
                 <span className={cn("rounded-md px-2.5 py-1 text-[11px] font-semibold ring-1", categoryClass)}>
                   {categoryLabel[property.property_category]}
                 </span>
-                <span className="rounded-md bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-100">
+                <span className="rounded-md bg-[#faf8f5] px-2.5 py-1 text-[11px] font-semibold text-[#3f4a3c] ring-1 ring-[#e3dbce]">
                   Active
                 </span>
               </div>
@@ -195,21 +195,21 @@ function PropertyCard({
               >
                 {property.name}
               </Link>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-[#6b6b6b]">
                 <MapPin className="h-3.5 w-3.5" />
                 {property.location}, {property.country}
               </p>
             </div>
 
-            <div className="shrink-0 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-left xl:text-right">
-              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-slate-400">
+            <div className="shrink-0 rounded-md border border-[#e3dbce] bg-[#faf8f5] px-4 py-3 text-left xl:text-right">
+              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#6b6b6b]">
                 Nightly rate
               </p>
-              <p className="mt-1 text-lg font-bold text-slate-950">{formatCurrency(property.price)}</p>
+              <p className="mt-1 text-lg font-bold text-[#1c1c1c]">{formatCurrency(property.price)}</p>
             </div>
           </div>
 
-          <p className="mt-4 line-clamp-2 text-sm leading-6 text-slate-600">
+          <p className="mt-4 line-clamp-2 text-sm leading-6 text-[#6b6b6b]">
             {property.tagline}
           </p>
 
@@ -220,34 +220,34 @@ function PropertyCard({
               { label: "Baths", value: property.bathrooms, icon: Home },
               { label: "Rating", value: property.average_rating?.toFixed(1) ?? "N/A", icon: Star },
             ].map(({ label, value, icon: Icon }) => (
-              <div key={label} className="rounded-md border border-slate-200 bg-slate-50 p-3">
-                <div className="mb-2 flex items-center gap-2 text-[11px] text-slate-500">
+              <div key={label} className="rounded-md border border-[#e3dbce] bg-[#faf8f5] p-3">
+                <div className="mb-2 flex items-center gap-2 text-[11px] text-[#6b6b6b]">
                   <Icon className="h-3.5 w-3.5 text-[var(--kifaru-accent)]" />
                   {label}
                 </div>
-                <p className="text-base font-semibold text-slate-950">{value}</p>
+                <p className="text-base font-semibold text-[#1c1c1c]">{value}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0 text-xs text-slate-500">
-              <span className="font-medium text-slate-700">{contact?.name ?? "Unassigned"}</span>
-              <span className="mx-2 text-slate-300">/</span>
+          <div className="mt-5 flex flex-col gap-3 border-t border-[#e3dbce] pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0 text-xs text-[#6b6b6b]">
+              <span className="font-medium text-[#6b6b6b]">{contact?.name ?? "Unassigned"}</span>
+              <span className="mx-2 text-[#6b6b6b]">/</span>
               <span className="truncate">{contact?.email ?? "No contact email"}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/admin/property/${property.slug ?? property.id}`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#e3dbce] bg-white px-3 text-[0.8rem] font-medium text-[#6b6b6b] transition hover:bg-[#faf8f5]"
               >
                 <Eye className="h-3.5 w-3.5" />
                 View
               </Link>
               <Link
                 href={`/admin/property/${property.slug ?? property.id}/edit`}
-                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-[0.8rem] font-medium text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#e3dbce] bg-white px-3 text-[0.8rem] font-medium text-[#6b6b6b] transition hover:bg-[#faf8f5]"
               >
                 <Edit className="h-3.5 w-3.5" />
                 Edit
@@ -338,12 +338,12 @@ export default function PropertyPage() {
 
   return (
     <section className="admin-page mx-auto max-w-7xl pb-8">
-      <div className="mb-6 flex flex-col gap-4 border-b border-slate-200 pb-5 pt-1 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-6 flex flex-col gap-4 border-b border-[#e3dbce] pb-5 pt-1 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1 className="m-0 font-serif text-3xl font-medium tracking-tight text-[var(--kifaru-primary)] sm:text-4xl">
             Property
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6b6b6b]">
             Review every Kifaru property, compare rates and capacity, and open the records that need updates.
           </p>
         </div>
@@ -364,44 +364,44 @@ export default function PropertyPage() {
           label="Total properties"
           value={summary.total}
           icon={Building2}
-          tone="bg-[#f2f6ee] text-[#20392a]"
+          tone="bg-[#eeeee9] text-[#1c1c1c]"
         />
         <SummaryTile
           label="Guest capacity"
           value={summary.totalCapacity}
           icon={Users}
-          tone="bg-[#eef4ff] text-[#214c7b]"
+          tone="bg-[#faf8f5] text-[#3f4a3c]"
         />
         <SummaryTile
           label="Average nightly rate"
           value={formatCurrency(String(summary.avgRate))}
           icon={Home}
-          tone="bg-[#fff7e8] text-[#7a5200]"
+          tone="bg-[#f1ece3] text-[#1c1c1c]"
         />
         <SummaryTile
           label="Average rating"
           value={summary.avgRating}
           icon={Star}
-          tone="bg-[#fff5d8] text-[#8a5b00]"
+          tone="bg-[#f1ece3] text-[#3f4a3c]"
         />
       </div>
 
-      <div className="mb-6 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="mb-6 rounded-lg border border-[#e3dbce] bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex w-full max-w-xl items-center gap-3 rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
-            <Search className="h-4 w-4 text-slate-500" />
+          <div className="flex w-full max-w-xl items-center gap-3 rounded-md border border-[#e3dbce] bg-[#faf8f5] px-3 py-2.5">
+            <Search className="h-4 w-4 text-[#6b6b6b]" />
             <input
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder="Search by property, location, contact, category..."
               aria-label="Search properties"
-              className="w-full border-0 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+              className="w-full border-0 bg-transparent text-sm text-[#6b6b6b] outline-none placeholder:text-[#6b6b6b]"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="rounded-md bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+            <div className="rounded-md bg-[#eeeee9] px-3 py-1.5 text-xs font-medium text-[#6b6b6b]">
               {filteredProperties.length} results
             </div>
 
@@ -410,7 +410,7 @@ export default function PropertyPage() {
                 aria-label="Filter properties by category"
                 value={categoryFilter}
                 onChange={(event) => setCategoryFilter(event.target.value as PropertyCategoryFilter)}
-                className="h-11 appearance-none rounded-md border border-slate-200 bg-white px-4 pr-9 text-sm font-medium text-slate-700 outline-none transition focus:border-[var(--kifaru-accent)] focus:ring-4 focus:ring-[var(--kifaru-accent)]/10"
+                className="h-11 appearance-none rounded-md border border-[#e3dbce] bg-white px-4 pr-9 text-sm font-medium text-[#6b6b6b] outline-none transition focus:border-[var(--kifaru-accent)] focus:ring-4 focus:ring-[var(--kifaru-accent)]/10"
               >
                 {propertyCategoryOptions.map((category) => (
                   <option key={category} value={category}>
@@ -418,7 +418,7 @@ export default function PropertyPage() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6b6b6b]" />
             </label>
           </div>
         </div>
@@ -450,9 +450,9 @@ export default function PropertyPage() {
       </div>
 
       {!propertiesQuery.isLoading && !propertiesQuery.isError && filteredProperties.length === 0 && (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-white p-10 text-center shadow-sm">
-          <p className="text-base font-semibold text-slate-800">No properties found</p>
-          <p className="mt-2 text-sm text-slate-500">Try a different keyword or category filter.</p>
+        <div className="rounded-lg border border-dashed border-[#e3dbce] bg-white p-10 text-center shadow-sm">
+          <p className="text-base font-semibold text-[#1c1c1c]">No properties found</p>
+          <p className="mt-2 text-sm text-[#6b6b6b]">Try a different keyword or category filter.</p>
         </div>
       )}
 
@@ -462,20 +462,20 @@ export default function PropertyPage() {
           if (!open && !deleteProperty.isPending) setPropertyToDelete(null);
         }}
       >
-        <AlertDialogContent className="admin-content w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e9e7df] bg-white p-0 text-[#29382f] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
+        <AlertDialogContent className="admin-content w-[calc(100%-2rem)] max-w-md gap-0 overflow-hidden rounded-xl border border-[#e3dbce] bg-white p-0 text-[#1c1c1c] shadow-[0_24px_70px_rgba(27,39,30,0.2)]">
           <AlertDialogHeader className="gap-1 p-6 text-left">
-            <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#29382f]">
+            <AlertDialogTitle className="text-lg font-semibold tracking-[-0.025em] text-[#1c1c1c]">
               Delete {propertyToDelete?.name ?? "property"}?
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm leading-5 text-[#758077]">
+            <AlertDialogDescription className="text-sm leading-5 text-[#6b6b6b]">
               This will permanently delete this property and its associated data. This action cannot
               be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="mx-0 mb-0 flex-col-reverse rounded-none border-t border-[#eff0eb] bg-[#fbfbf9] p-4 sm:flex-row">
+          <AlertDialogFooter className="mx-0 mb-0 flex-col-reverse rounded-none border-t border-[#e3dbce] bg-[#faf8f5] p-4 sm:flex-row">
             <AlertDialogCancel
               disabled={deleteProperty.isPending}
-              className="border-[#e1e4dc] text-[#526056] hover:bg-[#f1f3ee]"
+              className="border-[#e3dbce] text-[#6b6b6b] hover:bg-[#eeeee9]"
             >
               Cancel
             </AlertDialogCancel>

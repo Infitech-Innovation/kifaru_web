@@ -130,6 +130,23 @@ export const getAdminUsers = async (
   return response.data;
 };
 
+export const getNonAdminUserCount = async (signal?: AbortSignal): Promise<number> => {
+  let params: URLSearchParams | undefined;
+  const visited = new Set<string>();
+  let count = 0;
+
+  while (true) {
+    const page = params?.toString() ?? "";
+    if (visited.has(page)) throw new Error("The users API returned a repeated page.");
+    visited.add(page);
+
+    const { data } = await api.get<UsersPaginatedResponse<User>>(GETUSERS_URL, { params, signal });
+    count += data.results.filter((user) => user.role !== "admin").length;
+    if (!data.next) return count;
+    params = new URL(data.next, "https://pagination.local").searchParams;
+  }
+};
+
 export const getAdminUser = async (
   id: number,
   signal?: AbortSignal,
