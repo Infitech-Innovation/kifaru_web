@@ -24,9 +24,9 @@ type KPIIcon = React.ComponentType<{ className?: string }>;
 
 function formatValue(value: number, format: string): string {
   if (format === 'currency') {
-    if (value >= 1000000) return `KES ${(value / 1000000).toFixed(1)}M`;
-    if (value >= 1000) return `KES ${(value / 1000).toFixed(0)}K`;
-    return `KES ${value.toLocaleString()}`;
+    if (value >= 1000000) return `€${(value / 1000000).toFixed(1)}M`;
+    if (value >= 1000) return `€${(value / 1000).toFixed(0)}K`;
+    return `€${value.toLocaleString()}`;
   }
   if (format === 'percent') return `${value}%`;
   if (value >= 1000000) return `${(value / 1000000).toFixed(1)}M`;

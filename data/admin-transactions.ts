@@ -20,7 +20,7 @@ export const ADMIN_TRANSACTIONS: AdminTransaction[] = bookingsWithPayment.map((b
     property_name: booking.property_name,
     payment_method: isMpesa ? "mpesa" : "card",
     amount: booking.total_amount,
-    currency: "KES",
+    currency: "EUR",
     card_number_last4: isMpesa ? null : ["4242", "1881", "9012"][index % 3],
     card_type: isMpesa ? null : ["Visa", "Mastercard", "Visa"][index % 3],
     transaction_id: `TXN-${booking.booking_reference.replace("KFR-", "")}`,

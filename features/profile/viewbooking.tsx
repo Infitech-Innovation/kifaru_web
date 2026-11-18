@@ -3,8 +3,8 @@ import type { AccommodationDisplayType, Booking } from "@/data/bookings";
 import type { BookingStatus } from "@/types/booking.types";
 import type { PaymentStatus } from "@/types/payment.types";
 
-function formatKES(amount: string | number) {
-  return "KES " + Number(amount).toLocaleString("en-KE");
+function formatEUR(amount: string | number) {
+  return "\u20ac" + Number(amount).toLocaleString("en-IE");
 }
 
 function formatDate(iso: string) {
@@ -180,7 +180,7 @@ export function BookingCard({ booking, onOpen }: BookingCardProps) {
       </div>
 
       <div className="flex shrink-0 flex-col items-end justify-between gap-4 self-stretch max-sm:w-full max-sm:items-stretch max-sm:border-t max-sm:border-black/10 max-sm:pt-4">
-        <span className="font-mono text-sm font-semibold text-[var(--kifaru-primary)]">{formatKES(booking.total_amount)}</span>
+        <span className="font-mono text-sm font-semibold text-[var(--kifaru-primary)]">{formatEUR(booking.total_amount)}</span>
         <div className="flex flex-wrap justify-end gap-2 max-sm:w-full">
           {showPayment && (
             <button className={`${buttonBase} border-0 bg-[var(--kifaru-primary)] text-white`} onClick={() => onOpen?.(booking.id)}>Pay in full</button>

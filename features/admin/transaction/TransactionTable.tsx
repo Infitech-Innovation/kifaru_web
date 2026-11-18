@@ -68,9 +68,9 @@ interface TransactionTableProps {
 
 function formatMoney(transaction: AdminTransaction) {
     const amount = Number(transaction.amount);
-    return new Intl.NumberFormat("en-KE", {
+    return new Intl.NumberFormat("en-IE", {
         style: "currency",
-        currency: transaction.currency || "KES",
+        currency: "EUR",
         maximumFractionDigits: 0,
     }).format(Number.isFinite(amount) ? amount : 0);
 }

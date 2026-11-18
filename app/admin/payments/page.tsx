@@ -68,13 +68,13 @@ const paymentsHref = ({ page, status, method, q }: TransactionsSearch) => {
   return `/admin/payments?${params.toString()}`;
 };
 
-const formatKES = (amount: string, currency: string) => {
+const formatEUR = (amount: string) => {
   const value = Number(amount);
   if (!Number.isFinite(value)) return "—";
 
-  return new Intl.NumberFormat("en-KE", {
+  return new Intl.NumberFormat("en-IE", {
     style: "currency",
-    currency,
+    currency: "EUR",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
@@ -283,7 +283,7 @@ function TransactionsPageContent() {
           icon={Wallet}
           label="Collected"
           detail="Completed payments on this page"
-          value={formatKES(totals.completed.toFixed(2), "KES")}
+          value={formatEUR(totals.completed.toFixed(2))}
           tone="bg-[#eeeee9] text-[#3f4a3c]"
         />
         <SummaryCard
@@ -457,7 +457,7 @@ function TransactionsPageContent() {
                       <StatusBadge status={payment.payment_status} />
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-right font-semibold tabular-nums text-[#1c1c1c]">
-                      {formatKES(payment.amount, payment.currency)}
+                      {formatEUR(payment.amount)}
                     </td>
                     <td className="whitespace-nowrap px-5 py-4 text-xs text-[#6b6b6b] sm:px-6">
                       {formatDate(payment.created_at)}

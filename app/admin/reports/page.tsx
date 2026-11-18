@@ -31,14 +31,14 @@ import { cn } from "@/lib/utils";
 
 type TrendMetric = "revenue" | "bookings";
 
-const currencyFormatter = new Intl.NumberFormat("en-KE", {
+const currencyFormatter = new Intl.NumberFormat("en-IE", {
   style: "currency",
-  currency: "KES",
+  currency: "EUR",
   maximumFractionDigits: 0,
 });
-const compactCurrencyFormatter = new Intl.NumberFormat("en-KE", {
+const compactCurrencyFormatter = new Intl.NumberFormat("en-IE", {
   style: "currency",
-  currency: "KES",
+  currency: "EUR",
   notation: "compact",
   maximumFractionDigits: 1,
 });
@@ -52,12 +52,12 @@ const statusColors: Record<string, string> = {
   failed: "#ba7468",
 };
 
-function formatKES(value: string | number | null | undefined) {
+function formatEUR(value: string | number | null | undefined) {
   const amount = Number(value);
   return Number.isFinite(amount) ? currencyFormatter.format(amount) : "—";
 }
 
-function formatCompactKES(value: number) {
+function formatCompactEUR(value: number) {
   return Number.isFinite(value) ? compactCurrencyFormatter.format(value) : "—";
 }
 
@@ -223,11 +223,11 @@ export default function AdminReportsPage() {
       ["Metric", "Value"],
       ["Total bookings", bookings.data.summary.total_bookings],
       ["Confirmed bookings", bookings.data.summary.confirmed_bookings],
-      ["Booking revenue (KES)", bookings.data.summary.total_revenue],
-      ["Average booking value (KES)", bookings.data.summary.avg_booking_value],
+      ["Booking revenue (EUR)", bookings.data.summary.total_revenue],
+      ["Average booking value (EUR)", bookings.data.summary.avg_booking_value],
       [],
       ["Daily trend"],
-      ["Date", "Bookings", "Revenue (KES)"],
+      ["Date", "Bookings", "Revenue (EUR)"],
       ...bookings.data.daily_trend.map((item) => [
         item.date,
         item.booking_count,
@@ -235,7 +235,7 @@ export default function AdminReportsPage() {
       ]),
       [],
       ["Property performance"],
-      ["Property", "Location", "Bookings", "Occupancy (30 days)", "Revenue (KES)"],
+      ["Property", "Location", "Bookings", "Occupancy (30 days)", "Revenue (EUR)"],
       ...properties.data.properties.map((item) => [
         item.property_name,
         item.location,
@@ -248,11 +248,11 @@ export default function AdminReportsPage() {
       ["Metric", "Value"],
       ["Total payments", payments.data.summary.total_payments],
       ["Completed payments", payments.data.summary.completed_payments],
-      ["Completed amount (KES)", payments.data.summary.completed_amount],
+      ["Completed amount (EUR)", payments.data.summary.completed_amount],
       ["Success rate (%)", payments.data.summary.success_rate],
       [],
       ["Payment methods"],
-      ["Method", "Payments", "Amount (KES)"],
+      ["Method", "Payments", "Amount (EUR)"],
       ...payments.data.by_method.map((item) => [
         item.payment_method,
         item.count,
@@ -275,10 +275,10 @@ export default function AdminReportsPage() {
     {
       label: "Booking revenue",
       value: bookings.data
-        ? formatKES(bookings.data.summary.total_revenue)
+        ? formatEUR(bookings.data.summary.total_revenue)
         : bookings.isPending
           ? <SkeletonLine label="Loading report metric" />
-          : formatKES(0),
+          : formatEUR(0),
       detail: bookings.data
         ? `${numberFormatter.format(bookings.data.summary.confirmed_bookings)} confirmed bookings`
         : "From the bookings report",
@@ -315,10 +315,10 @@ export default function AdminReportsPage() {
     {
       label: "Avg. booking value",
       value: bookings.data
-        ? formatKES(bookings.data.summary.avg_booking_value)
+        ? formatEUR(bookings.data.summary.avg_booking_value)
         : bookings.isPending
           ? <SkeletonLine label="Loading report metric" />
-          : formatKES(0),
+          : formatEUR(0),
       detail: bookings.data
         ? `${bookings.data.summary.avg_stay_duration} nights average stay`
         : "From the bookings report",
@@ -480,7 +480,7 @@ export default function AdminReportsPage() {
                     tickCount={5}
                     tickFormatter={(value: number) =>
                       trendMetric === "revenue"
-                        ? formatCompactKES(value)
+                        ? formatCompactEUR(value)
                         : numberFormatter.format(value)
                     }
                     tick={{ fill: "#6b6b6b", fontSize: 10 }}
@@ -491,7 +491,7 @@ export default function AdminReportsPage() {
                   <Tooltip
                     formatter={(value) => [
                       trendMetric === "revenue"
-                        ? formatKES(Number(value))
+                        ? formatEUR(Number(value))
                         : numberFormatter.format(Number(value)),
                       trendMetric === "revenue" ? "Revenue" : "Bookings",
                     ]}
@@ -707,7 +707,7 @@ export default function AdminReportsPage() {
                           </div>
                         </td>
                         <td className="px-5 py-4 text-right font-semibold text-[#1c1c1c] sm:px-6">
-                          {formatKES(property.confirmed_revenue)}
+                          {formatEUR(property.confirmed_revenue)}
                         </td>
                       </tr>
                     );
@@ -776,7 +776,7 @@ export default function AdminReportsPage() {
                         />
                       </div>
                       <p className="mt-2 text-xs text-[#6b6b6b]">
-                        {formatKES(method.total_amount)}
+                        {formatEUR(method.total_amount)}
                       </p>
                     </li>
                   );

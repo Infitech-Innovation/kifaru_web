@@ -25,8 +25,8 @@ type ViewBookingDetailsProps = {
   onUpdateStatus?: () => void;
 };
 
-function formatKES(amount: string | number) {
-  return "KES " + Number(amount).toLocaleString("en-KE");
+function formatEUR(amount: string | number) {
+  return "\u20ac" + Number(amount).toLocaleString("en-IE");
 }
 
 function formatDateLong(iso: string) {
@@ -50,7 +50,7 @@ function hoursSince(iso: string) {
 }
 
 function ratePerNight(booking: Booking) {
-  return "KES " + Math.round(Number(booking.total_amount) / booking.total_days).toLocaleString("en-KE");
+  return "\u20ac" + Math.round(Number(booking.total_amount) / booking.total_days).toLocaleString("en-IE");
 }
 
 function isFutureBooking(booking: Booking) {
@@ -167,7 +167,7 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest",
               <DetailRow label="Checking out">{formatDateLong(booking.check_out)}</DetailRow>
               <DetailRow label="Nights">{booking.total_days} nights - {STAY_TYPE_LABEL[booking.stay_type] || booking.stay_type}</DetailRow>
               <DetailRow label="Rate">
-                {ratePerNight(booking)} / night - <span className="text-[var(--kifaru-accent)]">{formatKES(booking.total_amount)} total</span>
+                {ratePerNight(booking)} / night - <span className="text-[var(--kifaru-accent)]">{formatEUR(booking.total_amount)} total</span>
               </DetailRow>
               <DetailRow label="Reference"><span className="font-mono">{booking.booking_reference}</span></DetailRow>
               <DetailRow label="Booked">{formatDateTime(booking.created_at)}</DetailRow>

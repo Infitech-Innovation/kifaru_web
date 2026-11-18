@@ -9,8 +9,8 @@ type PaymentSummary = {
   detail: string;
 };
 
-function formatKES(amount: string | number) {
-  return "KES " + Number(amount).toLocaleString("en-KE");
+function formatEUR(amount: string | number) {
+  return "\u20ac" + Number(amount).toLocaleString("en-IE");
 }
 
 function formatDate(iso: string) {
@@ -54,7 +54,7 @@ function PaymentRow({ booking, compact = false }: { booking: Booking; compact?: 
           Payment status unavailable
         </span>
       )}
-      <span className="text-right text-[15px] font-semibold leading-5 tabular-nums whitespace-nowrap text-[var(--kifaru-primary)] max-lg:text-left">{formatKES(booking.total_amount)}</span>
+      <span className="text-right text-[15px] font-semibold leading-5 tabular-nums whitespace-nowrap text-[var(--kifaru-primary)] max-lg:text-left">{formatEUR(booking.total_amount)}</span>
       <div className="flex justify-end gap-2 max-lg:justify-start max-lg:flex-wrap">
         {isPayable(booking) && <button className="rounded-lg border-0 bg-[var(--kifaru-primary)] px-3 py-2 text-xs font-medium leading-5 whitespace-nowrap text-white max-sm:w-full">Pay in full</button>}
         {isReceiptable(booking) && <button className="rounded-lg border border-black/10 bg-transparent px-3 py-2 text-xs font-medium leading-5 whitespace-nowrap text-[var(--kifaru-body)] max-sm:w-full">Download receipt</button>}
@@ -74,11 +74,11 @@ export default function MyPaymentsPage() {
 
   const summaryValue: Record<PaymentSummaryKey, Omit<PaymentSummary, "label">> = {
     paid: {
-      value: formatKES(paidTotal),
+      value: formatEUR(paidTotal),
       detail: `${paidBookings.length} booking${paidBookings.length === 1 ? "" : "s"} paid in full`,
     },
     due: {
-      value: formatKES(fullPaymentDueTotal),
+      value: formatEUR(fullPaymentDueTotal),
       detail: `${unpaidBookings.length} full booking payment${unpaidBookings.length === 1 ? "" : "s"} due`,
     },
     issues: {

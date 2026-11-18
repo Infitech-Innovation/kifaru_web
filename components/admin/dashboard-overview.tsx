@@ -24,7 +24,6 @@ import BookingDistribution from "@/components/admin/booking-distribution";
 import { useDashboardOverviewData } from "@/hooks/useDashboardOverviewData";
 import { cn } from "@/lib/utils";
 
-const KES_TO_EUR_RATE = 0.006864; // ExchangeRate-API quote on 2026-11-11.
 const euroFormatter = new Intl.NumberFormat("en-IE", {
   style: "currency",
   currency: "EUR",
@@ -55,9 +54,9 @@ function compactEuro(value: number) {
   return euroFormatter.format(value);
 }
 
-function formatEuroFromKes(value: string | number) {
+function formatEuro(value: string | number) {
   const amount = Number(value);
-  return Number.isFinite(amount) ? euroFormatter.format(amount * KES_TO_EUR_RATE) : "Unavailable";
+  return Number.isFinite(amount) ? euroFormatter.format(amount) : "Unavailable";
 }
 
 function formatTrendDate(value: string) {
@@ -78,12 +77,12 @@ export default function DashboardOverview() {
     : null;
   const revenueTrend = (bookings.data?.daily_trend ?? []).slice(-7).map((item) => ({
     date: formatTrendDate(item.date),
-    amount: Math.round(item.revenue * KES_TO_EUR_RATE),
+    amount: item.revenue,
   }));
   const metrics: Metric[] = [
     {
       label: "Total revenue",
-      value: dashboard.isPending ? <SkeletonLine label="Loading metric" /> : dashboard.isError ? "Unavailable" : formatEuroFromKes(dashboard.data.all_time.revenue),
+      value: dashboard.isPending ? <SkeletonLine label="Loading metric" /> : dashboard.isError ? "Unavailable" : formatEuro(dashboard.data.all_time.revenue),
       detail: "All-time revenue",
       isError: dashboard.isError,
       retry: () => void dashboard.refetch(),
@@ -119,7 +118,7 @@ export default function DashboardOverview() {
     },
     {
       label: "Pending payments",
-      value: payments.isPending ? <SkeletonLine label="Loading metric" /> : payments.isError ? "Unavailable" : formatEuroFromKes(payments.data.summary.pending_amount),
+      value: payments.isPending ? <SkeletonLine label="Loading metric" /> : payments.isError ? "Unavailable" : formatEuro(payments.data.summary.pending_amount),
       detail: payments.isError ? "Payment report unavailable" : payments.isPending ? <SkeletonLine label="Loading payment report" className="h-3 w-28" /> : `${payments.data.summary.pending_payments.toLocaleString()} payments awaiting`,
       isError: payments.isError,
       retry: () => void payments.refetch(),
