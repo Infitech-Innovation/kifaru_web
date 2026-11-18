@@ -26,6 +26,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { logoutUser } from "@/services/auth.endpoint";
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { useAuthStore } from "@/store/useAuthStore";
 
 export const menu: { to: string; label: string; icon: LucideIcon }[] = [
@@ -80,8 +82,8 @@ export default function AdminSidebar() {
   async function handleLogout() {
     try {
       await logoutUser();
-    } catch {
-      // Local authentication is cleared below even if the server is unavailable.
+    } catch (error) {
+      toast.error("Server logout failed", { description: getApiErrorMessage(error) });
     }
 
     useAuthStore.getState().logout();

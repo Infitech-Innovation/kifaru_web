@@ -110,9 +110,10 @@ export default function DashboardOverview() {
     },
     {
       label: "Registered guests",
-      value: guests.isPending ? <SkeletonLine label="Loading metric" /> : guests.isError ? "0" : guests.data.toLocaleString(),
-      detail: "Guest accounts",
-      isError: false,
+      value: guests.isPending ? <SkeletonLine label="Loading metric" /> : guests.isError ? "Unavailable" : guests.data.toLocaleString(),
+      detail: guests.isError ? "Guest accounts unavailable" : "Guest accounts",
+      isError: guests.isError,
+      retry: () => void guests.refetch(),
       icon: Users,
       tone: "violet",
     },
@@ -215,7 +216,14 @@ export default function DashboardOverview() {
               </span>
             )}
           </header>
-          {bookings.isPending || bookings.isError || revenueTrend.length === 0 ? (
+          {bookings.isError && !bookings.data ? (
+            <div role="alert" className="mt-4 flex h-[250px] flex-col items-center justify-center gap-3 text-center text-sm text-[#8f493d] sm:h-[285px]">
+              <p>Unable to load the revenue trend.</p>
+              <button type="button" onClick={() => void bookings.refetch()} className="font-semibold underline">Retry</button>
+            </div>
+          ) : !bookings.isPending && revenueTrend.length === 0 ? (
+            <div className="mt-4 grid h-[250px] place-items-center text-sm text-[#879087] sm:h-[285px]">No revenue data available.</div>
+          ) : bookings.isPending ? (
             <div
               role="img"
               aria-label="Revenue chart placeholder"

@@ -208,9 +208,10 @@ function PropertyProfilePageContent() {
   const primaryContact = contacts[0];
   const propertySlugDisplay = loadedProperty.slug || "Slug not set";
 
-  async function handleDeleteProperty() {
-    await deleteProperty.mutateAsync(loadedProperty.slug ?? loadedProperty.id);
-    router.push("/admin/property");
+  function handleDeleteProperty() {
+    deleteProperty.mutate(loadedProperty.slug ?? loadedProperty.id, {
+      onSuccess: () => router.push("/admin/property"),
+    });
   }
 
   return (

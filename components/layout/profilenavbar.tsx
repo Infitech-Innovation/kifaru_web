@@ -6,6 +6,8 @@ import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { logoutUser } from "@/services/auth.endpoint";
 import { useAuthStore } from "@/store/useAuthStore";
+import { toast } from "sonner";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export type ProfileNavKey = "explore" | "booking" | "profile" | "payments";
 
@@ -27,8 +29,8 @@ export default function ProfileNavbar({ active, onNavigate }: ProfileNavbarProps
   async function handleLogout() {
     try {
       await logoutUser();
-    } catch {
-      // Ignore backend logout errors and still clear local auth state.
+    } catch (error) {
+      toast.error("Server logout failed", { description: getApiErrorMessage(error) });
     }
 
     useAuthStore.getState().logout();

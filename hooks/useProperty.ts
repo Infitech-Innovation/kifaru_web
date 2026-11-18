@@ -46,11 +46,6 @@ export function useCreateProperty() {
         description: `${data.name} has been added to your listings.`,
       });
     },
-    onError: (error: Error) => {
-      toast.error("Failed to create property", {
-        description: error.message || "Please try again later.",
-      });
-    },
   });
 }
 
@@ -76,11 +71,6 @@ export function useUpdateProperty() {
         description: `${data.name} has been updated.`,
       });
     },
-    onError: (error: Error) => {
-      toast.error("Failed to update property", {
-        description: error.message || "Please try again later.",
-      });
-    },
   });
 }
 
@@ -93,11 +83,6 @@ export function useDeleteProperty() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PROPERTY_QUERY_KEY,exact: true, });
       toast.success("Property deleted successfully!");
-    },
-    onError: (error: Error) => {
-      toast.error("Failed to delete property", {
-        description: error.message || "Please try again later.",
-      });
     },
   });
 }
@@ -116,11 +101,6 @@ export function useDeletePropertyContact() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PROPERTY_QUERY_KEY, exact: true });
       toast.success("Property contact deleted successfully!");
-    },
-    onError: (error: Error) => {
-      toast.error("Failed to delete property contact", {
-        description: error.message || "Please try again later.",
-      });
     },
   });
 }

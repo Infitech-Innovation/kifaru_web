@@ -95,6 +95,7 @@ function renderCalendar(query = {}) {
   const { default: Calendar } = loadModule("../features/admin/calendar/calender.tsx", {
     "react/jsx-runtime": jsxRuntime,
     react: { useState: () => [states[stateIndex++], () => {}], useMemo: (fn) => fn(), useEffect() {}, useRef: () => ({ current: date }) },
+    "@/components/ui/loading-skeleton": { LoadingSkeleton: "loading-skeleton" },
     "lucide-react": new Proxy({}, { get: () => "svg" }),
     "@/data/bookings": {
       STATUS_META: { pending: { label: "Pending" }, confirmed: { label: "Confirmed" }, completed: { label: "Completed" }, cancelled: { label: "Cancelled" } },
@@ -132,7 +133,7 @@ test("calendar distinguishes empty, loading, and API failure without dummy fallb
   const empty = renderCalendar();
   assert.ok(empty.text.includes("No occupied stays"));
   const loading = renderCalendar({ isPending: true });
-  assert.ok(loading.text.includes("Loading live bookings..."));
+  assert.ok(loading.nodes.some((node) => node.type === "loading-skeleton" && node.props.label === "Loading booking calendar"));
   assert.ok(!loading.text.includes("No occupied stays"));
   const failed = renderCalendar({ isError: true });
   assert.ok(failed.nodes.some((node) => node.props.role === "alert"));

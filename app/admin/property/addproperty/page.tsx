@@ -191,7 +191,7 @@ export default function AddPropertyPage() {
   }, [backgroundPreviewUrl]);
 
   const onSubmit: SubmitHandler<PropertyFormValues> = async (values) => {
-    await createProperty.mutateAsync(
+    createProperty.mutate(
       {
         ...propertyFormToPayload(values, {
           backgroundImage,
@@ -202,8 +202,8 @@ export default function AddPropertyPage() {
         pricing_options: pricingOptions,
         property_images: propertyImages,
       },
+      { onSuccess: () => router.push("/admin/property") },
     );
-    router.push("/admin/property");
   };
 
   const addAmenityCategory = () => {

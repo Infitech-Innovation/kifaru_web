@@ -497,7 +497,7 @@ export default function EditPropertyPage() {
     });
     const imagesToUpload = [...newPropertyImages, ...changedCurrentImages];
 
-    await updateProperty.mutateAsync({
+    updateProperty.mutate({
       slug: propertyId,
       property: {
         ...propertyFormToPayload(values, { backgroundImage }),
@@ -507,8 +507,7 @@ export default function EditPropertyPage() {
         pricing_options: pricingOptions,
         ...(imagesToUpload.length > 0 ? { property_images: imagesToUpload } : {}),
       },
-    });
-    router.push(`/admin/property/${propertyId}`);
+    }, { onSuccess: () => router.push(`/admin/property/${propertyId}`) });
   };
 
   if (propertyQuery.isLoading) {
