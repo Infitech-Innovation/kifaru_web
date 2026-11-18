@@ -1,139 +1,75 @@
-"use client";
+﻿"use client";
 
-import { MapPin, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { useInView } from "@/hooks/useInView";
-import type { Property } from "@/types/property.types";
-import { FALLBACK_IMAGE_SRC, resolveImageSrc } from "@/hooks/resolveImage";
-import { useRef } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
+import { useRef } from "react";
+import { FALLBACK_IMAGE_SRC, resolveImageSrc } from "@/hooks/resolveImage";
+import type { Property } from "@/types/property.types";
 
 interface ExploreMoreProps {
   properties: Property[];
   currentPropertyId: number;
 }
 
-const ExploreMore = ({ properties, currentPropertyId }: ExploreMoreProps) => {
-  const { ref } = useInView();
+export default function ExploreMore({ properties, currentPropertyId }: ExploreMoreProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const filteredProperties = properties.filter((property) => property.id !== currentPropertyId);
 
-  const filteredProperties = properties.filter(
-    (p) => p.id !== currentPropertyId,
-  );
-
-  const scrollByWidth = (direction: "left" | "right") => {
-    if (!containerRef.current) return;
-    const gap = Number.parseFloat(
-      window.getComputedStyle(containerRef.current).columnGap,
-    ) || 0;
-    const cardWidth = containerRef.current.firstElementChild
-      ? (containerRef.current.firstElementChild as HTMLElement).clientWidth + gap
-      : 300;
-    const scrollAmount = direction === "left" ? -cardWidth : cardWidth;
-    containerRef.current.scrollBy({ left: scrollAmount, behavior: "smooth" });
-  };
-
-  const trimWords = (text: string, wordCount: number) => {
-    const words = text.trim().split(/\s+/);
-    return words.slice(0, wordCount).join(" ") + (words.length > wordCount ? "..." : "");
-  };
+  function scrollProperties(direction: -1 | 1) {
+    const container = containerRef.current;
+    const card = container?.firstElementChild as HTMLElement | null;
+    if (!container || !card) return;
+    const gap = Number.parseFloat(window.getComputedStyle(container).columnGap) || 0;
+    container.scrollBy({ left: direction * (card.offsetWidth + gap), behavior: "smooth" });
+  }
 
   if (filteredProperties.length === 0) return null;
 
   return (
-    <section className="relative bg-gray-50 py-14 sm:py-16 md:py-24" ref={ref}>
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-12 lg:px-20">
-        {/* Header */}
-        <div className="mb-8 text-center sm:mb-12 md:mb-16">
-          <span className="text-sm font-medium tracking-widest uppercase text-gray-500">
-            Discover
-          </span>
-          <h2 className="mt-3 text-3xl leading-tight text-gray-900 sm:text-4xl md:text-5xl">
-            Explore More Properties
-          </h2>
+    <section aria-labelledby="explore-heading" className="bg-[#f7f7f4] py-16 sm:py-20 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-6 sm:mb-10">
+          <div className="max-w-2xl">
+            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-500">Discover</span>
+            <h2 id="explore-heading" className="mt-3 font-serif text-3xl leading-tight text-gray-900 sm:text-4xl md:text-5xl">
+              Explore More Properties
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-gray-500 sm:text-base">Find another place to make your own.</p>
+          </div>
+          {filteredProperties.length > 1 && (
+            <div className="flex gap-2" aria-label="Property carousel controls">
+              <button type="button" aria-label="Previous properties" aria-controls="explore-properties" onClick={() => scrollProperties(-1)} className="grid size-11 place-items-center rounded-full border border-gray-300 bg-white text-gray-700 transition hover:border-gray-900 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900">
+                <ArrowLeft className="size-4" aria-hidden="true" />
+              </button>
+              <button type="button" aria-label="Next properties" aria-controls="explore-properties" onClick={() => scrollProperties(1)} className="grid size-11 place-items-center rounded-full border border-gray-900 bg-gray-900 text-white transition hover:bg-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-900">
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Scroll Arrows */}
-        <div className="relative">
-          {/* Left Arrow */}
-          <button
-            type="button"
-            aria-label="Previous properties"
-            aria-controls="explore-properties"
-            onClick={() => scrollByWidth("left")}
-            className="absolute left-1 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow transition hover:bg-white sm:left-0"
-          >
-            <ChevronLeft className="h-5 w-5 text-gray-700 sm:h-6 sm:w-6" />
-          </button>
-
-          {/* Right Arrow */}
-          <button
-            type="button"
-            aria-label="Next properties"
-            aria-controls="explore-properties"
-            onClick={() => scrollByWidth("right")}
-            className="absolute right-1 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/80 p-2 shadow transition hover:bg-white sm:right-0"
-          >
-            <ChevronRight className="h-5 w-5 text-gray-700 sm:h-6 sm:w-6" />
-          </button>
-
-          {/* Property Grid (scrollable) */}
-          <div
-            id="explore-properties"
-            ref={containerRef}
-            className="[scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex gap-4 overflow-x-auto scroll-smooth px-1 py-4 sm:gap-6 md:gap-8 md:px-0"
-          >
-            {filteredProperties.map((p) => (
-              <div
-                key={p.id}
-                className="group flex min-h-[500px] w-[calc(100vw-4rem)] max-w-[260px] flex-shrink-0 flex-col overflow-hidden rounded-lg bg-white shadow-md sm:w-[270px] sm:max-w-none md:w-[280px] lg:w-[300px]"
-              >
-                {/* Image */}
-                <div className="relative h-64 shrink-0 overflow-hidden sm:h-72">
-                  <Image
-                    fill
-                    unoptimized
-                    sizes="(min-width: 1024px) 300px, (min-width: 768px) 280px, (min-width: 640px) 270px, 260px"
-                    src={resolveImageSrc(p.background_image) ?? FALLBACK_IMAGE_SRC}
-                    alt={p.name}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
+        <div id="explore-properties" ref={containerRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-6">
+          {filteredProperties.map((property) => (
+            <article key={property.id} className="w-[70%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
+              <Link href={`/property/${encodeURIComponent(property.slug || String(property.id))}`} className="group flex h-full flex-col overflow-hidden rounded-lg bg-white ring-1 ring-black/5 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gray-900">
+                <div className="relative aspect-[4/3] overflow-hidden bg-gray-200">
+                  <Image src={resolveImageSrc(property.background_image) ?? FALLBACK_IMAGE_SRC} alt={property.name} fill unoptimized sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 70vw" className="object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none" />
                 </div>
-
-                {/* Content */}
-                <Link href={`/property/${p.slug ?? p.id}`} className="flex flex-1 flex-col">
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <div className="mb-2 flex items-center gap-1.5 text-md text-gray-500">
-                      <MapPin className="h-3 w-3 shrink-0" />
-                      <span className="truncate">{p.location}</span>
-                    </div>
-                    <h3 className="text-xl mb-2 text-gray-900">{p.name}</h3>
-                    <p className="text-md text-gray-600 mb-4 leading-relaxed flex-1">
-                      {p.description && trimWords(p.description, 15)}
-                    </p>
-
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <span className="text-xl text-gray-900">
-                          €{p.price}
-                        </span>
-                        <span className="text-xs text-gray-500"> / night</span>
-                      </div>
-
-                      <span className="flex items-center gap-1.5 text-md font-medium text-gray-900 group-hover:gap-3 transition-all">
-                        View Details <ArrowRight className="w-4 h-4" />
-                      </span>
-                    </div>
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  {property.location && <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.1em] text-gray-500"><MapPin className="size-3.5 shrink-0" aria-hidden="true" />{property.location}</p>}
+                  <h3 className="mt-2 font-serif text-2xl leading-tight text-gray-900">{property.name}</h3>
+                  {(property.tagline || property.description) && <p className="mt-3 line-clamp-2 text-sm leading-6 text-gray-500">{property.tagline || property.description}</p>}
+                  <div className="mt-auto flex items-end justify-between gap-3 border-t border-gray-100 pt-5">
+                    <div className="pt-5">{property.price && <><span className="text-lg font-semibold text-gray-900">€{property.price}</span><span className="text-xs text-gray-500"> / night</span></>}</div>
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-gray-900">View details <ArrowRight className="size-4 transition-transform group-hover:translate-x-1 motion-reduce:transform-none" aria-hidden="true" /></span>
                   </div>
-                </Link>
-              </div>
-            ))}
-          </div>
+                </div>
+              </Link>
+            </article>
+          ))}
         </div>
       </div>
     </section>
   );
-};
-
-export default ExploreMore;
+}
