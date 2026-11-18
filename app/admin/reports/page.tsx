@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
+import { SkeletonLine } from "@/components/ui/loading-skeleton";
 import { useQuery } from "@tanstack/react-query";
 import {
   Area,
@@ -125,7 +126,7 @@ function MetricCard({
   tone,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   detail: string;
   icon: LucideIcon;
   tone: string;
@@ -276,7 +277,7 @@ export default function AdminReportsPage() {
       value: bookings.data
         ? formatKES(bookings.data.summary.total_revenue)
         : bookings.isPending
-          ? "Loading…"
+          ? <SkeletonLine label="Loading report metric" />
           : formatKES(0),
       detail: bookings.data
         ? `${numberFormatter.format(bookings.data.summary.confirmed_bookings)} confirmed bookings`
@@ -289,7 +290,7 @@ export default function AdminReportsPage() {
       value: bookings.data
         ? numberFormatter.format(bookings.data.summary.total_bookings)
         : bookings.isPending
-          ? "Loading…"
+          ? <SkeletonLine label="Loading report metric" />
           : numberFormatter.format(0),
       detail: bookings.data
         ? `${numberFormatter.format(bookings.data.summary.pending_bookings)} pending`
@@ -302,7 +303,7 @@ export default function AdminReportsPage() {
       value:
         averageOccupancy === null
           ? properties.isPending
-            ? "Loading…"
+            ? <SkeletonLine label="Loading report metric" />
             : "0.0%"
           : `${averageOccupancy.toFixed(1)}%`,
       detail: properties.data
@@ -316,7 +317,7 @@ export default function AdminReportsPage() {
       value: bookings.data
         ? formatKES(bookings.data.summary.avg_booking_value)
         : bookings.isPending
-          ? "Loading…"
+          ? <SkeletonLine label="Loading report metric" />
           : formatKES(0),
       detail: bookings.data
         ? `${bookings.data.summary.avg_stay_duration} nights average stay`

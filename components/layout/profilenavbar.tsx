@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Compass, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { logoutUser } from "@/services/auth.endpoint";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -16,10 +16,11 @@ type ProfileNavbarProps = {
 
 export default function ProfileNavbar({ active, onNavigate }: ProfileNavbarProps) {
   const router = useRouter();
-  const links: { key: ProfileNavKey; label: string; href: string }[] = [
+  const links: { key: ProfileNavKey; label: string; href: string; disabled?: boolean }[] = [
     { key: "explore", label: "Explore", href: "/" },
     { key: "booking", label: "My Booking", href: "/profile/booking" },
-    { key: "payments", label: "Payments", href: "/profile/payments" },
+    // the payments page is disabled for now
+    { key: "payments", label: "Payments", href: "/profile/payments", disabled: true },
     { key: "profile", label: "Profile", href: "/profile/profile" },
   ];
 
@@ -47,7 +48,11 @@ export default function ProfileNavbar({ active, onNavigate }: ProfileNavbarProps
           />
         </Link>
         <nav aria-label="Profile navigation" className="flex flex-wrap items-center gap-1 max-sm:order-last max-sm:w-full max-sm:justify-center max-sm:gap-0">
-          {links.map((l) => (
+          {links.map((l) => l.disabled ? (
+            <button key={l.key} type="button" disabled className="cursor-not-allowed rounded-full px-4 py-2 text-sm text-[var(--kifaru-body)] opacity-50 max-sm:px-2.5 max-sm:text-[13px]">
+              {l.label}
+            </button>
+          ) : (
             <Link
               key={l.key}
               href={l.href}

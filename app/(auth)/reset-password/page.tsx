@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
@@ -176,7 +177,7 @@ export default function ResetPasswordPage() {
       fallback={
         <main className="grid min-h-screen bg-[var(--kifaru-surface)] px-4 py-10 text-[var(--kifaru-primary)]">
           <section className="mx-auto w-full max-w-[560px] rounded-xl border border-black/10 bg-white/80 p-8 shadow-sm max-sm:p-6">
-            <p className="text-sm text-[var(--kifaru-body)]">Loading reset form…</p>
+            <LoadingSkeleton label="Loading reset form" variant="form" />
           </section>
         </main>
       }

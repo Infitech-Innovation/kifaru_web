@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import type { LoginFormInputs } from "@/types/auth.types";
@@ -143,7 +144,7 @@ export default function UserLogin() {
       fallback={
         <main className="grid min-h-screen bg-[var(--kifaru-surface)] px-4 py-10 text-[var(--kifaru-primary)]">
           <section className="mx-auto grid w-full max-w-[1120px] grid-cols-[minmax(0,0.85fr)_minmax(520px,0.75fr)] items-center gap-10 max-md:grid-cols-1">
-            <div className="text-sm text-[var(--kifaru-body)]">Loading sign in…</div>
+            <LoadingSkeleton label="Loading sign in" variant="form" />
           </section>
         </main>
       }

@@ -1,6 +1,8 @@
 // import { createFileRoute } from "@tanstack/react-router";
 "use client";
 
+import { LoadingSkeleton, SkeletonLine } from "@/components/ui/loading-skeleton";
+
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import {
@@ -300,9 +302,7 @@ export default function ReviewsPage() {
 
           <div className="space-y-3 p-3 sm:p-4">
             {reviewsQuery.isLoading ? (
-              <p role="status" className="px-5 py-12 text-center text-sm text-[#879087]">
-                Loading reviews…
-              </p>
+              <LoadingSkeleton label="Loading reviews" variant="list" />
             ) : reviewsQuery.isError ? (
               <div role="alert" className="px-5 py-12 text-center">
                 <p className="text-sm font-semibold text-[#39483d]">Unable to load reviews</p>
@@ -573,7 +573,9 @@ export default function ReviewsPage() {
                   </div>
                   <div>
                     <label className={label} htmlFor="review-property">Property</label>
-                    <select
+                    {propertiesQuery.isLoading ? (
+                      <SkeletonLine label="Loading properties" className="h-10 w-full" />
+                    ) : <select
                       id="review-property"
                       className={field}
                       value={form.property}
@@ -586,7 +588,7 @@ export default function ReviewsPage() {
                       }
                     >
                       <option value="" disabled>
-                        {propertiesQuery.isLoading ? "Loading properties…" : "Select a property"}
+                        Select a property
                       </option>
                       {selected &&
                         !properties.some((property) => property.id === selected.property) && (
@@ -595,7 +597,7 @@ export default function ReviewsPage() {
                       {properties.map((property) => (
                         <option key={property.id} value={property.id}>{property.name}</option>
                       ))}
-                    </select>
+                    </select>}
                     {propertiesQuery.isError ? (
                       <p role="alert" className="mt-1 text-xs text-red-600">
                         Unable to load properties for this review.

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { useMemo, useState } from "react";
 import {
   TABS,
@@ -124,9 +125,7 @@ export default function AdminBookingsPage() {
 
           <div className="flex flex-col gap-3.5">
             {isPending ? (
-              <div className="rounded-lg border border-dashed border-black/10 p-14 text-center text-[var(--kifaru-body)]">
-                Loading bookings…
-              </div>
+              <LoadingSkeleton label="Loading bookings" variant="list" />
             ) : isError ? (
               <div className="rounded-lg border border-dashed border-black/10 p-14 text-center text-[var(--kifaru-body)]">
                 Unable to load bookings.{" "}

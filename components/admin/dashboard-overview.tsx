@@ -1,6 +1,7 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
+import { SkeletonLine } from "@/components/ui/loading-skeleton";
 import {
   Banknote,
   CalendarDays,
@@ -32,8 +33,8 @@ const euroFormatter = new Intl.NumberFormat("en-IE", {
 
 type Metric = {
   label: string;
-  value: string;
-  detail: string;
+  value: ReactNode;
+  detail: ReactNode;
   isError: boolean;
   retry?: () => void;
   icon: LucideIcon;
@@ -82,7 +83,7 @@ export default function DashboardOverview() {
   const metrics: Metric[] = [
     {
       label: "Total revenue",
-      value: dashboard.isPending ? "Loading…" : dashboard.isError ? "Unavailable" : formatEuroFromKes(dashboard.data.all_time.revenue),
+      value: dashboard.isPending ? <SkeletonLine label="Loading metric" /> : dashboard.isError ? "Unavailable" : formatEuroFromKes(dashboard.data.all_time.revenue),
       detail: "All-time revenue",
       isError: dashboard.isError,
       retry: () => void dashboard.refetch(),
@@ -91,7 +92,7 @@ export default function DashboardOverview() {
     },
     {
       label: "Total bookings",
-      value: dashboard.isPending ? "Loading…" : dashboard.isError ? "Unavailable" : dashboard.data.all_time.bookings.toLocaleString(),
+      value: dashboard.isPending ? <SkeletonLine label="Loading metric" /> : dashboard.isError ? "Unavailable" : dashboard.data.all_time.bookings.toLocaleString(),
       detail: "All-time bookings",
       isError: dashboard.isError,
       retry: () => void dashboard.refetch(),
@@ -100,7 +101,7 @@ export default function DashboardOverview() {
     },
     {
       label: "Properties",
-      value: dashboard.isPending ? "Loading…" : dashboard.isError ? "Unavailable" : dashboard.data.all_time.properties.toLocaleString(),
+      value: dashboard.isPending ? <SkeletonLine label="Loading metric" /> : dashboard.isError ? "Unavailable" : dashboard.data.all_time.properties.toLocaleString(),
       detail: "Listed properties",
       isError: dashboard.isError,
       retry: () => void dashboard.refetch(),
@@ -109,7 +110,7 @@ export default function DashboardOverview() {
     },
     {
       label: "Registered guests",
-      value: guests.isPending ? "Loading…" : guests.isError ? "0" : guests.data.toLocaleString(),
+      value: guests.isPending ? <SkeletonLine label="Loading metric" /> : guests.isError ? "0" : guests.data.toLocaleString(),
       detail: "Guest accounts",
       isError: false,
       icon: Users,
@@ -117,8 +118,8 @@ export default function DashboardOverview() {
     },
     {
       label: "Pending payments",
-      value: payments.isPending ? "Loading…" : payments.isError ? "Unavailable" : formatEuroFromKes(payments.data.summary.pending_amount),
-      detail: payments.isError ? "Payment report unavailable" : payments.isPending ? "Loading payment report…" : `${payments.data.summary.pending_payments.toLocaleString()} payments awaiting`,
+      value: payments.isPending ? <SkeletonLine label="Loading metric" /> : payments.isError ? "Unavailable" : formatEuroFromKes(payments.data.summary.pending_amount),
+      detail: payments.isError ? "Payment report unavailable" : payments.isPending ? <SkeletonLine label="Loading payment report" className="h-3 w-28" /> : `${payments.data.summary.pending_payments.toLocaleString()} payments awaiting`,
       isError: payments.isError,
       retry: () => void payments.refetch(),
       icon: Clock3,
@@ -127,7 +128,7 @@ export default function DashboardOverview() {
     {
       label: "Occupancy rate",
       value: properties.isPending
-        ? "Loading…"
+        ? <SkeletonLine label="Loading metric" />
         : properties.isError
           ? "Unavailable"
           : averageOccupancy === null

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { Suspense, useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -391,15 +392,7 @@ function TransactionsPageContent() {
             <tbody className="divide-y divide-[#eff0eb]">
               {isPending ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-16 text-center sm:px-6">
-                    <RefreshCw
-                      className="mx-auto size-5 animate-spin text-[#718d73]"
-                      aria-hidden="true"
-                    />
-                    <p className="mt-3 text-sm font-medium text-[#657168]">
-                      Loading transactions…
-                    </p>
-                  </td>
+                  <td colSpan={6} className="px-5 py-4 sm:px-6"><LoadingSkeleton label="Loading transactions" variant="list" /></td>
                 </tr>
               ) : isError ? (
                 <tr>

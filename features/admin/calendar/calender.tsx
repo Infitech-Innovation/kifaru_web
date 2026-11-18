@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import {
   CalendarCheck,
   CalendarDays,
@@ -240,10 +241,10 @@ export default function AdminCalendarPage() {
     return (
       <section className="admin-page mx-auto w-full max-w-[1440px] space-y-5 pb-10 text-[#29382f]">
         <h1 className="text-[28px] font-semibold tracking-tight">Booking calendar</h1>
-        <div role={isError ? "alert" : "status"} className="rounded-lg border border-[#e9e7df] bg-white p-10 text-center text-sm text-[#758077]">
-          <p>{isError ? "Unable to load live bookings. Please try again." : "Loading live bookings..."}</p>
+        {isPending ? <LoadingSkeleton label="Loading booking calendar" variant="chart" /> : <div role="alert" className="rounded-lg border border-[#e9e7df] bg-white p-10 text-center text-sm text-[#758077]">
+          <p>Unable to load live bookings. Please try again.</p>
           {isError && <button type="button" disabled={isFetching} onClick={() => void refetch()} className="mt-4 rounded-md border border-[#e9e7df] px-4 py-2 font-semibold text-[#526b59] disabled:opacity-50">{isFetching ? "Retrying..." : "Retry"}</button>}
-        </div>
+        </div>}
       </section>
     );
   }

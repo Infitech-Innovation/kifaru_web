@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { useForgetPassword, useGetProfile, useUpdateProfile } from "@/hooks/useAuth";
@@ -75,7 +76,7 @@ export default function ViewProfile({ context = "guest", initialTab = "overview"
     finally { requestingReset.current = false; }
   }
 
-  if (profileQuery.isPending) return <section className="account-profile mx-auto max-w-[1040px] p-5" role="status">Loading your profile...</section>;
+  if (profileQuery.isPending) return <LoadingSkeleton label="Loading profile" />;
   if (profileQuery.isError || !profile) return <section className="account-profile mx-auto max-w-[1040px] space-y-4 p-5">
     <h1>My profile</h1><Feedback error>Unable to load your live profile. Please try again.</Feedback>
     <button type="button" className={buttonClass} onClick={() => void profileQuery.refetch()} disabled={profileQuery.isFetching}>Retry profile</button>
@@ -114,7 +115,7 @@ export default function ViewProfile({ context = "guest", initialTab = "overview"
           </article>
           {context !== "admin" && <section aria-label="Booking summary" className={panelClass}>
             <h2 className="mb-4">Your bookings</h2>
-            {bookingsQuery.isPending ? <p role="status" className="text-xs">Loading bookings...</p> : bookingsQuery.isError ? <div className="space-y-3"><Feedback error>Unable to load your bookings.</Feedback><button type="button" onClick={() => void bookingsQuery.refetch()} className="text-xs underline">Retry bookings</button></div> : <div className="grid grid-cols-3 gap-3">{[{ label: "Total bookings", value: summary.total }, { label: "Pending / confirmed", value: summary.upcoming }, { label: "Completed stays", value: summary.completed }].map((item) => <div key={item.label}><p className="text-xl font-semibold">{item.value}</p><p className="mt-1 text-xs text-[var(--kifaru-body)]">{item.label}</p></div>)}</div>}
+            {bookingsQuery.isPending ? <LoadingSkeleton label="Loading bookings" variant="list" /> : bookingsQuery.isError ? <div className="space-y-3"><Feedback error>Unable to load your bookings.</Feedback><button type="button" onClick={() => void bookingsQuery.refetch()} className="text-xs underline">Retry bookings</button></div> : <div className="grid grid-cols-3 gap-3">{[{ label: "Total bookings", value: summary.total }, { label: "Pending / confirmed", value: summary.upcoming }, { label: "Completed stays", value: summary.completed }].map((item) => <div key={item.label}><p className="text-xl font-semibold">{item.value}</p><p className="mt-1 text-xs text-[var(--kifaru-body)]">{item.label}</p></div>)}</div>}
           </section>}
         </div>
         <aside className="space-y-5">

@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useProperties, usePropertyDetails, useReviews } from "@/hooks/useProperty";
@@ -36,7 +37,7 @@ export default function PropertyDetailsPage() {
 
   useEffect(() => { window.scrollTo(0, 0); }, [slug]);
 
-  if (isLoading) return <main className="grid min-h-[60vh] place-items-center" role="status">Loading property...</main>;
+  if (isLoading) return <LoadingSkeleton label="Loading property" />;
   if (isError) return <main className="py-20 text-center" role="alert"><p>{error?.message || "Something went wrong"}</p><button type="button" onClick={() => void refetch()} className="mt-4 rounded-md border px-5 py-2">Try again</button></main>;
   if (!property) return <main className="py-20 text-center">Property not found</main>;
 

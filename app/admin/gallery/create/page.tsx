@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { Suspense, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { GalleryForm } from "@/features/admin/gallery/createeditgallery";
@@ -47,9 +48,7 @@ function GalleryCreateEditPageContent() {
 
   if (isLoading) {
     return (
-      <div className="grid min-h-[50vh] place-items-center text-[#172338]">
-        <p className="font-serif text-lg">Loading gallery image...</p>
-      </div>
+      <LoadingSkeleton label="Loading gallery image" variant="form" />
     );
   }
 
@@ -82,9 +81,7 @@ export default function Page() {
   return (
     <Suspense
       fallback={
-        <div className="grid min-h-[50vh] place-items-center text-[#172338]">
-          <p className="font-serif text-lg">Loading gallery form...</p>
-        </div>
+        <LoadingSkeleton label="Loading gallery form" variant="form" />
       }
     >
       <GalleryCreateEditPageContent />

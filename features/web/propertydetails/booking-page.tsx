@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
@@ -80,7 +81,7 @@ export default function PropertyBookingPage({ slug }: {
   if (bookingCreated) return <main className="grid min-h-[65vh] place-items-center" role="status">Booking created. Opening your confirmation...</main>;
 
   if (selection === undefined || isLoading || (property && calendar.isLoading)) {
-    return <main className="grid min-h-[60vh] place-items-center" role="status">Loading booking...</main>;
+    return <LoadingSkeleton label="Loading booking" variant="form" />;
   }
 
   if (isError || calendar.isError) {

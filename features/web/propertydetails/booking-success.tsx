@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Check, Users } from "lucide-react";
 import { format, parseISO } from "date-fns";
@@ -9,7 +10,7 @@ export default function BookingSuccess({ slug }: { slug: string }) {
   const receipt = useBookingReceipt(slug);
   const propertyHref = `/property/${encodeURIComponent(slug)}`;
 
-  if (receipt === undefined) return <main className="grid min-h-[65vh] place-items-center" role="status">Loading your booking confirmation...</main>;
+  if (receipt === undefined) return <LoadingSkeleton label="Loading booking confirmation" variant="form" />;
 
   if (!receipt) {
     return <main className="mx-auto flex min-h-[65vh] max-w-xl flex-col items-center justify-center gap-5 px-4 py-16 text-center"><h1 className="font-serif text-3xl">No recent booking found</h1><p className="text-muted-foreground">Return to the property to make a booking.</p><Link href={propertyHref} className="rounded-md bg-primary px-5 py-3 text-primary-foreground">Back to property</Link></main>;

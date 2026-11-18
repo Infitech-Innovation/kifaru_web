@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { useMemo } from "react";
 import { useAdminBookings } from "@/hooks/useAdminBookings";
@@ -47,9 +48,7 @@ export default function BookingDistribution() {
       </header>
 
       {isPending ? (
-        <div role="status" className="grid min-h-[280px] flex-1 place-items-center text-xs text-[#879087]">
-          Loading booking distribution…
-        </div>
+        <LoadingSkeleton label="Loading booking distribution" variant="chart" className="mt-4 flex-1" />
       ) : isError ? (
         <div role="alert" className="flex min-h-[280px] flex-1 flex-col items-center justify-center gap-3 text-center">
           <p className="text-xs text-[#8f493d]">We couldn’t load booking counts.</p>

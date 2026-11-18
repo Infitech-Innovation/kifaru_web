@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import ProfileNavbar from "@/components/layout/profilenavbar";
 import { TABS, type BookingTabKey } from "@/data/bookings";
 import { BookingCard } from "@/features/profile/viewbooking";
@@ -38,7 +39,7 @@ export default function BookingPage() {
               {query.isError ? (
                 <div role="alert" className="rounded-lg border border-black/10 bg-white p-10 text-center text-[13px] text-[var(--kifaru-body)]"><p>Unable to load your bookings. Please try again.</p><button type="button" disabled={query.isFetching} className="mt-3 text-xs font-medium underline disabled:opacity-50" onClick={() => void query.refetch()}>Retry bookings</button></div>
               ) : query.isPending ? (
-                <div role="status" className="rounded-lg border border-black/10 bg-white p-10 text-center text-[13px] text-[var(--kifaru-body)]">Loading your bookings...</div>
+                <LoadingSkeleton label="Loading bookings" variant="list" />
               ) : filtered.length === 0 ? (
                 <div className="rounded-lg border border-dashed border-black/15 p-10 text-center text-[13px] text-[var(--kifaru-body)]">{bookings.length === 0 ? "You haven't made any bookings yet." : "No bookings in this category yet."}</div>
               ) : filtered.map((booking) => <BookingCard key={booking.id} booking={booking} onOpen={setSelectedId} />)}

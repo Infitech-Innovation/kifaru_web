@@ -1,5 +1,6 @@
 "use client";
 
+import { LoadingSkeleton, SkeletonLine } from "@/components/ui/loading-skeleton";
 import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -172,7 +173,7 @@ function PromoSummaryCard({
   tone,
 }: {
   label: string;
-  value: string | number;
+  value: React.ReactNode;
   supporting: string;
   icon: typeof TicketPercent;
   tone: "green" | "amber" | "neutral";
@@ -371,9 +372,7 @@ export default function PromoCodesPage({
       (editPromoQuery.isLoading || initializedPromoId !== editingPromo?.id)
     ) {
       return (
-        <div role="status" className="mx-auto grid min-h-[50vh] max-w-3xl place-items-center text-sm text-[#758077]">
-          Loading promo code…
-        </div>
+        <LoadingSkeleton label="Loading promo code" variant="form" className="max-w-3xl" />
       );
     }
 
@@ -677,21 +676,21 @@ export default function PromoCodesPage({
       <section aria-label="Promo code summary" className="grid gap-3 sm:grid-cols-3">
         <PromoSummaryCard
           label="Total promo codes"
-          value={promoList.data?.count ?? (promoList.isLoading ? "…" : "—")}
+          value={promoList.data?.count ?? (promoList.isLoading ? <SkeletonLine label="Loading promo count" /> : "—")}
           supporting="Across all pages"
           icon={TicketPercent}
           tone="neutral"
         />
         <PromoSummaryCard
           label="Active on this page"
-          value={unavailableSummary ? "—" : activeOnPage}
+          value={promoList.isLoading ? <SkeletonLine label="Loading active promo count" /> : unavailableSummary ? "—" : activeOnPage}
           supporting={unavailableSummary ? "Could not load codes" : "Available and valid"}
           icon={Sparkles}
           tone="green"
         />
         <PromoSummaryCard
           label="Redemptions on this page"
-          value={unavailableSummary ? "—" : redemptionsOnPage}
+          value={promoList.isLoading ? <SkeletonLine label="Loading redemptions" /> : unavailableSummary ? "—" : redemptionsOnPage}
           supporting={unavailableSummary ? "Could not load codes" : "Uses by listed codes"}
           icon={Users}
           tone="amber"
@@ -881,7 +880,7 @@ export default function PromoCodesPage({
               ? `${promos.length} codes on this page · ${promoList.data.count} total`
               : unavailableSummary
                 ? "Promo code totals unavailable"
-                : "Loading promo codes…"}
+                : <SkeletonLine label="Loading promo code totals" className="h-3 w-32" />}
           </p>
           <div className="flex items-center justify-end gap-2">
             <button
@@ -922,7 +921,7 @@ export default function PromoCodesPage({
               <div className="min-w-0">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#78847a]">Promo details</p>
                 <h2 id="promo-detail-title" className="mt-1 truncate font-mono text-lg font-bold tracking-[0.03em] text-[#344239]">
-                  {detailPromo?.code ?? "Loading promo…"}
+                  {detailPromo?.code ?? <SkeletonLine label="Loading promo" />}
                 </h2>
               </div>
               <button
