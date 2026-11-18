@@ -4,6 +4,7 @@ import { Baskervville } from "next/font/google";
 import { cn } from "@/lib/utils";
 import Script from "next/script";
 import QueryProvider from "@/lib/query-provider";
+import { siteUrl } from "@/lib/seo";
 
 const baskervville = Baskervville({
   subsets: ["latin"],
@@ -13,8 +14,17 @@ const baskervville = Baskervville({
 });
 
 export const metadata: Metadata = {
-  title: "Kifaru Dashboard",
-  description: "Guest profile dashboard for Kifaru stays and concierge bookings.",
+  ...(siteUrl && { metadataBase: new URL(siteUrl) }),
+  title: { default: "Kifaru Impact Retreat | Purposeful Stays", template: "%s | Kifaru Impact Retreat" },
+  description: "Discover Kifaru Impact Retreat, a collection of distinctive stays connecting people, places and purpose.",
+  openGraph: {
+    type: "website",
+    siteName: "Kifaru Impact Retreat",
+    title: "Kifaru Impact Retreat | Purposeful Stays",
+    description: "Discover distinctive stays connecting people, places and purpose.",
+    ...(siteUrl && { url: siteUrl, images: [new URL("/images/hero-bg.webp", siteUrl).toString()] }),
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
