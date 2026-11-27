@@ -23,6 +23,7 @@ type ViewBookingDetailsProps = {
   onBack: () => void;
   context?: "guest" | "admin";
   onUpdateStatus?: () => void;
+  onCancelBooking?: () => void;
 };
 
 function formatEUR(amount: string | number) {
@@ -104,7 +105,7 @@ function DetailRow({ label, children, block = false }: { label: string; children
 const panelClass = "rounded-lg border border-black/10 bg-white/70 p-6 shadow-sm";
 const actionClass = "mt-2.5 block w-full rounded-lg border border-black/10 bg-transparent px-4 py-3 text-left text-[13.5px] text-[var(--kifaru-primary)] transition-colors hover:bg-white";
 
-export default function ViewBookingDetails({ booking, onBack, context = "guest", onUpdateStatus }: ViewBookingDetailsProps) {
+export default function ViewBookingDetails({ booking, onBack, context = "guest", onUpdateStatus, onCancelBooking }: ViewBookingDetailsProps) {
   const [notes, setNotes] = useState("");
   const isAdmin = context === "admin";
   const status = STATUS_META[booking.status];
@@ -112,7 +113,7 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest",
     ? PAYMENT_META[booking.payment_status]
     : null;
   const showPayment = needsPayment(booking);
-  const showCancel = canCancelBooking(booking);
+  const showCancel = isAdmin ? booking.status === "pending" || booking.status === "confirmed" : canCancelBooking(booking);
   const showReceipt = isFullyPaid(booking) && !showCancel;
 
   const extras: string[] = [];
@@ -221,13 +222,13 @@ export default function ViewBookingDetails({ booking, onBack, context = "guest",
             <section className={panelClass}>
               <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--kifaru-accent)]">Actions</p>
               {showPayment && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>Record full payment</button>}
-              {showCancel && <button className={`${actionClass} mt-0 border-[color:color-mix(in_srgb,var(--kifaru-danger)_35%,transparent)] text-[var(--kifaru-danger)]`}>Cancel booking</button>}
               {!showPayment && !showCancel && <button className={`${actionClass} mt-0 border-0 bg-[var(--kifaru-primary)] font-semibold text-white`}>Review booking</button>}
               <p className="mt-2 text-[11.5px] text-[var(--kifaru-body)]">
                 {showPayment && "Payment is still due. Confirm payment status before marking this booking complete."}
-                {showCancel && "This booking is paid and the stay date has not passed, so it can still be cancelled."}
+                {showCancel && (booking.payment_status === "completed" ? "This booking can be cancelled. Payments and refunds are handled separately." : "This booking can be cancelled even if payment is outstanding.")}
                 {!showPayment && !showCancel && "Use the guest details and notes to coordinate stay follow-up."}
               </p>
+              {showCancel && onCancelBooking && <button type="button" onClick={onCancelBooking} className="mt-2.5 block w-full rounded-lg border border-red-300 bg-red-100 px-4 py-3 text-left text-[13.5px] font-semibold text-red-800 transition-colors hover:bg-red-200">Cancel booking</button>}
               <button className={actionClass}>Contact guest</button>
               {onUpdateStatus && <button type="button" className={actionClass} onClick={onUpdateStatus}>Update booking status</button>}
               <button className={actionClass}>Assign follow-up</button>

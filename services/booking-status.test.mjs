@@ -14,6 +14,7 @@ function loadModule(relativePath, mocks) {
     URL, URLSearchParams,
     module: loaded, exports: loaded.exports,
     require: (name) => {
+      if (name === "./payment.endpoints") return {};
       assert.ok(Object.hasOwn(mocks, name), `Unexpected dependency: ${name}`);
       return mocks[name];
     },
@@ -184,7 +185,7 @@ test("successful mutation refreshes the selected booking, list, availability, an
   assert.equal(mutation.retry, false);
   assert.equal(cached[0].status, "confirmed");
   assert.equal(cached[1].status, "pending");
-  assert.deepEqual(invalidations, [["admin", "bookings"], [["property-bookings"]], ["reports"]]);
+  assert.deepEqual(invalidations, [["admin", "bookings"], ["admin", "booking", 42], [["property-bookings"]], ["reports"]]);
 });
 
 function renderDialog({ selected = null, pending = false, failure = null, status = "pending" } = {}) {

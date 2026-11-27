@@ -2,6 +2,7 @@
 
 import { LoadingSkeleton } from "@/components/ui/loading-skeleton";
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
   TABS,
   type AccommodationDisplayType,
@@ -12,6 +13,7 @@ import { BookingCard } from "@/features/profile/viewbooking";
 import ViewBookingDetails from "@/features/profile/viewbookingdetails";
 import BookingStatusDialog from "@/features/admin/bookings/booking-status-dialog";
 import { useAdminBookings } from "@/hooks/useAdminBookings";
+import { bookingApi } from "@/services/booking.endpoints";
 import type { Booking } from "@/types/booking.types";
 import type { PaymentStatus } from "@/types/payment.types";
 
@@ -58,7 +60,13 @@ export default function AdminBookingsPage() {
   const [tab, setTab] = useState<BookingTabKey>("all");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const { data: response, isPending, isError, refetch } = useAdminBookings();
+  const details = useQuery({
+    queryKey: ["admin", "booking", selectedId],
+    queryFn: () => bookingApi.getById(selectedId!),
+    enabled: selectedId !== null,
+  });
   const bookings = useMemo(
     () => (response ?? []).map(toDisplayBooking),
     [response],
@@ -69,16 +77,20 @@ export default function AdminBookingsPage() {
     return bookings.filter((booking) => booking.status === tab);
   }, [bookings, tab]);
 
-  const selectedBooking =
-    bookings.find((booking) => booking.id === selectedId) || null;
+  const selectedBooking = details.data ? toDisplayBooking(details.data) : null;
 
   return (
     <div className="min-h-screen bg-[var(--kifaru-surface)] text-[var(--kifaru-primary)]">
-      {selectedBooking ? (
+      {selectedId !== null ? selectedBooking ? (
         <>
-          <ViewBookingDetails booking={selectedBooking} onBack={() => { setStatusDialogOpen(false); setSelectedId(null); }} context="admin" onUpdateStatus={() => setStatusDialogOpen(true)} />
-          {statusDialogOpen && <BookingStatusDialog key={selectedBooking.id} booking={selectedBooking} onClose={() => setStatusDialogOpen(false)} />}
+          <ViewBookingDetails booking={selectedBooking} onBack={() => { setStatusDialogOpen(false); setSelectedId(null); }} context="admin" onUpdateStatus={() => { setCancelling(false); setStatusDialogOpen(true); }} onCancelBooking={() => { setCancelling(true); setStatusDialogOpen(true); }} />
+          {statusDialogOpen && <BookingStatusDialog key={selectedBooking.id} booking={selectedBooking} initialStatus={cancelling ? "cancelled" : null} onClose={() => setStatusDialogOpen(false)} />}
         </>
+      ) : (
+        <main className="admin-page mx-auto w-full max-w-[1040px] pb-10">
+          <button type="button" className="mb-6 underline" onClick={() => setSelectedId(null)}>Back to bookings</button>
+          {details.isPending ? <LoadingSkeleton label="Loading booking details" variant="list" /> : <div role="alert">Unable to load booking details. <button type="button" className="underline" onClick={() => void details.refetch()}>Try again</button></div>}
+        </main>
       ) : (
         <main className="admin-page mx-auto w-full max-w-[1040px] pb-10">
           <div className="mb-2 flex flex-wrap items-end justify-between gap-4">
@@ -139,7 +151,7 @@ export default function AdminBookingsPage() {
               </div>
             ) : (
               filtered.map((booking) => (
-                <BookingCard key={booking.id} booking={booking} onOpen={setSelectedId} />
+                <BookingCard key={booking.id} booking={booking} onOpen={setSelectedId} context="admin" />
               ))
             )}
           </div>

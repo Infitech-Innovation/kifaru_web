@@ -38,3 +38,46 @@ export interface Payment {
 }
 
 export type PaginatedPayments<T> = PaginatedResponse<T>;
+
+// The manual payment endpoints use a different representation from the
+// existing admin payments list and checkout endpoints.
+export type ManualPaymentMethod = "bank_transfer" | "mpesa";
+export type ManualPaymentStatus = "pending" | "partial" | "completed" | "refunded";
+
+export interface PaymentRecordPayload {
+  booking: number;
+  payment_method: ManualPaymentMethod;
+  amount: string;
+  currency?: string;
+  prepayment_amount?: string;
+  remaining_amount?: string;
+  bank_transfer_reference?: string;
+  mpesa_receipt_number?: string;
+  mpesa_phone_number?: string;
+  payment_status?: ManualPaymentStatus;
+  notes?: string;
+  completed_at?: string | null;
+}
+
+export type PaymentUpdatePayload = Partial<PaymentRecordPayload>;
+
+export interface PaymentRecord {
+  booking: number;
+  payment_method: ManualPaymentMethod;
+  amount: string;
+  currency: string;
+  prepayment_amount: string;
+  remaining_amount: string;
+  bank_transfer_reference: string;
+  mpesa_receipt_number: string;
+  mpesa_phone_number: string;
+  payment_status: ManualPaymentStatus;
+  notes: string;
+  completed_at: string | null;
+}
+
+export type BookingPayment = Omit<PaymentRecord, "booking"> & {
+  id: number;
+  transaction_id: string;
+  created_at: string;
+};

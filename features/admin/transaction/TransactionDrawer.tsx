@@ -9,15 +9,16 @@ interface TransactionDrawerProps {
   transaction: AdminTransaction | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onEdit: () => void;
 }
 
 function formatMoney(transaction: AdminTransaction) {
   const amount = Number(transaction.amount);
-  return new Intl.NumberFormat("en-IE", {
+  if (!Number.isFinite(amount)) return "—";
+  try { return new Intl.NumberFormat("en-IE", {
     style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0,
-  }).format(Number.isFinite(amount) ? amount : 0);
+    currency: transaction.currency,
+  }).format(amount); } catch { return `${transaction.amount} ${transaction.currency}`; }
 }
 
 function formatDate(value: string | null) {
@@ -35,11 +36,12 @@ export default function TransactionDrawer({
   transaction,
   open,
   onOpenChange,
+  onEdit,
 }: TransactionDrawerProps) {
   if (!open || !transaction) return null;
 
   const methodLabel =
-    transaction.payment_method === "mpesa"
+    (transaction.payment_method as string) === "bank_transfer" ? "Bank transfer" : transaction.payment_method === "mpesa"
       ? `M-Pesa${transaction.mpesa_receipt_number ? ` - ${transaction.mpesa_receipt_number}` : ""}`
       : `${transaction.card_type ?? "Card"}${transaction.card_number_last4 ? ` ending ${transaction.card_number_last4}` : ""}`;
 
@@ -70,6 +72,7 @@ export default function TransactionDrawer({
 
         <div className="mt-4">
           <StatusBadge status={transaction.payment_status} />
+          <button type="button" onClick={onEdit} className="ml-3 rounded-lg border border-black/10 px-3 py-1 text-sm font-semibold">Update payment</button>
         </div>
 
         <div className="mt-6 space-y-6">

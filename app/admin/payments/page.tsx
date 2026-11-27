@@ -17,22 +17,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { useSearchParams } from "next/navigation";
 import TransactionDrawer from "@/features/admin/transaction/TransactionDrawer";
+import PaymentDialog from "@/features/admin/transaction/PaymentDialog";
 import { useAdminPayments } from "@/hooks/useAdminPayments";
 import { cn } from "@/lib/utils";
 import type { Payment, PaymentMethod, PaymentStatus } from "@/types/payment.types";
 import type { AdminTransaction } from "@/types/transaction.types";
 
-type StatusFilter = "all" | PaymentStatus;
-type MethodFilter = "all" | PaymentMethod;
+type StatusFilter = "all" | PaymentStatus | "partial" | "refunded";
+type MethodFilter = "all" | PaymentMethod | "bank_transfer";
 
 interface TransactionsSearch {
   page: number;
@@ -41,8 +35,8 @@ interface TransactionsSearch {
   q: string;
 }
 
-const statusFilters: StatusFilter[] = ["all", "completed", "pending", "failed"];
-const methodFilters: MethodFilter[] = ["all", "card", "mpesa"];
+const statusFilters: StatusFilter[] = ["all", "completed", "pending", "failed", "partial", "refunded"];
+const methodFilters: MethodFilter[] = ["all", "card", "mpesa", "bank_transfer"];
 
 const parseSearch = (searchParams: URLSearchParams): TransactionsSearch => {
   const rawPage = Number(searchParams.get("page") ?? 1);
@@ -78,6 +72,13 @@ const formatEUR = (amount: string) => {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);
+};
+
+const formatPaymentAmount = (amount: string, currency: string) => {
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return "—";
+  try { return new Intl.NumberFormat("en-IE", { style: "currency", currency }).format(value); }
+  catch { return `${amount} ${currency}`; }
 };
 
 const formatDate = (isoDate: string) => {
@@ -118,8 +119,8 @@ const STATUS_META: Record<
   },
 };
 
-function StatusBadge({ status }: { status: PaymentStatus }) {
-  const meta = STATUS_META[status];
+function StatusBadge({ status }: { status: string }) {
+  const meta = STATUS_META[status as PaymentStatus] ?? { label: status === "partial" ? "Partial" : status === "refunded" ? "Refunded" : status, icon: Clock3, chip: "border-[#e3dbce] bg-[#f1ece3] text-[#3f4a3c]" };
   const Icon = meta.icon;
 
   return (
@@ -136,6 +137,7 @@ function StatusBadge({ status }: { status: PaymentStatus }) {
 }
 
 function MethodCell({ payment }: { payment: Payment }) {
+  if ((payment.payment_method as string) === "bank_transfer") return <span className="font-semibold">Bank transfer</span>;
   if (payment.payment_method === "mpesa") {
     return (
       <span className="inline-flex items-center gap-2.5">
@@ -172,10 +174,10 @@ function MethodCell({ payment }: { payment: Payment }) {
 }
 
 function TransactionsPageContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { page, status, method, q } = parseSearch(searchParams);
   const [selected, setSelected] = useState<AdminTransaction | null>(null);
+  const [paymentDialog, setPaymentDialog] = useState<{ id?: number } | null>(null);
 
   const {
     data: pageData,
@@ -189,35 +191,9 @@ function TransactionsPageContent() {
     [pageData],
   );
 
-  const filtered = useMemo(() => {
-    const query = q.trim().toLowerCase();
-
-    return transactions.filter((payment) => {
-      if (status !== "all" && payment.payment_status !== status) return false;
-      if (method !== "all" && payment.payment_method !== method) return false;
-      if (!query) return true;
-
-      return [
-        payment.transaction_id,
-        payment.booking_reference,
-        payment.guest_name,
-        payment.property_name,
-        payment.paystack_reference,
-        payment.mpesa_receipt_number ?? "",
-        payment.mpesa_phone_number ?? "",
-        payment.card_number_last4 ?? "",
-        String(payment.booking),
-        String(payment.id),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query);
-    });
-  }, [transactions, status, method, q]);
-
   const totals = useMemo(() => {
     const completed = transactions
-      .filter((payment) => payment.payment_status === "completed")
+      .filter((payment) => payment.payment_status === "completed" && payment.currency === "EUR")
       .reduce((sum, payment) => sum + Number(payment.amount), 0);
 
     return {
@@ -232,22 +208,6 @@ function TransactionsPageContent() {
     };
   }, [pageData?.count, transactions]);
 
-  const updateSearch = (patch: Partial<TransactionsSearch>) => {
-    const resetsPage = "status" in patch || "method" in patch || "q" in patch;
-    router.push(
-      paymentsHref({
-        page: resetsPage ? 1 : page,
-        status,
-        method,
-        q,
-        ...patch,
-      }),
-    );
-  };
-
-  const clearFilters = () =>
-    updateSearch({ page: 1, status: "all", method: "all", q: "" });
-
   return (
     <main className="admin-page mx-auto w-full space-y-6 pb-10 text-[#1c1c1c]">
       <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -259,19 +219,12 @@ function TransactionsPageContent() {
             Transactions
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#6b6b6b]">
-            Review card and M-Pesa payments, follow their status, and open a
+            Review payments, follow their status, and open a
             transaction for details.
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs font-medium text-[#6b6b6b]">
-          <span
-            className={cn(
-              "size-2 rounded-full",
-              isError ? "bg-[#bd766a]" : "bg-[#3f4a3c]",
-            )}
-            aria-hidden="true"
-          />
-          {isError ? "Payments unavailable" : "Payments overview"}
+          <button type="button" onClick={() => setPaymentDialog({})} className="rounded-lg bg-[#3f4a3c] px-4 py-2 text-sm font-semibold text-white">Record payment</button>
         </div>
       </header>
 
@@ -282,7 +235,7 @@ function TransactionsPageContent() {
         <SummaryCard
           icon={Wallet}
           label="Collected"
-          detail="Completed payments on this page"
+          detail="Completed EUR payments on this page"
           value={formatEUR(totals.completed.toFixed(2))}
           tone="bg-[#eeeee9] text-[#3f4a3c]"
         />
@@ -310,61 +263,6 @@ function TransactionsPageContent() {
       </section>
 
       <section className="overflow-hidden rounded-md border border-[#e3dbce] bg-white shadow-[0_8px_24px_rgba(34,48,37,0.04)]">
-        <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e3dbce] p-5 sm:p-6">
-          <div className="min-w-0 flex-[1_1_260px]">
-            <p className="text-xs font-medium text-[#6b6b6b]">
-              Payment records
-            </p>
-            <h2 className="mt-1 font-semibold text-[#1c1c1c]">
-              Transaction activity
-            </h2>
-            <p className="mt-1 text-xs text-[#6b6b6b]">
-              Search and filters apply to the transactions on the current page.
-            </p>
-          </div>
-
-          <div className="flex min-w-0 flex-[2_1_560px] flex-wrap items-end gap-3">
-            <label className="flex min-w-0 flex-[1_1_220px] flex-col gap-1">
-              <span className="px-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6b6b6b]">Search</span>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#6b6b6b]"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  value={q}
-                  onChange={(event) => updateSearch({ q: event.target.value })}
-                  placeholder="Search reference, receipt, phone…"
-                  aria-label="Search transactions"
-                  className="h-10 w-full rounded-xl border border-[#e3dbce] bg-[#faf8f5] pl-9 pr-3 text-sm text-[#1c1c1c] outline-none transition placeholder:text-[#6b6b6b] focus:border-[#3f4a3c] focus:bg-white focus:ring-3 focus:ring-[#3f4a3c]/10"
-                />
-              </div>
-            </label>
-            <FilterGroup
-              label="Status"
-              value={status}
-              options={[
-                { value: "all", label: "All" },
-                { value: "completed", label: "Completed" },
-                { value: "pending", label: "Pending" },
-                { value: "failed", label: "Failed" },
-              ]}
-              onChange={(value) => updateSearch({ status: value as StatusFilter })}
-            />
-            <FilterGroup
-              label="Method"
-              value={method}
-              options={[
-                { value: "all", label: "All" },
-                { value: "card", label: "Card" },
-                { value: "mpesa", label: "M-Pesa" },
-              ]}
-              onChange={(value) => updateSearch({ method: value as MethodFilter })}
-            />
-          </div>
-        </header>
-
         <div className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left text-sm">
             <thead>
@@ -421,7 +319,7 @@ function TransactionsPageContent() {
                   </td>
                 </tr>
               ) : (
-                filtered.map((payment) => (
+                transactions.map((payment) => (
                   <tr
                     key={payment.id}
                     tabIndex={0}
@@ -457,7 +355,7 @@ function TransactionsPageContent() {
                       <StatusBadge status={payment.payment_status} />
                     </td>
                     <td className="whitespace-nowrap px-4 py-4 text-right font-semibold tabular-nums text-[#1c1c1c]">
-                      {formatEUR(payment.amount)}
+                      {formatPaymentAmount(payment.amount, payment.currency)}
                     </td>
                     <td className="whitespace-nowrap px-5 py-4 text-xs text-[#6b6b6b] sm:px-6">
                       {formatDate(payment.created_at)}
@@ -465,25 +363,15 @@ function TransactionsPageContent() {
                   </tr>
                 ))
               )}
-              {!isPending && !isError && filtered.length === 0 && (
+              {!isPending && !isError && transactions.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-5 py-16 text-center sm:px-6">
                     <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-[#eeeee9] text-[#6b6b6b]">
                       <Search className="size-5" aria-hidden="true" />
                     </div>
                     <p className="mt-3 text-sm font-semibold text-[#1c1c1c]">
-                      No matching transactions
+                      No transactions found
                     </p>
-                    <p className="mt-1 text-xs text-[#6b6b6b]">
-                      Try a different search or clear the selected filters.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={clearFilters}
-                      className="mt-4 rounded-lg border border-[#e3dbce] bg-white px-3 py-2 text-xs font-semibold text-[#3f4a3c] transition hover:bg-[#faf8f5]"
-                    >
-                      Clear filters
-                    </button>
                   </td>
                 </tr>
               )}
@@ -493,7 +381,7 @@ function TransactionsPageContent() {
 
         <footer className="flex flex-col gap-3 border-t border-[#e3dbce] bg-[#faf8f5] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="text-xs text-[#6b6b6b]">
-            Showing {filtered.length} of {transactions.length} on this page
+            Showing {transactions.length} on this page
             <span className="mx-2 text-[#6b6b6b]">·</span>
             {new Intl.NumberFormat("en-KE").format(totals.count)} total records
           </p>
@@ -535,11 +423,13 @@ function TransactionsPageContent() {
         <TransactionDrawer
           transaction={selected}
           open
+          onEdit={() => { setPaymentDialog({ id: selected.id }); setSelected(null); }}
           onOpenChange={(open) => {
             if (!open) setSelected(null);
           }}
         />
       )}
+      {paymentDialog && <PaymentDialog id={paymentDialog.id} onClose={() => setPaymentDialog(null)} />}
     </main>
   );
 }
@@ -575,55 +465,6 @@ function SummaryCard({
         <Icon className="size-5" aria-hidden="true" />
       </span>
     </article>
-  );
-}
-
-function FilterGroup({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className="flex w-[100px] shrink-0 flex-col gap-1">
-      <span className="px-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6b6b6b]">
-        {label}
-      </span>
-      <Select
-        value={value}
-        onValueChange={(nextValue) => {
-          if (nextValue !== null) onChange(nextValue);
-        }}
-      >
-        <SelectTrigger
-          aria-label={`Filter by ${label.toLowerCase()}`}
-          className="h-10 w-full min-w-0 gap-1 rounded-xl border-[#e3dbce] bg-[#faf8f5] px-2 text-xs text-[#6b6b6b] data-[size=default]:h-10"
-        >
-          <SelectValue>
-            {options.find((option) => option.value === value)?.label ?? value}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent
-          align="end"
-          className="rounded-xl border border-[#e3dbce] bg-white shadow-lg"
-        >
-          {options.map((option) => (
-            <SelectItem
-              key={option.value}
-              value={option.value}
-              className="cursor-pointer rounded-lg px-3 py-2 text-sm text-[#6b6b6b] focus:bg-[#eeeee9] focus:text-[#3f4a3c]"
-            >
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
   );
 }
 

@@ -25,6 +25,7 @@ export function useUpdateAdminBookingStatus() {
         bookings?.map((booking) => booking.id === id ? { ...booking, ...updated } : booking),
       );
       void queryClient.invalidateQueries({ queryKey: adminBookingsKey });
+      void queryClient.invalidateQueries({ queryKey: ["admin", "booking", id] });
       void queryClient.invalidateQueries({ queryKey: [PROPERTY_BOOKING] });
       void queryClient.invalidateQueries({ queryKey: ["reports"] });
     },

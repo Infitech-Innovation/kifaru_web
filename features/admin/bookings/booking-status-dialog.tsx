@@ -29,8 +29,8 @@ function errorMessage(error: unknown) {
   return fallback;
 }
 
-export default function BookingStatusDialog({ booking, onClose }: { booking: Booking; onClose: () => void }) {
-  const [selected, setSelected] = useState<AdminBookingStatus | null>(null);
+export default function BookingStatusDialog({ booking, onClose, initialStatus = null }: { booking: Booking; onClose: () => void; initialStatus?: AdminBookingStatus | null }) {
+  const [selected, setSelected] = useState<AdminBookingStatus | null>(initialStatus);
   const update = useUpdateAdminBookingStatus();
   const submitting = useRef(false);
   const isCancellation = selected === "cancelled";

@@ -117,11 +117,12 @@ function PropertyMark({ type }: PropertyMarkProps) {
 type BookingCardProps = {
   booking: Booking;
   onOpen?: (id: number) => void;
+  context?: "guest" | "admin";
 };
 
 const buttonBase = "rounded-lg px-3.5 py-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors max-sm:flex-1 max-sm:text-center";
 
-export function BookingCard({ booking, onOpen }: BookingCardProps) {
+export function BookingCard({ booking, onOpen, context = "guest" }: BookingCardProps) {
   const status = STATUS_META[booking.status];
   const payment = booking.payment_status
     ? PAYMENT_META[booking.payment_status]
@@ -182,6 +183,9 @@ export function BookingCard({ booking, onOpen }: BookingCardProps) {
       <div className="flex shrink-0 flex-col items-end justify-between gap-4 self-stretch max-sm:w-full max-sm:items-stretch max-sm:border-t max-sm:border-black/10 max-sm:pt-4">
         <span className="font-mono text-sm font-semibold text-[var(--kifaru-primary)]">{formatEUR(booking.total_amount)}</span>
         <div className="flex flex-wrap justify-end gap-2 max-sm:w-full">
+          {context === "admin" ? (
+            <button type="button" className={`${buttonBase} border-0 bg-[var(--kifaru-primary)] text-white`} onClick={() => onOpen?.(booking.id)}>View booking</button>
+          ) : <>
           {showPayment && (
             <button className={`${buttonBase} border-0 bg-[var(--kifaru-primary)] text-white`} onClick={() => onOpen?.(booking.id)}>Pay in full</button>
           )}
@@ -191,6 +195,7 @@ export function BookingCard({ booking, onOpen }: BookingCardProps) {
           {!showPayment && !showCancel && (
             <button className={`${buttonBase} border-0 bg-[var(--kifaru-primary)] text-white`} onClick={() => onOpen?.(booking.id)}>View stay</button>
           )}
+          </>}
         </div>
       </div>
     </article>

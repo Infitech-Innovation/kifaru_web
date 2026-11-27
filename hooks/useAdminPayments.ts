@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { paymentApi } from "@/services/booking.endpoints";
+import { paymentApi } from "@/services/payment.endpoints";
 import type { PaginatedPayments, Payment } from "@/types/payment.types";
 
 export function useAdminPayments(page: number) {
