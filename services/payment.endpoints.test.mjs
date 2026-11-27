@@ -11,12 +11,12 @@ test("manual payment operations use the specified routes and forward data", asyn
     calls.push([method, ...args]);
     return { data: result };
   }]));
-  const module = { exports: {} };
+  const loadedModule = { exports: {} };
   const source = ts.transpileModule(fs.readFileSync(new URL("./payment.endpoints.ts", import.meta.url), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS },
   }).outputText;
-  vm.runInNewContext(source, { module, exports: module.exports, require: () => ({ api }), encodeURIComponent });
-  const { paymentApi } = module.exports;
+  vm.runInNewContext(source, { module: loadedModule, exports: loadedModule.exports, require: () => ({ api }), encodeURIComponent });
+  const { paymentApi } = loadedModule.exports;
   const signal = new AbortController().signal;
   const update = { payment_status: "refunded", notes: "Client cancelled" };
   const record = { booking: 42, payment_method: "mpesa", amount: "250.00" };
